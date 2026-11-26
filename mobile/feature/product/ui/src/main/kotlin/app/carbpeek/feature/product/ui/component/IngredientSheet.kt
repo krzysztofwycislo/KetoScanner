@@ -140,6 +140,13 @@ private fun ColumnScope.IngredientPageBody(page: IngredientPage, onAction: (Prod
                 )
             }
         }
+        state.intro?.let {
+            Text(
+                text = it.resolve(),
+                style = AppTheme.typography.bodyLarge,
+                color = AppTheme.colors.text.default,
+            )
+        }
         if (state.contents.isNotEmpty()) {
             Contents(state.contents) { index -> onAction(OnIngredientContentClicked(index)) }
         }
@@ -259,6 +266,22 @@ private fun IngredientSheetLargeFontPreview() {
 private fun IngredientSheetCompoundPreview() {
     ProductSheetPreview {
         IngredientSheetContent(state = IngredientSheetState.exampleCompound(), onAction = {}, onClose = {})
+    }
+}
+
+@Preview(widthDp = 390, heightDp = 640)
+@Composable
+private fun IngredientSheetNutrientGroupPreview() {
+    ProductSheetPreview {
+        IngredientSheetContent(state = IngredientSheetState.exampleNutrientGroup(), onAction = {}, onClose = {})
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 640, fontScale = 2f)
+@Composable
+private fun IngredientSheetNutrientGroupLargeFontPreview() {
+    ProductSheetPreview {
+        IngredientSheetContent(state = IngredientSheetState.exampleNutrientGroup(), onAction = {}, onClose = {})
     }
 }
 

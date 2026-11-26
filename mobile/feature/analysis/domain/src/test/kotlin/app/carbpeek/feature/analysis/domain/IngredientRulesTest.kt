@@ -37,7 +37,7 @@ class IngredientRulesTest {
 
     @Test
     fun `riboflavin is an additive with its e number when the label prints the e number`() {
-        listOf("e101", "E 101", "E 101", "E-101(i)", "Farbstoff E101", "riboflavin (e101i)").forEach { labelName ->
+        listOf("e101", "E 101", "E\u00A0101", "E-101(i)", "Farbstoff E101", "riboflavin (e101i)").forEach { labelName ->
             val riboflavin = ingredient("en:e101i").copy(labelName = labelName)
 
             assertNull(vitaminOf(riboflavin), labelName)

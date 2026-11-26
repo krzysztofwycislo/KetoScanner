@@ -237,6 +237,7 @@ internal class ProductStateFactory(private val resources: ProductResources) {
             tone = ingredient.kind.toIngredientTone(),
             title = resources.ingredientName(ingredient.name),
             labelName = resources.ingredientLabelName(ingredient.name),
+            intro = resources.ingredientIntro(ingredient.name),
             contents = ingredientRows(ingredient.contains),
             sections = ingredientSections(ingredient),
         )

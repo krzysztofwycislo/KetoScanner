@@ -10,6 +10,7 @@ import app.carbpeek.feature.analysis.api.model.AnalyzedIngredient
 import app.carbpeek.feature.analysis.api.model.DietRate
 import app.carbpeek.feature.analysis.api.model.IngredientKind
 import app.carbpeek.feature.analysis.api.model.IngredientName
+import app.carbpeek.feature.analysis.api.model.NutrientGroup
 import app.carbpeek.feature.analysis.api.model.RatingReason
 import app.carbpeek.feature.analysis.api.model.Vitamin
 import app.carbpeek.feature.preferences.api.model.DietMode
@@ -138,8 +139,9 @@ internal class ProductResources {
     }
 
     fun ingredientName(name: IngredientName): UiText {
+        name.group?.let { return groupName(it) }
         name.vitamin?.let { return vitaminName(it) }
-        val eNumber = name.eNumber ?: return UiText.Raw(name.name.upperCased())
+        val eNumber = name.eNumber ?: return UiText.Raw(name.name.displayed())
         val knownName = name.knownENumberName()
         return when {
             knownName != null -> UiText.Res(
@@ -148,10 +150,10 @@ internal class ProductResources {
                 UiArg.Text(eNumber),
             )
             name.hasCodeAsLabelName() -> UiText.Raw(eNumber)
-            name.labelName.holdsCode(eNumber) -> UiText.Raw(name.labelName.upperCased())
+            name.labelName.holdsCode(eNumber) -> UiText.Raw(name.labelName.displayed())
             else -> UiText.Res(
                 R.string.product_ingredient_name_with_e_number,
-                UiArg.Text(name.labelName.upperCased()),
+                UiArg.Text(name.labelName.displayed()),
                 UiArg.Text(eNumber),
             )
         }
@@ -219,7 +221,17 @@ internal class ProductResources {
     fun ingredientBackDescription(name: IngredientName): UiText =
         UiText.Res(R.string.product_ingredient_back, UiArg.Nested(ingredientName(name)))
 
+    fun ingredientIntro(name: IngredientName): UiText? = when (name.group) {
+        NutrientGroup.VITAMINS -> UiText.Res(R.string.product_ingredient_group_vitamins_intro)
+        NutrientGroup.MINERALS -> UiText.Res(R.string.product_ingredient_group_minerals_intro)
+        NutrientGroup.VITAMINS_AND_MINERALS -> UiText.Res(R.string.product_ingredient_group_vitamins_and_minerals_intro)
+        null -> null
+    }
+
     fun ingredientLabelName(name: IngredientName): UiText? {
+        if (name.group != null) {
+            return null
+        }
         val isRenamed = name.vitamin != null || !name.name.equals(name.labelName, ignoreCase = true)
         val isReplacedInTitle = name.eNumber == null ||
             (name.knownENumberName() != null && !name.hasCodeAsLabelName())
@@ -246,6 +258,17 @@ internal class ProductResources {
         Vitamin.RIBOFLAVIN -> UiText.Res(R.string.product_ingredient_vitamin_b2)
         Vitamin.NIACIN -> UiText.Res(R.string.product_ingredient_vitamin_b3)
     }
+
+    private fun groupName(group: NutrientGroup): UiText = when (group) {
+        NutrientGroup.VITAMINS -> UiText.Res(R.string.product_ingredient_group_vitamins)
+        NutrientGroup.MINERALS -> UiText.Res(R.string.product_ingredient_group_minerals)
+        NutrientGroup.VITAMINS_AND_MINERALS -> UiText.Res(R.string.product_ingredient_group_vitamins_and_minerals)
+    }
+
+    private fun String.displayed(): String =
+        replace(vitaminLetterPattern) { match ->
+            match.groupValues[1] + match.groupValues[2].uppercase() + match.groupValues[3]
+        }.upperCased()
 
     private fun String.upperCased(): String = replaceFirstChar(Char::uppercase)
 
@@ -283,5 +306,6 @@ internal class ProductResources {
             .flatMap { description -> description.ids.map { id -> id to description } }
             .toMap()
         val eNumberCodePattern = Regex("e[\\s-]*\\d{3,4}\\s*\\(?[a-z]*\\)?", RegexOption.IGNORE_CASE)
+        val vitaminLetterPattern = Regex("\\b(vitamin\\s+)([a-z])(\\d*)\\b", RegexOption.IGNORE_CASE)
     }
 }

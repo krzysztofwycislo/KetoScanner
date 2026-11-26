@@ -157,6 +157,7 @@ internal data class IngredientSheetState(
     val tone: IngredientTone,
     val title: UiText,
     val labelName: UiText?,
+    val intro: UiText?,
     val contents: PersistentList<IngredientRowState>,
     val sections: PersistentList<IngredientSectionState>,
 ) {

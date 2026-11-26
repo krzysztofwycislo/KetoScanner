@@ -99,6 +99,12 @@
     <string name="product_ingredient_e969">Advantame</string>
     <string name="product_ingredient_vitamin_b2">Vitamin B2 (riboflavin)</string>
     <string name="product_ingredient_vitamin_b3">Vitamin B3 (niacin)</string>
+    <string name="product_ingredient_group_vitamins">Vitamins</string>
+    <string name="product_ingredient_group_minerals">Minerals</string>
+    <string name="product_ingredient_group_vitamins_and_minerals">Vitamins and minerals</string>
+    <string name="product_ingredient_group_vitamins_intro">These vitamins were added. Vitamins a food has by nature are not in the list of ingredients.</string>
+    <string name="product_ingredient_group_minerals_intro">These minerals were added. Minerals a food has by nature are not in the list of ingredients.</string>
+    <string name="product_ingredient_group_vitamins_and_minerals_intro">These vitamins and minerals were added. What a food has by nature is not in the list of ingredients.</string>
     <string name="product_ingredient_about_makes_food_more_acidic">Makes food more acidic or sour.</string>
     <string name="product_ingredient_about_controls_how_acidic_a_food_is">Controls how acidic a food is.</string>
     <string name="product_ingredient_about_protects_food_oxygen_example_going_rancid_changing">Protects food from oxygen, for example from going rancid or changing colour.</string>

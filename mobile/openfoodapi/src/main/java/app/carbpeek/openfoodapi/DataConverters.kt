@@ -29,27 +29,34 @@ internal fun parseGetProductResponse(response: GetProductResponse): Product? {
             imageUrl = frontImage,
             servingAmount = servingQuantity,
             category = productCategoryOf(categoriesTags),
-            ingredients = ingredients.toIngredients(language = language, labelText = ingredientsText),
+            ingredients = ingredients?.toIngredients(language = language, labelText = ingredientsText),
             nutriScore = nutriScoreGradeOf(nutriScoreGrade),
             novaGroup = novaGroupOf(novaGroup),
         )
     }
 }
 
-internal fun List<ApiIngredient>?.toIngredients(language: String?, labelText: String?): List<Ingredient>? =
-    this
-        ?.mapNotNull { ingredient ->
-            val trustedNested = ingredient.ingredients
-                ?.takeIf { isNestingTrusted(ingredient = ingredient, labelText = labelText) }
-                .orEmpty()
-            ingredient.toIngredient(
-                language = language,
-                subIngredients = trustedNested.mapNotNull {
-                    it.toIngredient(language = language, subIngredients = emptyList())
-                },
-            )
-        }
-        ?.takeIf { it.isNotEmpty() }
+internal fun List<ApiIngredient>.toIngredients(language: String?, labelText: String?): List<Ingredient>? =
+    mapNotNull { ingredient ->
+        val isTrusted = isNestingTrusted(ingredient = ingredient, labelText = labelText)
+        val keptNested = ingredient.ingredients
+            .orEmpty()
+            .filter { isTrusted || it.hasSameIdAs(ingredient) }
+        ingredient.toIngredient(
+            language = language,
+            subIngredients = keptNested.mapNotNull { nested ->
+                nested.toIngredient(
+                    language = language,
+                    subIngredients = nested.ingredients
+                        .orEmpty()
+                        .filter { it.hasSameIdAs(nested) }
+                        .mapNotNull { it.toIngredient(language = language, subIngredients = emptyList()) },
+                )
+            },
+        )
+    }.takeIf { it.isNotEmpty() }
+
+private fun ApiIngredient.hasSameIdAs(other: ApiIngredient): Boolean = id != null && id == other.id
 
 private fun ApiIngredient.toIngredient(language: String?, subIngredients: List<Ingredient>): Ingredient? {
     val labelName = text?.trim()

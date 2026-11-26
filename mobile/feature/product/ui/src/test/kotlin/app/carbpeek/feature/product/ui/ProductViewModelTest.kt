@@ -808,7 +808,7 @@ class ProductViewModelTest {
             contains: List<AnalyzedIngredient> = emptyList(),
         ) = AnalyzedIngredient(
             id = id,
-            name = IngredientName(name = name, labelName = name, eNumber = null, vitamin = null),
+            name = IngredientName(name = name, labelName = name, eNumber = null, vitamin = null, group = null),
             declaredPercent = null,
             kind = IngredientKind.PLAIN,
             contains = contains,

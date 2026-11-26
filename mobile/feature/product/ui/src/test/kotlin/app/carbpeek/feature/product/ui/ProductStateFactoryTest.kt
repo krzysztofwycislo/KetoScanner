@@ -12,6 +12,7 @@ import app.carbpeek.feature.analysis.api.model.IngredientKind
 import app.carbpeek.feature.analysis.api.model.IngredientName
 import app.carbpeek.feature.analysis.api.model.IngredientsAnalysis
 import app.carbpeek.feature.analysis.api.model.MacronutrientAnalysisResult
+import app.carbpeek.feature.analysis.api.model.NutrientGroup
 import app.carbpeek.feature.analysis.api.model.ProductAnalysis
 import app.carbpeek.feature.analysis.api.model.RatingReason
 import app.carbpeek.feature.analysis.api.model.Vitamin
@@ -896,6 +897,7 @@ class ProductStateFactoryTest {
                 tone = IngredientTone.ADDED_SUGAR,
                 title = UiText.Raw("Sugar"),
                 labelName = onTheLabel("cukier"),
+                intro = null,
                 contents = persistentListOf(),
                 sections = sugarSections,
             ),
@@ -1174,6 +1176,7 @@ class ProductStateFactoryTest {
                 tone = IngredientTone.ADDED_SUGAR,
                 title = UiText.Raw("Sugar"),
                 labelName = onTheLabel("sucre"),
+                intro = null,
                 contents = persistentListOf(),
                 sections = sugarSections,
             ),
@@ -1389,6 +1392,82 @@ class ProductStateFactoryTest {
         )
     }
 
+    @Test
+    fun `a nutrient group row shows the group name and its count and opens`() {
+        val group = nutrientGroup(NutrientGroup.VITAMINS_AND_MINERALS, memberCount = 8)
+        val name = UiText.Res(R.string.product_ingredient_group_vitamins_and_minerals)
+
+        val row = cardRows(listOf(group)).single()
+
+        assertEquals(name, row.label)
+        assertEquals(inside(8), row.count)
+        assertEquals(spoken(text = name, detail = inside(8)), row.description)
+        assertTrue(row.isOpenable)
+    }
+
+    @Test
+    fun `a nutrient group sheet shows its name and sentence without a tag or label name`() {
+        listOf(
+            Triple(
+                NutrientGroup.VITAMINS,
+                R.string.product_ingredient_group_vitamins,
+                R.string.product_ingredient_group_vitamins_intro,
+            ),
+            Triple(
+                NutrientGroup.MINERALS,
+                R.string.product_ingredient_group_minerals,
+                R.string.product_ingredient_group_minerals_intro,
+            ),
+            Triple(
+                NutrientGroup.VITAMINS_AND_MINERALS,
+                R.string.product_ingredient_group_vitamins_and_minerals,
+                R.string.product_ingredient_group_vitamins_and_minerals_intro,
+            ),
+        ).forEach { (group, title, intro) ->
+            val sheet = sheet(nutrientGroup(group, memberCount = 3))
+
+            assertNull(sheet.tag, "$group")
+            assertEquals(IngredientTone.PLAIN, sheet.tone, "$group")
+            assertEquals(UiText.Res(title), sheet.title, "$group")
+            assertNull(sheet.labelName, "$group")
+            assertEquals(UiText.Res(intro), sheet.intro, "$group")
+            assertEquals(
+                listOf("Member 1", "Member 2", "Member 3").map { UiText.Raw(it) },
+                sheet.contents.map { it.label },
+                "$group",
+            )
+        }
+    }
+
+    @Test
+    fun `an ingredient that is not a nutrient group has no sentence`() {
+        assertNull(sheet(ingredient(name = "sugar", id = "en:sugar", kind = IngredientKind.ADDED_SUGAR)).intro)
+    }
+
+    @Test
+    fun `the letter after vitamin is written as a capital`() {
+        val rows = cardRows(
+            listOf(
+                ingredient(name = "vitamin b6"),
+                ingredient(name = "vitamin d2"),
+                ingredient(name = "vitamins"),
+            ),
+        )
+
+        assertEquals(
+            listOf("Vitamin B6", "Vitamin D2", "Vitamins").map { UiText.Raw(it) },
+            rows.map { it.label },
+        )
+    }
+
+    private fun nutrientGroup(group: NutrientGroup, memberCount: Int) = ingredient(
+        name = "vitamins",
+        id = "en:vitamins",
+        group = group,
+        kind = IngredientKind.COMPOUND,
+        contains = (1..memberCount).map { ingredient(name = "member $it") },
+    )
+
     private fun sheet(ingredient: AnalyzedIngredient, contentIndex: Int? = null): IngredientSheetState =
         assertNotNull(sheetOrNull(ingredient = ingredient, contentIndex = contentIndex))
 
@@ -1494,12 +1573,19 @@ class ProductStateFactoryTest {
             labelName: String = name,
             eNumber: String? = null,
             vitamin: Vitamin? = null,
+            group: NutrientGroup? = null,
             kind: IngredientKind = IngredientKind.PLAIN,
             declaredPercent: Double? = null,
             contains: List<AnalyzedIngredient> = emptyList(),
         ) = AnalyzedIngredient(
             id = id,
-            name = IngredientName(name = name, labelName = labelName, eNumber = eNumber, vitamin = vitamin),
+            name = IngredientName(
+                name = name,
+                labelName = labelName,
+                eNumber = eNumber,
+                vitamin = vitamin,
+                group = group,
+            ),
             declaredPercent = declaredPercent,
             kind = kind,
             contains = contains,

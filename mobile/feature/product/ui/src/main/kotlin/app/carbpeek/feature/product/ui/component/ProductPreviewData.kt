@@ -264,6 +264,7 @@ internal fun IngredientSheetState.Companion.example() = IngredientSheetState(
         UiArg.Text("E968"),
     ),
     labelName = UiText.Res(R.string.product_ingredient_label_name, UiArg.Text("eritritol")),
+    intro = null,
     contents = persistentListOf(),
     sections = persistentListOf(
         IngredientSectionState(
@@ -283,6 +284,7 @@ internal fun IngredientSheetState.Companion.exampleCompound() = IngredientSheetS
     tone = IngredientTone.PLAIN,
     title = UiText.Raw("Coating"),
     labelName = UiText.Res(R.string.product_ingredient_label_name, UiArg.Text("enrobage")),
+    intro = null,
     contents = persistentListOf(
         row(
             name = "Wheat flour",
@@ -320,6 +322,7 @@ internal fun IngredientSheetState.Companion.exampleContent(compound: String = "C
     tone = IngredientTone.MILK,
     title = UiText.Raw("Whey powder"),
     labelName = UiText.Res(R.string.product_ingredient_label_name, UiArg.Text("lactosérum en poudre")),
+    intro = null,
     contents = persistentListOf(),
     sections = persistentListOf(
         IngredientSectionState(
@@ -377,6 +380,26 @@ internal fun IngredientSheetState.Companion.exampleManyContents() = exampleCompo
         row(name = "Natural flavouring", isOpenable = true),
         row(name = "Black pepper"),
     ),
+)
+
+internal fun IngredientSheetState.Companion.exampleNutrientGroup() = IngredientSheetState(
+    back = null,
+    tag = null,
+    tone = IngredientTone.PLAIN,
+    title = UiText.Res(R.string.product_ingredient_group_vitamins_and_minerals),
+    labelName = null,
+    intro = UiText.Res(R.string.product_ingredient_group_vitamins_and_minerals_intro),
+    contents = persistentListOf(
+        row(name = "Vitamin B3 (niacin)"),
+        row(name = "Vitamin B6"),
+        row(name = "Vitamin B2 (riboflavin)"),
+        row(name = "Vitamin B1"),
+        row(name = "Vitamin B9"),
+        row(name = "Vitamin D"),
+        row(name = "Vitamin B12"),
+        row(name = "Iron"),
+    ),
+    sections = persistentListOf(),
 )
 
 internal val exampleDataSource = UiText.Res(R.string.product_data_source, UiArg.Text("3017620422003"))

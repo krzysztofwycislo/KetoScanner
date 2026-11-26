@@ -3,6 +3,7 @@ package app.carbpeek.feature.analysis.domain
 import app.carbpeek.feature.analysis.api.model.IngredientKind
 import app.carbpeek.feature.analysis.api.model.IngredientName
 import app.carbpeek.feature.analysis.api.model.IngredientsAnalysis
+import app.carbpeek.feature.analysis.api.model.NutrientGroup
 import app.carbpeek.feature.analysis.api.model.Vitamin
 import app.carbpeek.feature.product.api.model.Ingredient
 import kotlin.test.Test
@@ -235,7 +236,7 @@ class IngredientsAnalyzerTest {
         )
 
         assertEquals(
-            IngredientName(name = "E968", labelName = "eritritol", eNumber = "E968", vitamin = null),
+            IngredientName(name = "E968", labelName = "eritritol", eNumber = "E968", vitamin = null, group = null),
             analysis.ingredients[0].name,
         )
         assertEquals("E500ii", analysis.ingredients[1].name.eNumber)
@@ -248,13 +249,19 @@ class IngredientsAnalyzerTest {
 
         assertEquals(IngredientKind.PLAIN, analyzed.kind)
         assertEquals(
-            IngredientName(name = "E375", labelName = "niacyna", eNumber = null, vitamin = Vitamin.NIACIN),
+            IngredientName(
+                name = "E375",
+                labelName = "niacyna",
+                eNumber = null,
+                vitamin = Vitamin.NIACIN,
+                group = null,
+            ),
             analyzed.name,
         )
     }
 
     @Test
-    fun `when vitamins are nested then they count as contents and are named as vitamins`() {
+    fun `when vitamins are nested then they form the vitamins group and are named as vitamins`() {
         listOf(
             ingredient("en:e375").copy(labelName = "niacyna") to Vitamin.NIACIN,
             ingredient("en:e101i").copy(labelName = "ryboflawina") to Vitamin.RIBOFLAVIN,
@@ -264,6 +271,7 @@ class IngredientsAnalyzerTest {
             val analyzed = analyze(vitamins).ingredients.single()
 
             assertEquals(IngredientKind.COMPOUND, analyzed.kind)
+            assertEquals(NutrientGroup.VITAMINS, analyzed.name.group)
             assertEquals(listOf(null, vitamin), analyzed.contains.map { it.name.vitamin })
             assertEquals(listOf(null, null), analyzed.contains.map { it.name.eNumber })
         }
@@ -280,6 +288,18 @@ class IngredientsAnalyzerTest {
 
         assertEquals(listOf("E101", null), contents.map { it.name.eNumber })
         assertEquals(listOf(null, null), contents.map { it.name.vitamin })
+    }
+
+    @Test
+    fun `when riboflavin keeps its printed e number as a nested entry then it is an additive at both levels`() {
+        val riboflavin = ingredient(id = "en:e101", sub = listOf(ingredient("en:e101").copy(labelName = "E101")))
+            .copy(labelName = "Riboflavin")
+        val icing = ingredient(id = "en:icing", sub = listOf(riboflavin, ingredient("en:cocoa-butter")))
+
+        val analysis = analyze(riboflavin, icing)
+
+        assertEquals(IngredientKind.ADDITIVE, analysis.ingredients[0].kind)
+        assertEquals(IngredientKind.ADDITIVE, analysis.ingredients[1].contains[0].kind)
     }
 
     private fun analyze(vararg ingredients: Ingredient): IngredientsAnalysis =

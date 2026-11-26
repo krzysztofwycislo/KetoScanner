@@ -16,11 +16,18 @@ enum class Vitamin {
     NIACIN,
 }
 
+enum class NutrientGroup {
+    VITAMINS,
+    MINERALS,
+    VITAMINS_AND_MINERALS,
+}
+
 data class IngredientName(
     val name: String,
     val labelName: String,
     val eNumber: String?,
     val vitamin: Vitamin?,
+    val group: NutrientGroup?,
 )
 
 data class AnalyzedIngredient(

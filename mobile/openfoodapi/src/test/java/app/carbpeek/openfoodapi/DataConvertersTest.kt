@@ -197,6 +197,39 @@ class DataConvertersTest {
     }
 
     @Test
+    fun `a nested entry with the id of its parent is kept whether the nesting is trusted or not`() {
+        listOf(
+            "Farbstoff Riboflavin E101",
+            "colour: Riboflavin (E101)",
+        ).forEach { labelText ->
+            assertEquals(listOf("E101"), nestedNames(riboflavin, labelText), labelText)
+        }
+    }
+
+    @Test
+    fun `a nested entry with another id under an untrusted parent is still dropped`() {
+        assertEquals(listOf("E101"), nestedNames(riboflavinWithSugar, "Farbstoff Riboflavin E101 sugar"))
+    }
+
+    @Test
+    fun `a second level entry keeps only its nested entries with its own id`() {
+        val icing = ApiIngredient(
+            id = "en:icing",
+            text = "icing",
+            isInTaxonomy = 1,
+            ingredients = listOf(riboflavinWithSugar, sugar),
+        )
+
+        val ingredient = assertNotNull(
+            listOf(icing).toIngredients(language = "en", labelText = "icing (Riboflavin (E101, sugar), sugar)"),
+        ).single()
+
+        assertEquals(listOf("Riboflavin", "sugar"), ingredient.subIngredients.map { it.name })
+        assertEquals(listOf("E101"), ingredient.subIngredients[0].subIngredients.map { it.name })
+        assertEquals(emptyList(), ingredient.subIngredients[1].subIngredients)
+    }
+
+    @Test
     fun `English names come from the tag with spaces and E-numbers capitalised`() {
         assertEquals("soluble corn fiber", englishIngredientNameOf("en:soluble-corn-fiber"))
         assertEquals("E150d", englishIngredientNameOf("en:e150d"))
@@ -229,6 +262,14 @@ class DataConvertersTest {
                 ApiIngredient(id = "en:salt", text = "salt", isInTaxonomy = 1),
             ),
         )
+        val riboflavin = ApiIngredient(
+            id = "en:e101",
+            text = "Riboflavin",
+            isInTaxonomy = 1,
+            ingredients = listOf(ApiIngredient(id = "en:e101", text = "E101", isInTaxonomy = 1)),
+        )
+        val sugar = ApiIngredient(id = "en:sugar", text = "sugar", isInTaxonomy = 1)
+        val riboflavinWithSugar = riboflavin.copy(ingredients = riboflavin.ingredients.orEmpty() + sugar)
     }
 
 }

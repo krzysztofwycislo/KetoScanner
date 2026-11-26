@@ -22,7 +22,28 @@ internal object IngredientsAnalyzer {
         ingredients
             ?.withoutLabelNotes()
             ?.takeIf { it.isNotEmpty() }
-            ?.let { realIngredients -> IngredientsAnalysis(ingredients = realIngredients.map(::analyzeListed)) }
+            ?.let { realIngredients ->
+                IngredientsAnalysis(ingredients = realIngredients.withNutrientGroups().map(::analyzeEntry))
+            }
+
+    private fun analyzeEntry(entry: ListedEntry): AnalyzedIngredient = when (entry) {
+        is ListedEntry.Single -> analyzeListed(entry.ingredient)
+        is ListedEntry.Group -> analyzeGroup(entry)
+    }
+
+    private fun analyzeGroup(group: ListedEntry.Group): AnalyzedIngredient = AnalyzedIngredient(
+        id = group.heading.id.lowercase(),
+        name = IngredientName(
+            name = group.heading.name,
+            labelName = group.heading.labelName,
+            eNumber = null,
+            vitamin = null,
+            group = group.group,
+        ),
+        declaredPercent = null,
+        kind = IngredientKind.COMPOUND,
+        contains = group.members.map { member -> analyzeIngredient(ingredient = member, contains = emptyList()) },
+    )
 
     private fun analyzeListed(ingredient: Ingredient): AnalyzedIngredient = analyzeIngredient(
         ingredient = ingredient,
@@ -60,5 +81,6 @@ internal object IngredientsAnalyzer {
         labelName = labelName,
         eNumber = eNumberOf(this),
         vitamin = vitaminOf(this),
+        group = null,
     )
 }
