@@ -25,7 +25,10 @@ internal data class Nutrients(
     val fibre: Double?,
     val proteins: Double?,
     val salt: Double?,
-)
+) {
+    val hasMacros: Boolean
+        get() = carbohydrates != null && fat != null && proteins != null
+}
 
 internal data class Ingredient(
     val id: String,

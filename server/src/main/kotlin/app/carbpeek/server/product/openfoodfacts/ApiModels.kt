@@ -2,6 +2,7 @@ package app.carbpeek.server.product.openfoodfacts
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 internal data class GetProductResponse(
@@ -22,6 +23,13 @@ internal data class ApiProduct(
     @SerialName("nutriscore_grade") val nutriScoreGrade: String? = null,
     @SerialName("nova_group") val novaGroup: String? = null,
     @SerialName("lang") val language: String? = null,
+    @SerialName("code") val code: String? = null,
+    @SerialName("countries_tags") val countriesTags: List<String>? = null,
+    @SerialName("product_type") val productType: String? = null,
+    @SerialName("last_modified_t") val lastModifiedSeconds: Long? = null,
+    @SerialName("lc") val languageCode: String? = null,
+    @SerialName("images") val images: JsonObject? = null,
+    @SerialName("nutrition") val nutrition: ApiNutrition? = null,
 )
 
 @Serializable
@@ -51,4 +59,26 @@ internal data class ApiNutriments(
     @SerialName("salt_serving") val saltPerServing: Double? = null,
     @SerialName("fiber_100g") val fibrePer100g: Double? = null,
     @SerialName("fiber_serving") val fibrePerServing: Double? = null,
+) {
+    val hasAnyValue: Boolean
+        get() = this != ApiNutriments()
+}
+
+@Serializable
+internal data class ApiNutrition(
+    @SerialName("aggregated_set") val aggregatedSet: ApiNutrientSet? = null,
+)
+
+@Serializable
+internal data class ApiNutrientSet(
+    @SerialName("per") val per: String? = null,
+    @SerialName("preparation") val preparation: String? = null,
+    @SerialName("nutrients") val nutrients: Map<String, ApiNutrient> = emptyMap(),
+)
+
+@Serializable
+internal data class ApiNutrient(
+    @SerialName("value") val value: Double? = null,
+    @SerialName("unit") val unit: String? = null,
+    @SerialName("source") val source: String? = null,
 )

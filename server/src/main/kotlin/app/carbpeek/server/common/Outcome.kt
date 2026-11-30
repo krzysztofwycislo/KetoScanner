@@ -1,6 +1,5 @@
 package app.carbpeek.server.common
 
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 
 internal sealed interface Outcome<out T> {
@@ -17,12 +16,8 @@ internal inline fun <T> outcomeOf(
     mapError: (Exception) -> ServerError,
     block: () -> T,
 ): Outcome<T> =
-    try {
+    catching(onFailure = { e -> Outcome.Failure(mapError(e)) }) {
         Outcome.Success(block())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Outcome.Failure(mapError(e))
     }
 
 internal inline fun <T, R> Outcome<T>.map(transform: (T) -> R): Outcome<R> =
@@ -44,6 +39,8 @@ internal sealed interface ServerError {
     data object NotFound : ServerError
 
     data object InvalidRequest : ServerError
+
+    data object Internal : ServerError
 
     data class Unavailable(
         val retryAfter: Duration,

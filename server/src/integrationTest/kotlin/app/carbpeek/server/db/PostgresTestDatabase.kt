@@ -21,11 +21,11 @@ internal fun PostgreSQLContainer.databaseConfig(): DatabaseConfig =
 internal fun PostgreSQLContainer.createTestDataSource(): HikariDataSource = createDataSource(databaseConfig())
 
 internal object PostgresTestDatabase {
-    val dataSource: HikariDataSource by lazy {
-        val config = startPostgresContainer().databaseConfig()
-        Migrations(config).migrate()
-        createDataSource(config)
+    val config: DatabaseConfig by lazy {
+        startPostgresContainer().databaseConfig().also { Migrations(it).migrate() }
     }
+
+    val dataSource: HikariDataSource by lazy { createDataSource(config) }
 
     val database: Database by lazy { Database(dataSource) }
 
@@ -34,6 +34,7 @@ internal object PostgresTestDatabase {
             execute("delete from app.install")
             execute("delete from products.product")
             execute("delete from products.product_missing")
+            execute("delete from products.import_run")
         }
     }
 }

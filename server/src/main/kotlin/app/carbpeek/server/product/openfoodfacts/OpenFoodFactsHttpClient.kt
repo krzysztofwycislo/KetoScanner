@@ -6,16 +6,8 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.serialization.json.Json
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-
-private const val CONTACT = "support@carbpeek.app"
-
-private val openFoodFactsJson = Json {
-    ignoreUnknownKeys = true
-    isLenient = true
-}
 
 internal fun createOpenFoodFactsHttpClient(
     engine: HttpClientEngine,
@@ -30,7 +22,7 @@ internal fun createOpenFoodFactsHttpClient(
             requestTimeoutMillis = requestTimeout.inWholeMilliseconds
         }
         install(UserAgent) {
-            agent = "CarbPeek-Server/$serverVersion ($CONTACT)"
+            agent = openFoodFactsUserAgent(serverVersion)
         }
         install(ContentNegotiation) {
             json(openFoodFactsJson)

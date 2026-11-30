@@ -10,6 +10,7 @@ data class AppConfig(
     val meta: MetaConfig,
     val product: ProductConfig,
     val http: HttpConfig,
+    val productImport: ProductImportConfig,
 ) {
     companion object {
         fun fromEnvironment(env: Map<String, String>): AppConfig = EnvironmentReader(env).read()
@@ -42,6 +43,10 @@ data class ProductConfig(
     val offRequestsPerMinute: Int,
 )
 
+data class ProductImportConfig(
+    val dumpUrl: String,
+)
+
 data class HttpConfig(
     val productRequestsPerMinutePerIp: Int,
     val behindCloudflare: Boolean,
@@ -49,6 +54,7 @@ data class HttpConfig(
 
 private const val DEV_DB_URL = "jdbc:postgresql://localhost:5432/carbpeek"
 private const val DEV_DB_CREDENTIAL = "carbpeek"
+private const val OFF_FULL_EXPORT_URL = "https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz"
 
 private class EnvironmentReader(private val env: Map<String, String>) {
     private val problems = mutableListOf<String>()
@@ -76,6 +82,9 @@ private class EnvironmentReader(private val env: Map<String, String>) {
             productRequestsPerMinutePerIp = positiveInt(name = "PRODUCT_REQUESTS_PER_MINUTE_PER_IP", default = 60),
             behindCloudflare = boolean(name = "BEHIND_CLOUDFLARE", default = false),
         )
+        val productImport = ProductImportConfig(
+            dumpUrl = value("OFF_DUMP_URL") ?: OFF_FULL_EXPORT_URL,
+        )
         check(problems.isEmpty()) { "Invalid server configuration: ${problems.joinToString(separator = "; ")}" }
         return AppConfig(
             port = port,
@@ -84,6 +93,7 @@ private class EnvironmentReader(private val env: Map<String, String>) {
             meta = meta,
             product = product,
             http = http,
+            productImport = productImport,
         )
     }
 

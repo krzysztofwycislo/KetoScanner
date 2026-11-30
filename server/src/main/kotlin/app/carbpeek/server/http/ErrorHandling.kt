@@ -111,11 +111,13 @@ private suspend fun ApplicationCall.respondError(cause: ErrorResponseException) 
                 ServerError.NotFound -> HttpStatusCode.NotFound
                 ServerError.InvalidRequest -> HttpStatusCode.BadRequest
                 is ServerError.Unavailable -> HttpStatusCode.ServiceUnavailable
+                ServerError.Internal -> HttpStatusCode.InternalServerError
             },
             code = when (error) {
                 ServerError.NotFound -> ErrorCode.NOT_FOUND
                 ServerError.InvalidRequest -> ErrorCode.INVALID_REQUEST
                 is ServerError.Unavailable -> ErrorCode.UNAVAILABLE
+                ServerError.Internal -> ErrorCode.INTERNAL
             },
             message = cause.message,
             cacheControl = cause.cacheControl,

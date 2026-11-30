@@ -8,6 +8,7 @@ import app.carbpeek.server.config.Environment
 import app.carbpeek.server.config.HttpConfig
 import app.carbpeek.server.config.MetaConfig
 import app.carbpeek.server.config.ProductConfig
+import app.carbpeek.server.config.ProductImportConfig
 import app.carbpeek.server.config.configModule
 import app.carbpeek.server.db.DatabaseHealthCheck
 import app.carbpeek.server.product.LookedUpProduct
@@ -57,6 +58,7 @@ class ApplicationTest {
             offRequestsPerMinute = 10,
         ),
         http = HttpConfig(productRequestsPerMinutePerIp = 60, behindCloudflare = false),
+        productImport = ProductImportConfig(dumpUrl = "http://127.0.0.1/none.jsonl.gz"),
     )
 
     @Test

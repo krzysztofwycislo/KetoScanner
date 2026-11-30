@@ -1,5 +1,6 @@
 package app.carbpeek.server
 
+import app.carbpeek.server.common.fold
 import app.carbpeek.server.config.AppConfig
 import app.carbpeek.server.config.HttpConfig
 import app.carbpeek.server.config.MetaConfig
@@ -13,6 +14,7 @@ import app.carbpeek.server.http.installRateLimiting
 import app.carbpeek.server.http.installRequestId
 import app.carbpeek.server.http.metaRoutes
 import app.carbpeek.server.http.productRoutes
+import app.carbpeek.server.jobs.runFullImport
 import app.carbpeek.server.product.LookupStatsLogger
 import app.carbpeek.server.product.ProductLookup
 import app.carbpeek.server.product.productModule
@@ -30,16 +32,39 @@ import org.koin.core.module.Module
 import org.koin.ktor.ext.get
 import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
+import kotlin.system.exitProcess
 
-fun main() {
-    val config = AppConfig.fromEnvironment(System.getenv())
-    embeddedServer(
-        factory = Netty,
-        port = config.port,
-        host = "0.0.0.0",
-    ) {
-        serverModule(config)
-    }.start(wait = true)
+private const val IMPORT_FULL = "import-full"
+private const val SUCCESS_EXIT_CODE = 0
+private const val FAILURE_EXIT_CODE = 1
+private const val USAGE_EXIT_CODE = 2
+
+fun main(args: Array<String>) {
+    when (args.toList()) {
+        emptyList<String>() -> {
+            val config = AppConfig.fromEnvironment(System.getenv())
+            embeddedServer(
+                factory = Netty,
+                port = config.port,
+                host = "0.0.0.0",
+            ) {
+                serverModule(config)
+            }.start(wait = true)
+        }
+
+        listOf(IMPORT_FULL) -> {
+            val exitCode = runFullImport(AppConfig.fromEnvironment(System.getenv())).fold(
+                onSuccess = { SUCCESS_EXIT_CODE },
+                onFailure = { FAILURE_EXIT_CODE },
+            )
+            exitProcess(exitCode)
+        }
+
+        else -> {
+            System.err.println("Usage: carbpeek-server [$IMPORT_FULL]")
+            exitProcess(USAGE_EXIT_CODE)
+        }
+    }
 }
 
 fun Application.serverModule(config: AppConfig) {

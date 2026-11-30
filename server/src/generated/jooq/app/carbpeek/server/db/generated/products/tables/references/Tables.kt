@@ -5,10 +5,16 @@
 package app.carbpeek.server.db.generated.products.tables.references
 
 
+import app.carbpeek.server.db.generated.products.tables.ImportRun
 import app.carbpeek.server.db.generated.products.tables.Product
 import app.carbpeek.server.db.generated.products.tables.ProductMissing
 
 
+
+/**
+ * The table <code>products.import_run</code>.
+ */
+val IMPORT_RUN: ImportRun = ImportRun.IMPORT_RUN
 
 /**
  * The table <code>products.product</code>.

@@ -34,10 +34,14 @@ class MigrationsTest {
                             .toSet()
                     }
                 }
-                assertEquals(expected = 2, actual = first.migrationsExecuted)
+                assertEquals(expected = 3, actual = first.migrationsExecuted)
                 assertEquals(expected = 0, actual = second.migrationsExecuted)
                 assertTrue(schemas.containsAll(listOf("products", "app")))
-                assertTrue(tables.containsAll(listOf("app.install", "products.product", "products.product_missing")))
+                assertTrue(
+                    tables.containsAll(
+                        listOf("app.install", "products.product", "products.product_missing", "products.import_run"),
+                    ),
+                )
             }
         }
     }

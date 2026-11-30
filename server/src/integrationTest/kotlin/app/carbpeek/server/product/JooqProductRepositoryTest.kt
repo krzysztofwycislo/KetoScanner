@@ -234,6 +234,35 @@ class JooqProductRepositoryTest {
         }
 
     @Test
+    fun `when a stored row was written by an import then it reads as imported`() =
+        runBlocking {
+            repository.saveFound(product = fullProduct, fetchedAt = fetchedAt)
+            database.transaction {
+                update(PRODUCT).set(PRODUCT.IMPORTED_AT, fetchedAt.toOffsetDateTime()).execute()
+            }
+
+            assertEquals(expected = found(fullProduct, isImported = true), actual = repository.find(BARCODE))
+        }
+
+    @Test
+    fun `when a live fetch saves over an imported row then it reads as live again`() =
+        runBlocking {
+            repository.saveFound(product = fullProduct, fetchedAt = fetchedAt - 8.days)
+            database.transaction {
+                update(PRODUCT)
+                    .set(PRODUCT.IMPORTED_AT, fetchedAt.toOffsetDateTime())
+                    .set(PRODUCT.SOURCE_MODIFIED_AT, fetchedAt.toOffsetDateTime())
+                    .execute()
+            }
+
+            repository.saveFound(product = minimalProduct, fetchedAt = fetchedAt)
+
+            val stored = database.transaction { fetchOne(PRODUCT, PRODUCT.BARCODE.eq(BARCODE)) }
+            assertEquals(expected = found(minimalProduct, isImported = false), actual = repository.find(BARCODE))
+            assertEquals(expected = null, actual = stored?.sourceModifiedAt)
+        }
+
+    @Test
     fun `when the database is unreachable then every call is unavailable within 3 seconds`() {
         val config = DatabaseConfig(
             url = "jdbc:postgresql://127.0.0.1:1/none",
@@ -259,6 +288,9 @@ class JooqProductRepositoryTest {
         }
     }
 
-    private fun found(product: Product): Outcome<StoredLookup?> =
-        Outcome.Success(StoredLookup.Found(product = product, fetchedAt = fetchedAt))
+    private fun found(
+        product: Product,
+        isImported: Boolean = false,
+    ): Outcome<StoredLookup?> =
+        Outcome.Success(StoredLookup.Found(product = product, fetchedAt = fetchedAt, isImported = isImported))
 }

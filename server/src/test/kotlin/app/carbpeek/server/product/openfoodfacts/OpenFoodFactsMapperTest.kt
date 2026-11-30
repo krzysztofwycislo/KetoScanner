@@ -4,10 +4,16 @@ import app.carbpeek.server.product.NutriScore
 import app.carbpeek.server.product.Nutrients
 import app.carbpeek.server.product.ProductCategory
 import app.carbpeek.server.product.noNutrients
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+
+private const val TUC_IMAGE_PATH = "https://images.openfoodfacts.org/images/products/541/004/106/6005"
 
 class OpenFoodFactsMapperTest {
 
@@ -259,6 +265,302 @@ class OpenFoodFactsMapperTest {
         assertNull(englishIngredientNameOf("pl:cukier"))
         assertNull(englishIngredientNameOf("en:"))
     }
+
+    @Test
+    fun `when texts contain the character U+0000 then it is removed from every text of the product`() {
+        val apiProduct = ApiProduct(
+            productName = "Tuc\u0000 Paprika",
+            frontImage = "https://images.openfoodfacts.org/x\u0000.jpg",
+            brand = "\u0000Tuc",
+            servingQuantity = "100\u0000",
+            ingredientsText = "Tarwebloem\u0000, zout",
+            language = "nl\u0000",
+            ingredients = listOf(
+                ApiIngredient(id = "en:wheat\u0000-flour", text = "Tarwe\u0000bloem", isInTaxonomy = 1),
+                ApiIngredient(id = "nl:zout\u0000", text = "\u0000zout", isInTaxonomy = 0),
+            ),
+        )
+
+        val product = apiProduct.toProduct(barcode = "5410041066005")
+
+        assertEquals(expected = "Tuc Paprika", actual = product.name)
+        assertEquals(expected = "https://images.openfoodfacts.org/x.jpg", actual = product.imageUrl)
+        assertEquals(expected = "Tuc", actual = product.brand)
+        assertEquals(expected = "100", actual = product.servingQuantity)
+        assertEquals(expected = "Tarwebloem, zout", actual = product.ingredientsText)
+        assertEquals(expected = "nl", actual = product.labelLanguage)
+        assertEquals(
+            expected = listOf(
+                Triple("en:wheat-flour", "wheat flour", "Tarwebloem"),
+                Triple("nl:zout", "zout", "zout"),
+            ),
+            actual = product.ingredients?.map { Triple(it.id, it.name, it.labelName) },
+        )
+    }
+
+    @Test
+    fun `when an image is built from a language key with U+0000 then the URL has none`() {
+        val images = buildJsonObject {
+            putJsonObject("selected") {
+                putJsonObject("front") {
+                    putJsonObject("nl\u0000") { put("rev", "101") }
+                }
+            }
+        }
+
+        val product = ApiProduct(images = images).toProduct(barcode = "5410041066005")
+
+        assertEquals(expected = "$TUC_IMAGE_PATH/front_nl.101.400.jpg", actual = product.imageUrl)
+    }
+
+    @Test
+    fun `when values are only in the new nutrition data then per 100 g and per serving are read from it`() {
+        val product = ApiProduct(
+            nutriments = ApiNutriments(),
+            servingQuantity = "50",
+            nutrition = ApiNutrition(aggregatedSet = asSoldSet(declaredNutrients)),
+        ).toProduct(barcode = "5410041066005")
+
+        assertEquals(
+            expected = Nutrients(
+                energyKcal = 495.0,
+                fat = 23.0,
+                saturatedFat = 10.0,
+                carbohydrates = 63.0,
+                sugars = 4.5,
+                fibre = 2.5,
+                proteins = 7.5,
+                salt = 2.0,
+            ),
+            actual = product.nutrientsPer100g,
+        )
+        assertEquals(
+            expected = Nutrients(
+                energyKcal = 247.5,
+                fat = 11.5,
+                saturatedFat = 5.0,
+                carbohydrates = 31.5,
+                sugars = 2.25,
+                fibre = 1.25,
+                proteins = 3.75,
+                salt = 1.0,
+            ),
+            actual = product.nutrientsPerServing,
+        )
+    }
+
+    @Test
+    fun `when the serving quantity is missing or not above 0 then the new nutrition data has no per serving values`() {
+        listOf(null, "0", "x").forEach { servingQuantity ->
+            val product = ApiProduct(
+                servingQuantity = servingQuantity,
+                nutrition = ApiNutrition(aggregatedSet = asSoldSet(declaredNutrients)),
+            ).toProduct(barcode = "5410041066005")
+
+            assertEquals(expected = 63.0, actual = product.nutrientsPer100g.carbohydrates, message = servingQuantity)
+            assertEquals(expected = noNutrients, actual = product.nutrientsPerServing, message = servingQuantity)
+        }
+    }
+
+    @Test
+    fun `when a new nutrition value is an estimate or in another unit then it is skipped`() {
+        val nutrients = declaredNutrients + mapOf(
+            "carbohydrates" to ApiNutrient(value = 63.0, unit = "g", source = "estimate"),
+            "salt" to ApiNutrient(value = 2000.0, unit = "mg", source = "packaging"),
+            "energy-kcal" to ApiNutrient(value = 2073.0, unit = "kJ", source = "packaging"),
+        )
+
+        val product = ApiProduct(
+            nutrition = ApiNutrition(aggregatedSet = asSoldSet(nutrients)),
+        ).toProduct(barcode = "5410041066005")
+
+        assertNull(product.nutrientsPer100g.carbohydrates)
+        assertNull(product.nutrientsPer100g.salt)
+        assertNull(product.nutrientsPer100g.energyKcal)
+        assertEquals(expected = 23.0, actual = product.nutrientsPer100g.fat)
+    }
+
+    @Test
+    fun `when the new nutrition data is prepared or not per 100 then it is skipped`() {
+        listOf(
+            ApiNutrientSet(per = "100g", preparation = "prepared", nutrients = declaredNutrients),
+            ApiNutrientSet(per = "serving", preparation = "as_sold", nutrients = declaredNutrients),
+            ApiNutrientSet(per = null, preparation = "as_sold", nutrients = declaredNutrients),
+        ).forEach { set ->
+            val product = ApiProduct(
+                servingQuantity = "50",
+                nutrition = ApiNutrition(aggregatedSet = set),
+            ).toProduct(barcode = "5410041066005")
+
+            assertEquals(expected = noNutrients, actual = product.nutrientsPer100g, message = "$set")
+            assertEquals(expected = noNutrients, actual = product.nutrientsPerServing, message = "$set")
+        }
+    }
+
+    @Test
+    fun `when the new nutrition data has no preparation or is per 100 ml then it is read`() {
+        listOf(
+            ApiNutrientSet(per = "100g", preparation = null, nutrients = declaredNutrients),
+            ApiNutrientSet(per = "100ml", preparation = "as_sold", nutrients = declaredNutrients),
+        ).forEach { set ->
+            val product = ApiProduct(
+                nutrition = ApiNutrition(aggregatedSet = set),
+            ).toProduct(barcode = "5410041066005")
+
+            assertEquals(expected = 63.0, actual = product.nutrientsPer100g.carbohydrates, message = "$set")
+        }
+    }
+
+    @Test
+    fun `when the flat nutriments have a value then they win over the new nutrition data`() {
+        val product = ApiProduct(
+            nutriments = nutriments,
+            servingQuantity = "50",
+            nutrition = ApiNutrition(aggregatedSet = asSoldSet(declaredNutrients)),
+        ).toProduct(barcode = "5410041066005")
+
+        assertEquals(expected = 44.0, actual = product.nutrientsPer100g.carbohydrates)
+        assertEquals(expected = 22.0, actual = product.nutrientsPerServing.carbohydrates)
+    }
+
+    @Test
+    fun `when selected front images exist then the order is pl, the product language, en, then alphabetical`() {
+        val cases = listOf(
+            Triple(listOf("de", "en", "fr", "pl"), "fr", "pl"),
+            Triple(listOf("de", "en", "fr"), "fr", "fr"),
+            Triple(listOf("de", "en", "nl"), "fr", "en"),
+            Triple(listOf("nl", "de"), "fr", "de"),
+        )
+
+        cases.forEach { (languages, productLanguage, expected) ->
+            val product = ApiProduct(
+                language = productLanguage,
+                images = selectedFrontImages(languages.associateWith { "12" }),
+            ).toProduct(barcode = "5410041066005")
+
+            assertEquals(
+                expected = "$TUC_IMAGE_PATH/front_$expected.12.400.jpg",
+                actual = product.imageUrl,
+                message = "$languages",
+            )
+        }
+    }
+
+    @Test
+    fun `when the product language is missing then the label language code is used for the image`() {
+        val product = ApiProduct(
+            languageCode = "fr",
+            images = selectedFrontImages(mapOf("en" to "3", "fr" to "4")),
+        ).toProduct(barcode = "5410041066005")
+
+        assertEquals(
+            expected = "https://images.openfoodfacts.org/images/products/541/004/106/6005/front_fr.4.400.jpg",
+            actual = product.imageUrl,
+        )
+    }
+
+    @Test
+    fun `when the revision is a number then the image uses it`() {
+        val images = buildJsonObject {
+            putJsonObject("selected") {
+                putJsonObject("front") {
+                    putJsonObject("de") { put("rev", 122) }
+                }
+            }
+        }
+
+        val product = ApiProduct(images = images).toProduct(barcode = "5410041066005")
+
+        assertEquals(
+            expected = "https://images.openfoodfacts.org/images/products/541/004/106/6005/front_de.122.400.jpg",
+            actual = product.imageUrl,
+        )
+    }
+
+    @Test
+    fun `when only the old image shape exists then the front image is read from it`() {
+        val images = buildJsonObject {
+            putJsonObject("front_fr") { put("rev", "4") }
+            putJsonObject("ingredients_fr") { put("rev", "7") }
+            putJsonObject("1") { put("uploaded_t", 1682726347) }
+        }
+
+        val product = ApiProduct(language = "fr", images = images).toProduct(barcode = "0000140323687")
+
+        assertEquals(
+            expected = "https://images.openfoodfacts.org/images/products/000/014/032/3687/front_fr.4.400.jpg",
+            actual = product.imageUrl,
+        )
+    }
+
+    @Test
+    fun `when the barcode is short or long then the image path is padded to 13 digits and split 3, 3, 3, rest`() {
+        val images = selectedFrontImages(mapOf("en" to "5"))
+
+        assertEquals(
+            expected = "https://images.openfoodfacts.org/images/products/000/000/000/1373/front_en.5.400.jpg",
+            actual = ApiProduct(images = images).toProduct(barcode = "00001373").imageUrl,
+        )
+        assertEquals(
+            expected = "https://images.openfoodfacts.org/images/products/338/703/983/31850/front_en.5.400.jpg",
+            actual = ApiProduct(images = images).toProduct(barcode = "33870398331850").imageUrl,
+        )
+    }
+
+    @Test
+    fun `when there is no front image then the image is null`() {
+        val images = buildJsonObject {
+            putJsonObject("selected") {
+                putJsonObject("ingredients") {
+                    putJsonObject("en") { put("rev", "3") }
+                }
+            }
+        }
+
+        assertNull(ApiProduct(images = images).toProduct(barcode = "5410041066005").imageUrl)
+    }
+
+    @Test
+    fun `when the API gives an image URL then it wins over the images`() {
+        val product = ApiProduct(
+            frontImage = "https://images.openfoodfacts.org/images/products/541/004/106/6005/front_nl.101.400.jpg",
+            images = selectedFrontImages(mapOf("pl" to "1")),
+        ).toProduct(barcode = "5410041066005")
+
+        assertEquals(
+            expected = "https://images.openfoodfacts.org/images/products/541/004/106/6005/front_nl.101.400.jpg",
+            actual = product.imageUrl,
+        )
+    }
+
+    private val declaredNutrients = mapOf(
+        "energy-kcal" to ApiNutrient(value = 495.0, unit = "kcal", source = "packaging"),
+        "fat" to ApiNutrient(value = 23.0, unit = "g", source = "packaging"),
+        "saturated-fat" to ApiNutrient(value = 10.0, unit = "g", source = "packaging"),
+        "carbohydrates" to ApiNutrient(value = 63.0, unit = "g", source = "packaging"),
+        "sugars" to ApiNutrient(value = 4.5, unit = "g", source = "packaging"),
+        "fiber" to ApiNutrient(value = 2.5, unit = "g", source = "manufacturer"),
+        "proteins" to ApiNutrient(value = 7.5, unit = "g", source = "packaging"),
+        "salt" to ApiNutrient(value = 2.0, unit = "g", source = "packaging"),
+        "added-sugars" to ApiNutrient(value = 0.0, unit = "g", source = "estimate"),
+    )
+
+    private fun asSoldSet(nutrients: Map<String, ApiNutrient>): ApiNutrientSet =
+        ApiNutrientSet(per = "100g", preparation = "as_sold", nutrients = nutrients)
+
+    private fun selectedFrontImages(revisions: Map<String, String>): JsonObject =
+        buildJsonObject {
+            putJsonObject("selected") {
+                putJsonObject("front") {
+                    revisions.forEach { (language, revision) ->
+                        putJsonObject(language) {
+                            put("rev", revision)
+                            put("imgid", "1")
+                        }
+                    }
+                }
+            }
+        }
 
     private fun nestedNames(
         ingredient: ApiIngredient,

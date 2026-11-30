@@ -135,6 +135,14 @@ open class ProductRecord() : UpdatableRecordImpl<ProductRecord>(Product.PRODUCT)
         set(value): Unit = set(28, value)
         get(): OffsetDateTime? = get(28) as OffsetDateTime?
 
+    open var importedAt: OffsetDateTime?
+        set(value): Unit = set(29, value)
+        get(): OffsetDateTime? = get(29) as OffsetDateTime?
+
+    open var sourceModifiedAt: OffsetDateTime?
+        set(value): Unit = set(30, value)
+        get(): OffsetDateTime? = get(30) as OffsetDateTime?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -144,7 +152,7 @@ open class ProductRecord() : UpdatableRecordImpl<ProductRecord>(Product.PRODUCT)
     /**
      * Create a detached, initialised ProductRecord
      */
-    constructor(barcode: String? = null, name: String? = null, brand: String? = null, imageUrl: String? = null, servingQuantity: String? = null, category: String? = null, labelLanguage: String? = null, ingredientsText: String? = null, ingredients: JSONB? = null, nutriScore: String? = null, novaGroup: Short? = null, energyKcalPer_100g: Double? = null, energyKcalPerServing: Double? = null, fatPer_100g: Double? = null, fatPerServing: Double? = null, saturatedFatPer_100g: Double? = null, saturatedFatPerServing: Double? = null, carbohydratesPer_100g: Double? = null, carbohydratesPerServing: Double? = null, sugarsPer_100g: Double? = null, sugarsPerServing: Double? = null, fibrePer_100g: Double? = null, fibrePerServing: Double? = null, proteinsPer_100g: Double? = null, proteinsPerServing: Double? = null, saltPer_100g: Double? = null, saltPerServing: Double? = null, fetchedAt: OffsetDateTime? = null, createdAt: OffsetDateTime? = null): this() {
+    constructor(barcode: String? = null, name: String? = null, brand: String? = null, imageUrl: String? = null, servingQuantity: String? = null, category: String? = null, labelLanguage: String? = null, ingredientsText: String? = null, ingredients: JSONB? = null, nutriScore: String? = null, novaGroup: Short? = null, energyKcalPer_100g: Double? = null, energyKcalPerServing: Double? = null, fatPer_100g: Double? = null, fatPerServing: Double? = null, saturatedFatPer_100g: Double? = null, saturatedFatPerServing: Double? = null, carbohydratesPer_100g: Double? = null, carbohydratesPerServing: Double? = null, sugarsPer_100g: Double? = null, sugarsPerServing: Double? = null, fibrePer_100g: Double? = null, fibrePerServing: Double? = null, proteinsPer_100g: Double? = null, proteinsPerServing: Double? = null, saltPer_100g: Double? = null, saltPerServing: Double? = null, fetchedAt: OffsetDateTime? = null, createdAt: OffsetDateTime? = null, importedAt: OffsetDateTime? = null, sourceModifiedAt: OffsetDateTime? = null): this() {
         this.barcode = barcode
         this.name = name
         this.brand = brand
@@ -174,6 +182,8 @@ open class ProductRecord() : UpdatableRecordImpl<ProductRecord>(Product.PRODUCT)
         this.saltPerServing = saltPerServing
         this.fetchedAt = fetchedAt
         this.createdAt = createdAt
+        this.importedAt = importedAt
+        this.sourceModifiedAt = sourceModifiedAt
         resetTouchedOnNotNull()
     }
 }

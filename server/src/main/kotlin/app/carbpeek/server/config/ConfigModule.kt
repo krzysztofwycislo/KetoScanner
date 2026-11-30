@@ -10,4 +10,5 @@ fun configModule(config: AppConfig): Module =
         single { config.meta }
         single { config.product }
         single { config.http }
+        single { config.productImport }
     }

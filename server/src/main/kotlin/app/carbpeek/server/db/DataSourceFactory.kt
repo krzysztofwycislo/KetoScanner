@@ -18,3 +18,16 @@ internal fun createDataSource(config: DatabaseConfig): HikariDataSource {
     }
     return HikariDataSource(hikariConfig)
 }
+
+internal fun createImportDataSource(config: DatabaseConfig): HikariDataSource {
+    val hikariConfig = HikariConfig().apply {
+        jdbcUrl = config.url
+        username = config.user
+        password = config.password
+        maximumPoolSize = 2
+        connectionTimeout = 30_000
+        addDataSourceProperty("options", "-c statement_timeout=0")
+        addDataSourceProperty("socketTimeout", "600")
+    }
+    return HikariDataSource(hikariConfig)
+}

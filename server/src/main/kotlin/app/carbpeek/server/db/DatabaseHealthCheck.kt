@@ -1,11 +1,11 @@
 package app.carbpeek.server.db
 
+import app.carbpeek.server.common.catching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
 import org.slf4j.LoggerFactory
 import javax.sql.DataSource
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 
 internal interface DatabaseHealthCheck {
@@ -18,16 +18,16 @@ internal class JdbcDatabaseHealthCheck(
     private val logger = LoggerFactory.getLogger(JdbcDatabaseHealthCheck::class.java)
 
     override suspend fun isUp(): Boolean =
-        try {
+        catching(
+            onFailure = { e ->
+                logger.warn("Database health check failed: {}", e::class.java.name)
+                false
+            },
+        ) {
             withTimeoutOrNull(2.seconds) {
                 runInterruptible(Dispatchers.IO) {
                     dataSource.connection.use { it.isValid(1) }
                 }
             } ?: false
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            logger.warn("Database health check failed: {}", e::class.java.name)
-            false
         }
 }

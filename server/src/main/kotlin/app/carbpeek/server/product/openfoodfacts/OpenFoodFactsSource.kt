@@ -23,7 +23,7 @@ private const val BASE_URL = "https://world.openfoodfacts.org/"
 private const val PRODUCT_FIELDS =
     "product_name,brands,image_url,serving_quantity,nutriments,categories_tags," +
         "ingredients,ingredients_text,nutriscore_grade,nova_group,lang"
-private const val PRODUCT_LANGUAGE = "pl"
+internal const val PRODUCT_LANGUAGE = "pl"
 private const val STATUS_NOT_FOUND = 0
 private val RETRY_AFTER = 30.seconds
 

@@ -217,6 +217,16 @@ open class Product(
      */
     val CREATED_AT: TableField<ProductRecord, OffsetDateTime?> = createField(DSL.name("created_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false).defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.TIMESTAMPWITHTIMEZONE)), this, "")
 
+    /**
+     * The column <code>products.product.imported_at</code>.
+     */
+    val IMPORTED_AT: TableField<ProductRecord, OffsetDateTime?> = createField(DSL.name("imported_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
+
+    /**
+     * The column <code>products.product.source_modified_at</code>.
+     */
+    val SOURCE_MODIFIED_AT: TableField<ProductRecord, OffsetDateTime?> = createField(DSL.name("source_modified_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
+
     private constructor(alias: Name, aliased: Table<ProductRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<ProductRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<ProductRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)

@@ -66,4 +66,8 @@ private fun ServerError.toException(): ErrorResponseException =
         is ServerError.Unavailable -> {
             ErrorResponseException(error = this, message = "Product lookup unavailable")
         }
+
+        ServerError.Internal -> {
+            ErrorResponseException(error = this, message = "Internal error")
+        }
     }

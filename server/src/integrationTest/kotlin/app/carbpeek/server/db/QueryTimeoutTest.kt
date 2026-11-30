@@ -50,6 +50,21 @@ class QueryTimeoutTest {
         }
 
     @Test
+    fun `when a query of the import runs longer than both query limits then it still finishes`() {
+        createImportDataSource(PostgresTestDatabase.config).use { dataSource ->
+            val start = TimeSource.Monotonic.markNow()
+
+            val result = runBlocking {
+                Database(dataSource).transaction { fetchValue("select 1 from pg_sleep(6)") }
+            }
+
+            val duration = start.elapsedNow()
+            assertEquals(expected = 1, actual = result)
+            assertTrue(actual = duration > 6.seconds, message = "took $duration")
+        }
+    }
+
+    @Test
     fun `when the database stops answering then a query on an open connection fails within 6 seconds`() {
         startPostgresContainer().use { container ->
             container.createTestDataSource().use { dataSource ->

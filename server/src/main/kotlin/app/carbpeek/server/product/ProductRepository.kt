@@ -21,6 +21,7 @@ internal sealed interface StoredLookup {
     data class Found(
         val product: Product,
         val fetchedAt: Instant,
+        val isImported: Boolean,
     ) : StoredLookup
 
     data class Missing(

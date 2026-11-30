@@ -51,6 +51,21 @@ class ProductLookupImplTest {
         }
 
     @Test
+    fun `when an imported product is older than the fresh time then it is answered fresh without a source call`() =
+        runTest {
+            repository.store(product = oldProduct, fetchedAt = now - 30.days, isImported = true)
+            source.answer = Outcome.Success(newProduct)
+
+            val answer = createLookup().find(BARCODE)
+
+            runCurrent()
+            assertEquals(expected = found(product = oldProduct, isStale = false), actual = answer)
+            assertEquals(expected = 0, actual = source.calls)
+            assertEquals(expected = null, actual = budget.tryAcquire(reserved = OFF_LIMIT - 1))
+            assertEvents(LookupEvent.FRESH_HIT to 1)
+        }
+
+    @Test
     fun `when a stale product is stored then several requests get it at once and one refresh stores the new one`() =
         runTest {
             repository.store(product = oldProduct, fetchedAt = now - 7.days)
@@ -66,7 +81,7 @@ class ProductLookupImplTest {
             source.gate?.complete(Unit)
             runCurrent()
             assertEquals(
-                expected = StoredLookup.Found(product = newProduct, fetchedAt = now),
+                expected = StoredLookup.Found(product = newProduct, fetchedAt = now, isImported = false),
                 actual = repository.stored[BARCODE],
             )
             assertEquals(expected = found(product = newProduct, isStale = false), actual = lookup.find(BARCODE))
@@ -107,7 +122,7 @@ class ProductLookupImplTest {
             assertEquals(expected = found(product = oldProduct, isStale = true), actual = first)
             assertEquals(expected = found(product = oldProduct, isStale = true), actual = second)
             assertEquals(
-                expected = StoredLookup.Found(product = oldProduct, fetchedAt = now - 8.days),
+                expected = StoredLookup.Found(product = oldProduct, fetchedAt = now - 8.days, isImported = false),
                 actual = repository.stored[BARCODE],
             )
             assertEvents(LookupEvent.STALE_HIT to 2, LookupEvent.OFF_CALL to 2, LookupEvent.OFF_FAILURE to 2)
@@ -141,7 +156,7 @@ class ProductLookupImplTest {
             runCurrent()
             assertEquals(expected = found(product = oldProduct, isStale = true), actual = answer)
             assertEquals(
-                expected = StoredLookup.Found(product = newProduct, fetchedAt = now),
+                expected = StoredLookup.Found(product = newProduct, fetchedAt = now, isImported = false),
                 actual = repository.stored[BARCODE],
             )
         }
@@ -310,7 +325,7 @@ class ProductLookupImplTest {
             runCurrent()
 
             assertEquals(
-                expected = StoredLookup.Found(product = newProduct, fetchedAt = now),
+                expected = StoredLookup.Found(product = newProduct, fetchedAt = now, isImported = false),
                 actual = repository.stored[BARCODE],
             )
         }
@@ -417,8 +432,9 @@ private class FakeProductRepository : ProductRepository {
     fun store(
         product: Product,
         fetchedAt: Instant,
+        isImported: Boolean = false,
     ) {
-        stored[product.barcode] = StoredLookup.Found(product = product, fetchedAt = fetchedAt)
+        stored[product.barcode] = StoredLookup.Found(product = product, fetchedAt = fetchedAt, isImported = isImported)
     }
 
     override suspend fun find(barcode: String): Outcome<StoredLookup?> {

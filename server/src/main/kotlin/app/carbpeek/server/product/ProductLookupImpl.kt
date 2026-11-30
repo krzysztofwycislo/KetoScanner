@@ -132,7 +132,8 @@ internal class ProductLookupImpl(
             else -> null
         }
 
-    private fun StoredLookup.Found.isFresh(): Boolean = isWithin(since = fetchedAt, limit = config.freshFor)
+    private fun StoredLookup.Found.isFresh(): Boolean =
+        isImported || isWithin(since = fetchedAt, limit = config.freshFor)
 
     private fun StoredLookup.Missing.isFresh(): Boolean = isWithin(since = checkedAt, limit = config.notFoundFreshFor)
 
