@@ -26,6 +26,7 @@ internal val previewTorchOff = TorchButtonState(isActive = false, contentDescrip
 internal fun previewState(
     query: String = "",
     isLookUpEnabled: Boolean = true,
+    entryError: UiText? = null,
     isPaused: Boolean = false,
     isTorchOn: Boolean = false,
     torchButton: TorchButtonState? = previewTorchOff,
@@ -39,6 +40,7 @@ internal fun previewState(
 ) = ScanState(
     query = query,
     isLookUpEnabled = isLookUpEnabled,
+    entryError = entryError,
     camera = CameraState.Preview(
         isPaused = isPaused,
         isTorchOn = isTorchOn,
@@ -57,10 +59,12 @@ internal fun previewPermissionState(
     message: Int,
     buttonLabel: Int,
     query: String = "",
+    entryError: UiText? = null,
     notFound: NotFoundCardState? = null,
 ) = ScanState(
     query = query,
     isLookUpEnabled = true,
+    entryError = entryError,
     camera = CameraState.PermissionPanel(
         title = UiText.Res(title),
         message = UiText.Res(message),

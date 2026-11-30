@@ -20,6 +20,7 @@ internal class ScanStateFactory(private val resources: ScanResources) {
     fun createFor(prototype: Prototype): ScanState = ScanState(
         query = prototype.query,
         isLookUpEnabled = !prototype.showProgress,
+        entryError = prototype.entryError?.let(resources::searchFailed),
         camera = prototype.camera(),
         found = prototype.foundCard(),
         notFound = prototype.notFoundBarcode?.let {

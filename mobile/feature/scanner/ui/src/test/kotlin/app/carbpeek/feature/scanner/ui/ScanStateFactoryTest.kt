@@ -1,10 +1,12 @@
 package app.carbpeek.feature.scanner.ui
 
+import app.carbpeek.core.common.AppError
 import app.carbpeek.core.designsystem.component.Rating
 import app.carbpeek.core.designsystem.component.ScanFrameMode
 import app.carbpeek.core.designsystem.icon.AppIcons
 import app.carbpeek.core.designsystem.text.UiArg
 import app.carbpeek.core.designsystem.text.UiText
+import app.carbpeek.core.designsystem.text.toUiText
 import app.carbpeek.core.model.ProductCategory
 import app.carbpeek.feature.analysis.api.model.DietRate
 import app.carbpeek.feature.analysis.api.model.MacronutrientAnalysisResult
@@ -262,6 +264,15 @@ class ScanStateFactoryTest {
     fun `when searching or not then look up is disabled or enabled`() {
         assertFalse(factory.createFor(Prototype(isSearching = true)).isLookUpEnabled)
         assertTrue(factory.createFor(Prototype(isSearching = false)).isLookUpEnabled)
+    }
+
+    @Test
+    fun `when the prototype has an entry error then the state shows its text`() {
+        assertEquals(
+            AppError.Network.toUiText(),
+            factory.createFor(Prototype(entryError = AppError.Network)).entryError,
+        )
+        assertNull(factory.createFor(Prototype()).entryError)
     }
 
     @Test

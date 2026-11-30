@@ -301,6 +301,11 @@ internal class ScanViewModel(
     private fun setQuery(query: String) {
         savedStateHandle[KEY_QUERY] = query
         statePrototype.update { it.copy(query = query) }
+        setEntryError(null)
+    }
+
+    private fun setEntryError(error: AppError?) {
+        statePrototype.update { it.copy(entryError = error) }
     }
 
     private fun toggleTorch() {
@@ -312,6 +317,7 @@ internal class ScanViewModel(
     private fun setTypeSheetOpen(isOpen: Boolean) {
         savedStateHandle[KEY_TYPE_SHEET_OPEN] = isOpen
         statePrototype.update { it.copy(isTypeSheetOpen = isOpen) }
+        setEntryError(null)
     }
 
     private fun openTypeSheet() {
@@ -375,6 +381,7 @@ internal class ScanViewModel(
         if (barcode.isBlank() || progress.inProgress.value) return
         if (prototype.foundBarcode != null || prototype.notFoundBarcode != null) return
         statePrototype.update { it.copy(isScanPaused = true) }
+        setEntryError(null)
         setResuming(false)
         if (fromCamera) screenEvents send PerformHapticFeedback(ScanFeedback.Detected)
         appEvents send HideKeyboard
@@ -384,14 +391,16 @@ internal class ScanViewModel(
                 statePrototype.first { it.profileSettings != null }
                 products.refreshProduct(barcode)
             }
-                .onSuccess {
-                    setTypeSheetOpen(false)
-                    setFoundBarcode(barcode)
-                    markTipShown(OnboardingTip.FIRST_SCAN_HINT)
-                    saveFoundAnalysisToHistory()
-                }
-                .onFailure { error -> onSearchFailed(barcode, error) }
+                .onSuccess { onSearchSucceeded(barcode) }
+                .onFailure { error -> onSearchFailed(barcode = barcode, error = error, fromCamera = fromCamera) }
         }
+    }
+
+    private suspend fun onSearchSucceeded(barcode: String) {
+        setTypeSheetOpen(false)
+        setFoundBarcode(barcode)
+        markTipShown(OnboardingTip.FIRST_SCAN_HINT)
+        saveFoundAnalysisToHistory()
     }
 
     private suspend fun saveFoundAnalysisToHistory() {
@@ -408,15 +417,29 @@ internal class ScanViewModel(
         }
     }
 
-    private suspend fun onSearchFailed(barcode: String, error: AppError) {
+    private suspend fun onSearchFailed(barcode: String, error: AppError, fromCamera: Boolean) {
         errorReporter.report(tag = TAG, message = "Searching product failed", error = error)
-        if (error == AppError.NotFound) {
-            setTypeSheetOpen(false)
-            setNotFoundBarcode(barcode)
-            screenEvents send PerformHapticFeedback(ScanFeedback.NotFound)
-        } else {
-            showFailureAndResume(error)
+        when {
+            error == AppError.NotFound -> showNotFound(barcode)
+            fromCamera || !isEntryFieldShown() -> showFailureAndResume(error)
+            else -> showEntryError(error)
         }
+    }
+
+    private fun isEntryFieldShown(): Boolean {
+        val prototype = statePrototype.value
+        return prototype.isTypeSheetOpen || prototype.cameraPermission != CameraPermission.Granted
+    }
+
+    private fun showNotFound(barcode: String) {
+        setTypeSheetOpen(false)
+        setNotFoundBarcode(barcode)
+        screenEvents send PerformHapticFeedback(ScanFeedback.NotFound)
+    }
+
+    private fun showEntryError(error: AppError) {
+        setEntryError(error)
+        statePrototype.update { it.copy(isScanPaused = false) }
     }
 
     private suspend fun showFailureAndResume(error: AppError) {

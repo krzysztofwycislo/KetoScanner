@@ -11,6 +11,7 @@ import kotlinx.collections.immutable.ImmutableList
 internal data class ScanState(
     val query: String,
     val isLookUpEnabled: Boolean,
+    val entryError: UiText?,
     val camera: CameraState,
     val found: FoundCardState?,
     val notFound: NotFoundCardState?,

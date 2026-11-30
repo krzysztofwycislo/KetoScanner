@@ -72,7 +72,11 @@ internal fun PermissionContent(state: ScanState, camera: CameraState.PermissionP
                                 .weight(1f)
                                 .fillMaxHeight(),
                         )
-                        BarcodeEntryCard(state.query, state.isLookUpEnabled, onAction, Modifier.weight(1f))
+                        BarcodeEntryCard(
+                            state = state,
+                            onAction = onAction,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 } else {
                     Column(
@@ -80,7 +84,11 @@ internal fun PermissionContent(state: ScanState, camera: CameraState.PermissionP
                         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.l),
                     ) {
                         PermissionCard(camera, onAction, Modifier.weight(1f))
-                        BarcodeEntryCard(state.query, state.isLookUpEnabled, onAction, Modifier.fillMaxWidth())
+                        BarcodeEntryCard(
+                            state = state,
+                            onAction = onAction,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
             }
@@ -91,12 +99,7 @@ internal fun PermissionContent(state: ScanState, camera: CameraState.PermissionP
 }
 
 @Composable
-private fun BarcodeEntryCard(
-    query: String,
-    isLookUpEnabled: Boolean,
-    onAction: (ScanAction) -> Unit,
-    modifier: Modifier,
-) {
+private fun BarcodeEntryCard(state: ScanState, onAction: (ScanAction) -> Unit, modifier: Modifier) {
     PanelCard(
         modifier = modifier,
         contentPadding = AppTheme.spacing.m,
@@ -107,7 +110,12 @@ private fun BarcodeEntryCard(
             style = AppTheme.typography.body,
             color = AppTheme.colors.text.muted,
         )
-        BarcodeEntry(query = query, isLookUpEnabled = isLookUpEnabled, onAction = onAction)
+        BarcodeEntry(
+            query = state.query,
+            isLookUpEnabled = state.isLookUpEnabled,
+            error = state.entryError,
+            onAction = onAction,
+        )
     }
 }
 

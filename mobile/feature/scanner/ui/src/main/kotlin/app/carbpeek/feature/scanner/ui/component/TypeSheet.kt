@@ -23,6 +23,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import app.carbpeek.core.common.AppError
 import app.carbpeek.core.designsystem.component.CircleIconButton
 import app.carbpeek.core.designsystem.component.ScanFrameMode
 import app.carbpeek.core.designsystem.component.SheetOverlay
@@ -40,6 +41,7 @@ import app.carbpeek.feature.scanner.ui.event.ScanAction.OnTypeSheetDismissed
 internal fun BoxScope.TypeSheet(
     query: String,
     isLookUpEnabled: Boolean,
+    error: UiText?,
     visible: Boolean,
     innerPadding: PaddingValues,
     onAction: (ScanAction) -> Unit,
@@ -50,12 +52,24 @@ internal fun BoxScope.TypeSheet(
         contentPadding = innerPadding,
         modifier = Modifier.matchParentSize(),
     ) {
-        TypeCard(query, isLookUpEnabled, visible, onAction)
+        TypeCard(
+            query = query,
+            isLookUpEnabled = isLookUpEnabled,
+            error = error,
+            visible = visible,
+            onAction = onAction,
+        )
     }
 }
 
 @Composable
-private fun TypeCard(query: String, isLookUpEnabled: Boolean, visible: Boolean, onAction: (ScanAction) -> Unit) {
+private fun TypeCard(
+    query: String,
+    isLookUpEnabled: Boolean,
+    error: UiText?,
+    visible: Boolean,
+    onAction: (ScanAction) -> Unit,
+) {
     BackHandler(enabled = visible) { onAction(OnTypeSheetDismissed) }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -94,6 +108,7 @@ private fun TypeCard(query: String, isLookUpEnabled: Boolean, visible: Boolean, 
         BarcodeEntry(
             query = query,
             isLookUpEnabled = isLookUpEnabled,
+            error = error,
             onAction = onAction,
             inputModifier = Modifier.focusRequester(focusRequester),
         )
@@ -126,6 +141,26 @@ private fun ScanSearchingPreview() {
             hint = previewResources.searchingHint(),
         ),
     )
+}
+
+@Preview
+@Composable
+private fun ScanTypeSheetErrorPreview() {
+    ScanScreenPreview(
+        previewState(
+            query = "5900512300320",
+            entryError = previewResources.searchFailed(AppError.Network),
+            isPaused = true,
+            isTypeSheetOpen = true,
+            frame = ScanFrameMode.Idle,
+        ),
+    )
+}
+
+@Preview(widthDp = 360, heightDp = 640, fontScale = 1.5f)
+@Composable
+private fun ScanTypeSheetErrorLargeFontPreview() {
+    ScanTypeSheetErrorPreview()
 }
 
 @Preview(widthDp = 360, fontScale = 1.5f)

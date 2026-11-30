@@ -442,13 +442,14 @@ class ScanViewModelTest {
     }
 
     @Test
-    fun `when search fails with parsing then the error message is shown and reported once`() = runTest {
+    fun `when search fails with parsing then the error shows under the field and is reported once`() = runTest {
         products.result = Outcome.Failure(AppError.Parsing)
         val viewModel = createViewModel(initialQuery = "590")
 
         viewModel.onAction(ScanAction.OnSearchSubmitted)
 
-        assertEquals(AppEvent.ShowMessage(AppError.Parsing.toUiText(), MessageTone.Error), appEvents.last())
+        assertEquals(AppError.Parsing.toUiText(), viewModel.state.value.entryError)
+        assertEquals(listOf<AppEvent>(AppEvent.HideKeyboard), appEvents)
         assertEquals(AppError.Parsing, errorReporter.reports.single().error)
     }
 
@@ -559,7 +560,7 @@ class ScanViewModelTest {
     }
 
     @Test
-    fun `when a typed lookup fails with a network error then the sheet stays open and the message is shown`() =
+    fun `when a typed lookup fails with a network error then the sheet stays open and shows the error`() =
         runTest {
             products.result = Outcome.Failure(AppError.Network)
             val handle = SavedStateHandle()
@@ -571,7 +572,8 @@ class ScanViewModelTest {
             advanceTimeBy(2_000)
             runCurrent()
 
-            assertEquals(AppEvent.ShowMessage(AppError.Network.toUiText(), MessageTone.Error), appEvents.last())
+            assertEquals(AppError.Network.toUiText(), viewModel.state.value.entryError)
+            assertEquals(listOf<AppEvent>(AppEvent.HideKeyboard), appEvents)
             assertNull(viewModel.state.value.notFound)
             assertEquals(
                 preview(isPaused = true, frame = ScanFrameMode.Idle, isTypeSheetOpen = true),
@@ -581,7 +583,7 @@ class ScanViewModelTest {
         }
 
     @Test
-    fun `when a typed lookup fails with a timeout then the sheet stays open and the message is shown`() =
+    fun `when a typed lookup fails with a timeout then the sheet stays open and the error shows under the field`() =
         runTest {
             products.result = Outcome.Failure(AppError.Timeout)
             val handle = SavedStateHandle()
@@ -593,7 +595,8 @@ class ScanViewModelTest {
             advanceTimeBy(2_000)
             runCurrent()
 
-            assertEquals(AppEvent.ShowMessage(AppError.Timeout.toUiText(), MessageTone.Error), appEvents.last())
+            assertEquals(AppError.Timeout.toUiText(), viewModel.state.value.entryError)
+            assertEquals(listOf<AppEvent>(AppEvent.HideKeyboard), appEvents)
             assertNull(viewModel.state.value.notFound)
             assertEquals(
                 preview(isPaused = true, frame = ScanFrameMode.Idle, isTypeSheetOpen = true),
@@ -601,6 +604,94 @@ class ScanViewModelTest {
             )
             assertEquals(true, handle.get<Boolean>(KEY_TYPE_SHEET_OPEN))
         }
+
+    @Test
+    fun `when the barcode changes after a typed lookup failed then the error goes away`() = runTest {
+        val viewModel = createViewModelWithFailedTypedLookup()
+
+        viewModel.onAction(ScanAction.OnQueryChanged("5901"))
+
+        assertNull(viewModel.state.value.entryError)
+    }
+
+    @Test
+    fun `when the sheet closes after a typed lookup failed then the error goes away and opens without it`() =
+        runTest {
+            val viewModel = createViewModelWithFailedTypedLookup()
+
+            viewModel.onAction(ScanAction.OnTypeSheetDismissed)
+            assertNull(viewModel.state.value.entryError)
+
+            viewModel.onAction(ScanAction.OnTypeItClicked)
+            assertNull(viewModel.state.value.entryError)
+        }
+
+    @Test
+    fun `when look up is tapped again after a typed lookup failed then the error goes away while searching`() =
+        runTest {
+            val viewModel = createViewModelWithFailedTypedLookup()
+            products.result = Outcome.Success(Unit)
+            val gate = products.gate()
+
+            viewModel.onAction(ScanAction.OnSearchSubmitted)
+            assertNull(viewModel.state.value.entryError)
+            assertFalse(viewModel.state.value.isLookUpEnabled)
+
+            gate.complete(Unit)
+            runCurrent()
+            assertNull(viewModel.state.value.entryError)
+        }
+
+    @Test
+    fun `when look up is tapped again and fails again then the error shows again`() = runTest {
+        val viewModel = createViewModelWithFailedTypedLookup()
+
+        viewModel.onAction(ScanAction.OnSearchSubmitted)
+
+        assertEquals(AppError.Network.toUiText(), viewModel.state.value.entryError)
+        assertEquals(2, errorReporter.reports.size)
+    }
+
+    @Test
+    fun `when a camera scan fails then the message shows at the bottom and no error shows under the field`() =
+        runTest {
+            products.result = Outcome.Failure(AppError.Network)
+            val viewModel = createViewModel()
+            viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+            assertEquals(AppEvent.ShowMessage(AppError.Network.toUiText(), MessageTone.Error), appEvents.last())
+            assertNull(viewModel.state.value.entryError)
+        }
+
+    @Test
+    fun `when the sheet closes during a typed lookup that then fails then the message shows at the bottom`() =
+        runTest {
+            products.result = Outcome.Failure(AppError.Timeout)
+            val gate = products.gate()
+            val viewModel = createViewModel(initialQuery = "590")
+            viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+            viewModel.onAction(ScanAction.OnTypeItClicked)
+            viewModel.onAction(ScanAction.OnSearchSubmitted)
+
+            viewModel.onAction(ScanAction.OnTypeSheetDismissed)
+            gate.complete(Unit)
+            runCurrent()
+
+            assertEquals(AppEvent.ShowMessage(AppError.Timeout.toUiText(), MessageTone.Error), appEvents.last())
+            assertNull(viewModel.state.value.entryError)
+        }
+
+    private fun TestScope.createViewModelWithFailedTypedLookup(): ScanViewModel {
+        products.result = Outcome.Failure(AppError.Network)
+        val viewModel = createViewModel(initialQuery = "590")
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        viewModel.onAction(ScanAction.OnTypeItClicked)
+        viewModel.onAction(ScanAction.OnSearchSubmitted)
+        assertEquals(AppError.Network.toUiText(), viewModel.state.value.entryError)
+        return viewModel
+    }
 
     @Test
     fun `when a barcode is scanned while the type sheet is open then it is ignored`() = runTest {

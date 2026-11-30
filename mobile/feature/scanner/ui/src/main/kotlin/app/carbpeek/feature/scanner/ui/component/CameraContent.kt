@@ -84,6 +84,7 @@ internal fun CameraContent(state: ScanState, camera: CameraState.Preview, onActi
             TypeSheet(
                 query = state.query,
                 isLookUpEnabled = state.isLookUpEnabled,
+                error = state.entryError,
                 visible = camera.isTypeSheetOpen,
                 innerPadding = innerPadding,
                 onAction = onAction,

@@ -85,6 +85,13 @@ internal fun ScanScreenPreview(state: ScanState) {
 @Composable
 private fun ScanHiddenPreview() {
     ScanScreenPreview(
-        ScanState(query = "", isLookUpEnabled = true, camera = CameraState.Hidden, found = null, notFound = null),
+        ScanState(
+            query = "",
+            isLookUpEnabled = true,
+            entryError = null,
+            camera = CameraState.Hidden,
+            found = null,
+            notFound = null,
+        ),
     )
 }

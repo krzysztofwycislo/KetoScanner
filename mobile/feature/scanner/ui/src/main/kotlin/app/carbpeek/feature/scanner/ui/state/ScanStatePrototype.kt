@@ -1,6 +1,7 @@
 package app.carbpeek.feature.scanner.ui.state
 
 import androidx.compose.runtime.Immutable
+import app.carbpeek.core.common.AppError
 import app.carbpeek.feature.analysis.api.model.ProductAnalysis
 import app.carbpeek.feature.history.api.model.ProductAnalysisHistoryEntry
 import app.carbpeek.feature.preferences.api.model.OnboardingTip
@@ -26,6 +27,7 @@ internal data class ScanStatePrototype(
     val now: Instant = Instant.fromEpochMilliseconds(0),
     val profileSettings: ProfileSettings? = null,
     val pendingTips: Set<OnboardingTip> = emptySet(),
+    val entryError: AppError? = null,
 ) {
 
     val isScanBlocked: Boolean
