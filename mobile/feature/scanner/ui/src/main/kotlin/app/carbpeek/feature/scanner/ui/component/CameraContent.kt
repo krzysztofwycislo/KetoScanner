@@ -2,7 +2,6 @@ package app.carbpeek.feature.scanner.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,6 +51,8 @@ import app.carbpeek.feature.scanner.ui.state.ScanState
 import app.carbpeek.feature.scanner.ui.state.TorchButtonState
 
 private const val WIDE_FRAME_WIDTH_FRACTION = 0.5f
+private const val AIM_GAP_WEIGHT = 1f
+private const val AIM_FRAME_WEIGHT = 3f
 
 @Composable
 internal fun CameraContent(state: ScanState, camera: CameraState.Preview, onAction: (ScanAction) -> Unit) {
@@ -96,7 +97,7 @@ internal fun CameraContent(state: ScanState, camera: CameraState.Preview, onActi
 }
 
 @Composable
-private fun BoxScope.TallCameraLayout(
+private fun TallCameraLayout(
     camera: CameraState.Preview,
     frameModifier: Modifier,
     onAction: (ScanAction) -> Unit,
@@ -106,11 +107,40 @@ private fun BoxScope.TallCameraLayout(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CameraHeader(camera.torchButton, onAction)
-        Spacer(Modifier.height(AppTheme.spacing.xl * 2))
+        AimArea(
+            camera = camera,
+            frameModifier = frameModifier,
+            modifier = Modifier.weight(1f),
+        )
+        TripOverlay(
+            trip = camera.trip,
+            vertical = false,
+            onAction = onAction,
+            modifier = Modifier,
+            stripModifier = Modifier.padding(
+                start = AppTheme.spacing.m,
+                end = AppTheme.spacing.m,
+                bottom = AppTheme.spacing.s,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun AimArea(camera: CameraState.Preview, frameModifier: Modifier, modifier: Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Spacer(
+            Modifier
+                .weight(weight = AIM_GAP_WEIGHT, fill = false)
+                .height(AppTheme.spacing.xl * 2),
+        )
         Ui.ScanFrame(
             mode = camera.frame,
             modifier = Modifier
-                .weight(weight = 1f, fill = false)
+                .weight(weight = AIM_FRAME_WEIGHT, fill = false)
                 .then(frameModifier),
         )
         ScanHint(
@@ -122,16 +152,6 @@ private fun BoxScope.TallCameraLayout(
             ),
         )
     }
-    TripOverlay(
-        trip = camera.trip,
-        vertical = false,
-        onAction = onAction,
-        stripModifier = Modifier.padding(
-            start = AppTheme.spacing.m,
-            end = AppTheme.spacing.m,
-            bottom = AppTheme.spacing.s,
-        ),
-    )
 }
 
 @Composable
@@ -151,38 +171,61 @@ private fun WideCameraLayout(
         ) {
             TorchButton(camera.torchButton, onAction)
             TypeItButton(onAction)
-            ScanHint(hint = camera.hint)
         }
-        Box(
+        WideAimArea(
+            camera = camera,
+            frameModifier = frameModifier,
+        )
+        WideTripArea(
+            camera = camera,
+            onAction = onAction,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun WideAimArea(camera: CameraState.Preview, frameModifier: Modifier) {
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(WIDE_FRAME_WIDTH_FRACTION)
+            .padding(vertical = AppTheme.spacing.m),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Ui.ScanFrame(
+            mode = camera.frame,
             modifier = Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(WIDE_FRAME_WIDTH_FRACTION)
-                .padding(vertical = AppTheme.spacing.m),
-            contentAlignment = Alignment.Center,
-        ) {
-            Ui.ScanFrame(
-                mode = camera.frame,
-                modifier = frameModifier,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .padding(
-                    start = AppTheme.spacing.m,
-                    top = AppTheme.spacing.xs,
-                    end = AppTheme.spacing.m,
-                    bottom = AppTheme.spacing.m,
-                ),
-        ) {
-            TripOverlay(
-                trip = camera.trip,
-                vertical = true,
-                onAction = onAction,
-                stripModifier = Modifier,
-            )
-        }
+                .weight(weight = 1f, fill = false)
+                .then(frameModifier),
+        )
+        ScanHint(
+            hint = camera.hint,
+            modifier = Modifier.padding(top = AppTheme.spacing.s),
+        )
+    }
+}
+
+@Composable
+private fun WideTripArea(camera: CameraState.Preview, onAction: (ScanAction) -> Unit, modifier: Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .padding(
+                start = AppTheme.spacing.m,
+                top = AppTheme.spacing.xs,
+                end = AppTheme.spacing.m,
+                bottom = AppTheme.spacing.m,
+            ),
+    ) {
+        TripOverlay(
+            trip = camera.trip,
+            vertical = true,
+            onAction = onAction,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            stripModifier = Modifier,
+        )
     }
 }
 
@@ -318,4 +361,25 @@ private fun ScanFirstHintLargeFontPreview() {
 @Composable
 private fun ScanFirstHintLandscapePreview() {
     ScanFirstHintPreview()
+}
+
+@Preview(name = "100%", widthDp = 360, heightDp = 640)
+@Preview(name = "115%", widthDp = 360, heightDp = 640, fontScale = 1.15f)
+@Preview(name = "150%", widthDp = 360, heightDp = 640, fontScale = 1.5f)
+@Composable
+private fun ScanTripShortScreenPreview() {
+    ScanScreenPreview(previewState(trip = previewTrip))
+}
+
+@Preview(widthDp = 360, heightDp = 640, fontScale = 1.5f)
+@Composable
+private fun ScanFirstHintShortScreenPreview() {
+    ScanFirstHintPreview()
+}
+
+@Preview(name = "100%", widthDp = 800, heightDp = 360)
+@Preview(name = "150%", widthDp = 800, heightDp = 360, fontScale = 1.5f)
+@Composable
+private fun ScanTripShortLandscapePreview() {
+    ScanScreenPreview(previewState(trip = previewTrip))
 }

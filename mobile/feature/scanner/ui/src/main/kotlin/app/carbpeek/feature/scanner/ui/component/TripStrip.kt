@@ -3,13 +3,14 @@ package app.carbpeek.feature.scanner.ui.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,15 +44,16 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
-internal fun BoxScope.TripOverlay(
+internal fun TripOverlay(
     trip: ImmutableList<TripItemState>,
     vertical: Boolean,
     onAction: (ScanAction) -> Unit,
+    modifier: Modifier,
     stripModifier: Modifier,
 ) {
     Ui.FadeVisibility(
         value = trip.takeIf { it.isNotEmpty() },
-        modifier = Modifier.align(Alignment.BottomCenter),
+        modifier = modifier,
     ) {
         TripStrip(
             trip = it,
@@ -85,9 +87,7 @@ private fun TripStrip(
                 .padding(horizontal = AppTheme.spacing.l / 2, vertical = AppTheme.spacing.xxs),
         )
         if (vertical) {
-            trip.forEach { item ->
-                TripChip(item, onAction, Modifier.fillMaxWidth())
-            }
+            TripChipColumn(trip, onAction)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)) {
                 trip.forEach { item ->
@@ -97,6 +97,18 @@ private fun TripStrip(
                     Spacer(Modifier.weight(1f))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TripChipColumn(trip: ImmutableList<TripItemState>, onAction: (ScanAction) -> Unit) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs),
+    ) {
+        trip.forEach { item ->
+            TripChip(item, onAction, Modifier.fillMaxWidth())
         }
     }
 }
