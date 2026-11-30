@@ -160,6 +160,7 @@ internal data class IngredientSheetState(
     val intro: UiText?,
     val contents: PersistentList<IngredientRowState>,
     val sections: PersistentList<IngredientSectionState>,
+    val goodToKnow: IngredientGoodToKnowState?,
 ) {
     companion object
 }
@@ -174,6 +175,20 @@ internal data class IngredientBackState(
 internal data class IngredientSectionState(
     val heading: UiText,
     val text: UiText,
+)
+
+@Immutable
+internal data class IngredientGoodToKnowState(
+    val heading: UiText,
+    val notes: PersistentList<IngredientNoteState>,
+    val disclaimer: UiText,
+)
+
+@Immutable
+internal data class IngredientNoteState(
+    val additives: UiText?,
+    val text: UiText,
+    val source: UiText,
 )
 
 @Immutable

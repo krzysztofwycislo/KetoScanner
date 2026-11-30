@@ -1,5 +1,6 @@
 package app.carbpeek.feature.analysis.domain
 
+import app.carbpeek.feature.analysis.api.model.AdditiveGroup
 import app.carbpeek.feature.analysis.api.model.IngredientKind
 import app.carbpeek.feature.analysis.api.model.IngredientName
 import app.carbpeek.feature.analysis.api.model.IngredientsAnalysis
@@ -300,6 +301,80 @@ class IngredientsAnalyzerTest {
 
         assertEquals(IngredientKind.ADDITIVE, analysis.ingredients[0].kind)
         assertEquals(IngredientKind.ADDITIVE, analysis.ingredients[1].contains[0].kind)
+    }
+
+    @Test
+    fun `when an ingredient is a table additive then it carries itself as its additive`() {
+        val analyzed = analyze(ingredient("en:e407")).ingredients.single()
+
+        assertEquals(listOf("E407"), analyzed.additives.map { it.name.eNumber })
+        assertEquals(listOf(AdditiveGroup.CARRAGEENAN), analyzed.additives.map { it.group })
+        assertEquals(IngredientKind.ADDITIVE, analyzed.kind)
+    }
+
+    @Test
+    fun `when an additive is two levels deep then it is on the top level ingredient`() {
+        val ham = ingredient(id = "en:ham", sub = listOf(ingredient("en:chicken-meat"), ingredient("en:e250")))
+        val filling = ingredient(id = "en:filling", sub = listOf(ham, ingredient("en:cheese")))
+        val coating = ingredient(id = "en:coating", sub = listOf(filling, ingredient("en:salt")))
+
+        val analyzed = analyze(coating).ingredients.single()
+
+        assertEquals(listOf("E250"), analyzed.additives.map { it.name.eNumber })
+        assertEquals(listOf("E250"), analyzed.contains.first().additives.map { it.name.eNumber })
+    }
+
+    @Test
+    fun `when the contents of an ingredient are not listed then their additives are still on it`() {
+        val ham = ingredient(id = "en:ham", sub = listOf(ingredient("en:e451")))
+
+        val analyzed = analyze(ham).ingredients.single()
+
+        assertEquals(emptyList(), analyzed.contains)
+        assertEquals(listOf("E451"), analyzed.additives.map { it.name.eNumber })
+    }
+
+    @Test
+    fun `when an additive is listed twice then it is carried once in label order`() {
+        val sausage = ingredient(
+            id = "en:sausage",
+            sub = listOf(
+                ingredient("en:e252"),
+                ingredient("en:e621"),
+                ingredient("en:salt"),
+                ingredient("en:e621"),
+                ingredient("en:e250"),
+            ),
+        )
+
+        val analyzed = analyze(sausage).ingredients.single()
+
+        assertEquals(listOf("E252", "E621", "E250"), analyzed.additives.map { it.name.eNumber })
+        assertEquals(
+            listOf(AdditiveGroup.NITRATES, AdditiveGroup.GLUTAMATES, AdditiveGroup.NITRITES),
+            analyzed.additives.map { it.group },
+        )
+        assertEquals(IngredientKind.COMPOUND, analyzed.kind)
+    }
+
+    @Test
+    fun `when an additive is not in the table then nothing is carried`() {
+        val analyzed = analyze(ingredient("en:e322"), ingredient("en:sugar")).ingredients
+
+        assertEquals(listOf(emptyList(), emptyList()), analyzed.map { it.additives })
+    }
+
+    @Test
+    fun `when an additive sits in a vitamin group then the group has no additives`() {
+        val vitamins = ingredient(
+            id = "en:vitamins",
+            sub = listOf(ingredient("en:vitamin-b6"), ingredient("en:e101").copy(labelName = "ryboflawina")),
+        )
+
+        val analyzed = analyze(vitamins).ingredients.single()
+
+        assertEquals(NutrientGroup.VITAMINS, analyzed.name.group)
+        assertEquals(emptyList(), analyzed.additives)
     }
 
     private fun analyze(vararg ingredients: Ingredient): IngredientsAnalysis =

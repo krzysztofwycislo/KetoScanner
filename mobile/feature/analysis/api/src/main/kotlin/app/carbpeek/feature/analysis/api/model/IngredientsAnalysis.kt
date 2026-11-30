@@ -22,6 +22,27 @@ enum class NutrientGroup {
     VITAMINS_AND_MINERALS,
 }
 
+enum class AdditiveGroup {
+    BROWN_HT,
+    BENZOATES,
+    SULPHITES,
+    NITRITES,
+    PHOSPHATES,
+    CARRAGEENAN,
+    BETA_CYCLODEXTRIN,
+    SUCROSE_ESTERS,
+    STEAROYL_LACTYLATES,
+    GLUTAMATES,
+    TITANIUM_DIOXIDE,
+    RED_2G,
+    CALCIUM_SORBATE,
+    NITRATES,
+    BLUE_GREEN_COLOURS,
+    AMMONIA_CARAMEL,
+    STEVIOL_GLYCOSIDES,
+    WARNING_COLOURS,
+}
+
 data class IngredientName(
     val name: String,
     val labelName: String,
@@ -36,6 +57,12 @@ data class AnalyzedIngredient(
     val declaredPercent: Double?,
     val kind: IngredientKind,
     val contains: List<AnalyzedIngredient>,
+    val additives: List<FlaggedAdditive>,
+)
+
+data class FlaggedAdditive(
+    val name: IngredientName,
+    val group: AdditiveGroup,
 )
 
 data class IngredientsAnalysis(

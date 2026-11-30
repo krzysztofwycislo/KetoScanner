@@ -6,8 +6,10 @@ import app.carbpeek.core.designsystem.icon.AppIcons
 import app.carbpeek.core.designsystem.text.UiArg
 import app.carbpeek.core.designsystem.text.UiText
 import app.carbpeek.core.model.ProductCategory
+import app.carbpeek.feature.analysis.api.model.AdditiveGroup
 import app.carbpeek.feature.analysis.api.model.AnalyzedIngredient
 import app.carbpeek.feature.analysis.api.model.DietRate
+import app.carbpeek.feature.analysis.api.model.FlaggedAdditive
 import app.carbpeek.feature.analysis.api.model.IngredientKind
 import app.carbpeek.feature.analysis.api.model.IngredientName
 import app.carbpeek.feature.analysis.api.model.IngredientsAnalysis
@@ -25,6 +27,8 @@ import app.carbpeek.feature.product.ui.state.CategoryChipState
 import app.carbpeek.feature.product.ui.state.FavouriteButtonState
 import app.carbpeek.feature.product.ui.state.ImagePreviewState
 import app.carbpeek.feature.product.ui.state.IngredientBackState
+import app.carbpeek.feature.product.ui.state.IngredientGoodToKnowState
+import app.carbpeek.feature.product.ui.state.IngredientNoteState
 import app.carbpeek.feature.product.ui.state.IngredientRowState
 import app.carbpeek.feature.product.ui.state.IngredientSectionState
 import app.carbpeek.feature.product.ui.state.IngredientSheetState
@@ -900,6 +904,7 @@ class ProductStateFactoryTest {
                 intro = null,
                 contents = persistentListOf(),
                 sections = sugarSections,
+                goodToKnow = null,
             ),
             sheet(sugar),
         )
@@ -980,6 +985,129 @@ class ProductStateFactoryTest {
             cardRows(listOf(garlic, sugar, lysozyme, coating, cocoa)).map { it.isOpenable },
         )
         assertEquals(listOf(false, true, false), sheet(coating).contents.map { it.isOpenable })
+    }
+
+    @Test
+    fun `when an ingredient has only an additive note then it opens with good to know and no names line`() {
+        val nitrite = flagged(eNumber = "E250", group = AdditiveGroup.NITRITES)
+        val ingredient = ingredient(
+            name = "e250",
+            id = "en:e250",
+            eNumber = "E250",
+            kind = IngredientKind.ADDITIVE,
+            additives = listOf(nitrite),
+        )
+
+        val sheet = sheet(ingredient)
+
+        assertEquals(listOf(true), cardRows(listOf(ingredient)).map { it.isOpenable })
+        assertEquals(persistentListOf(), sheet.sections)
+        assertEquals(
+            goodToKnow(note(additives = null, group = AdditiveGroup.NITRITES)),
+            sheet.goodToKnow,
+        )
+    }
+
+    @Test
+    fun `when an additive has a description then the sheet shows both and good to know after them`() {
+        val acid = ingredient(
+            name = "e338",
+            id = "en:e338",
+            eNumber = "E338",
+            kind = IngredientKind.ADDITIVE,
+            additives = listOf(flagged(eNumber = "E338", group = AdditiveGroup.PHOSPHATES)),
+        )
+
+        val sheet = sheet(acid)
+
+        assertTrue(sheet.sections.isNotEmpty())
+        assertEquals(goodToKnow(note(additives = null, group = AdditiveGroup.PHOSPHATES)), sheet.goodToKnow)
+    }
+
+    @Test
+    fun `when a compound holds additives then there is one note per group in label order naming them`() {
+        val panada = ingredient(
+            name = "panada",
+            id = "en:panada",
+            kind = IngredientKind.COMPOUND,
+            contains = twoContents,
+            additives = listOf(
+                flagged(eNumber = "E450", group = AdditiveGroup.PHOSPHATES),
+                flagged(eNumber = "E407", group = AdditiveGroup.CARRAGEENAN),
+                flagged(eNumber = "E451", group = AdditiveGroup.PHOSPHATES),
+            ),
+        )
+
+        assertEquals(
+            goodToKnow(
+                note(
+                    additives = UiText.Res(
+                        R.string.product_additive_names,
+                        UiArg.Nested(UiText.Raw("E450")),
+                        UiArg.Nested(UiText.Raw("E451")),
+                    ),
+                    group = AdditiveGroup.PHOSPHATES,
+                ),
+                note(additives = UiText.Raw("E407"), group = AdditiveGroup.CARRAGEENAN),
+            ),
+            sheet(panada).goodToKnow,
+        )
+    }
+
+    @Test
+    fun `when an additive holds another of its group then only the other is named`() {
+        val phosphate = ingredient(
+            name = "e450",
+            id = "en:e450",
+            eNumber = "E450",
+            kind = IngredientKind.ADDITIVE,
+            additives = listOf(
+                flagged(eNumber = "E450", group = AdditiveGroup.PHOSPHATES),
+                flagged(eNumber = "E451", group = AdditiveGroup.PHOSPHATES),
+            ),
+        )
+
+        assertEquals(
+            goodToKnow(note(additives = UiText.Raw("E451"), group = AdditiveGroup.PHOSPHATES)),
+            sheet(phosphate).goodToKnow,
+        )
+    }
+
+    @Test
+    fun `when a content with an additive note is opened from a compound then its own note is shown`() {
+        val ham = ingredient(
+            name = "ham",
+            id = "en:ham",
+            additives = listOf(flagged(eNumber = "E250", group = AdditiveGroup.NITRITES)),
+        )
+        val panada = ingredient(
+            name = "panada",
+            id = "en:panada",
+            kind = IngredientKind.COMPOUND,
+            contains = listOf(ingredient(name = "water"), ham),
+            additives = listOf(
+                flagged(eNumber = "E450", group = AdditiveGroup.PHOSPHATES),
+                flagged(eNumber = "E250", group = AdditiveGroup.NITRITES),
+            ),
+        )
+
+        val sheet = sheet(ingredient = panada, contentIndex = 1)
+
+        assertEquals(listOf(false, true), sheet(panada).contents.map { it.isOpenable })
+        assertNotNull(sheet.back)
+        assertEquals(
+            goodToKnow(note(additives = UiText.Raw("E250"), group = AdditiveGroup.NITRITES)),
+            sheet.goodToKnow,
+        )
+    }
+
+    @Test
+    fun `when an ingredient has no additives then there is no good to know`() {
+        val sugar = ingredient(name = "sugar", id = "en:sugar", kind = IngredientKind.ADDED_SUGAR)
+        val coating = ingredient(name = "coating", contains = twoContents)
+
+        assertNull(sheet(sugar).goodToKnow)
+        assertNull(sheet(coating).goodToKnow)
     }
 
     @Test
@@ -1179,6 +1307,7 @@ class ProductStateFactoryTest {
                 intro = null,
                 contents = persistentListOf(),
                 sections = sugarSections,
+                goodToKnow = null,
             ),
             sheet(ingredient = coating, contentIndex = 1),
         )
@@ -1577,6 +1706,7 @@ class ProductStateFactoryTest {
             kind: IngredientKind = IngredientKind.PLAIN,
             declaredPercent: Double? = null,
             contains: List<AnalyzedIngredient> = emptyList(),
+            additives: List<FlaggedAdditive> = emptyList(),
         ) = AnalyzedIngredient(
             id = id,
             name = IngredientName(
@@ -1589,6 +1719,7 @@ class ProductStateFactoryTest {
             declaredPercent = declaredPercent,
             kind = kind,
             contains = contains,
+            additives = additives,
         )
 
         val twoContents = listOf(ingredient(name = "water"), ingredient(name = "salt"))
@@ -1600,6 +1731,29 @@ class ProductStateFactoryTest {
 
         fun withIngredients(ingredients: List<AnalyzedIngredient>) = rated(DietRate.GOOD).copy(
             ingredients = IngredientsAnalysis(ingredients = ingredients),
+        )
+
+        fun flagged(eNumber: String, group: AdditiveGroup) = FlaggedAdditive(
+            name = IngredientName(
+                name = eNumber.lowercase(),
+                labelName = eNumber.lowercase(),
+                eNumber = eNumber,
+                vitamin = null,
+                group = null,
+            ),
+            group = group,
+        )
+
+        fun note(additives: UiText?, group: AdditiveGroup) = IngredientNoteState(
+            additives = additives,
+            text = ProductResources().additiveNote(group),
+            source = ProductResources().additiveSource(group),
+        )
+
+        fun goodToKnow(vararg notes: IngredientNoteState) = IngredientGoodToKnowState(
+            heading = UiText.Res(R.string.product_ingredient_good_to_know),
+            notes = persistentListOf(*notes),
+            disclaimer = UiText.Res(R.string.product_additive_disclaimer),
         )
 
         fun what(text: Int) = IngredientSectionState(

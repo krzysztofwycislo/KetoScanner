@@ -11,6 +11,8 @@ import app.carbpeek.feature.product.ui.R
 import app.carbpeek.feature.product.ui.state.CategoryChipState
 import app.carbpeek.feature.product.ui.state.FavouriteButtonState
 import app.carbpeek.feature.product.ui.state.IngredientBackState
+import app.carbpeek.feature.product.ui.state.IngredientGoodToKnowState
+import app.carbpeek.feature.product.ui.state.IngredientNoteState
 import app.carbpeek.feature.product.ui.state.IngredientRowState
 import app.carbpeek.feature.product.ui.state.IngredientSectionState
 import app.carbpeek.feature.product.ui.state.IngredientSheetState
@@ -25,6 +27,7 @@ import app.carbpeek.feature.product.ui.state.ScoreTone
 import app.carbpeek.feature.product.ui.state.ScoresState
 import app.carbpeek.feature.product.ui.state.VerdictState
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 
 internal fun ProductHeaderState.Companion.example(
     name: String = "Peanut butter",
@@ -276,6 +279,7 @@ internal fun IngredientSheetState.Companion.example() = IngredientSheetState(
             text = UiText.Res(R.string.product_ingredient_about_adds_sweetness),
         ),
     ),
+    goodToKnow = null,
 )
 
 internal fun IngredientSheetState.Companion.exampleCompound() = IngredientSheetState(
@@ -311,6 +315,7 @@ internal fun IngredientSheetState.Companion.exampleCompound() = IngredientSheetS
         row(name = "Salt"),
     ),
     sections = persistentListOf(),
+    goodToKnow = null,
 )
 
 internal fun IngredientSheetState.Companion.exampleContent(compound: String = "Coating") = IngredientSheetState(
@@ -330,6 +335,7 @@ internal fun IngredientSheetState.Companion.exampleContent(compound: String = "C
             text = UiText.Res(R.string.product_ingredient_about_dried_whey_liquid_left_when_milk_curdles_cheese),
         ),
     ),
+    goodToKnow = null,
 )
 
 internal fun IngredientSheetState.Companion.exampleManyContents() = exampleCompound().copy(
@@ -400,6 +406,74 @@ internal fun IngredientSheetState.Companion.exampleNutrientGroup() = IngredientS
         row(name = "Iron"),
     ),
     sections = persistentListOf(),
+    goodToKnow = null,
+)
+
+private fun note(additives: String?, text: Int, source: Int) = IngredientNoteState(
+    additives = additives?.let { UiText.Raw(it) },
+    text = UiText.Res(text),
+    source = UiText.Res(R.string.product_additive_source, UiArg.Nested(UiText.Res(source))),
+)
+
+private fun goodToKnow(vararg notes: IngredientNoteState) = IngredientGoodToKnowState(
+    heading = UiText.Res(R.string.product_ingredient_good_to_know),
+    notes = notes.toList().toPersistentList(),
+    disclaimer = UiText.Res(R.string.product_additive_disclaimer),
+)
+
+internal fun IngredientSheetState.Companion.exampleAdditive() = IngredientSheetState(
+    back = null,
+    tag = UiText.Res(R.string.product_ingredient_tag_additive),
+    tone = IngredientTone.ADDITIVE,
+    title = UiText.Res(
+        R.string.product_ingredient_name_with_e_number,
+        UiArg.Text("Sodium nitrite"),
+        UiArg.Text("E250"),
+    ),
+    labelName = null,
+    intro = null,
+    contents = persistentListOf(),
+    sections = persistentListOf(),
+    goodToKnow = goodToKnow(
+        note(
+            additives = null,
+            text = R.string.product_additive_note_nitrites,
+            source = R.string.product_additive_source_nitrites,
+        ),
+    ),
+)
+
+internal fun IngredientSheetState.Companion.exampleCompoundWithNotes() = IngredientSheetState(
+    back = null,
+    tag = null,
+    tone = IngredientTone.PLAIN,
+    title = UiText.Raw("Panada"),
+    labelName = UiText.Res(R.string.product_ingredient_label_name, UiArg.Text("panada")),
+    intro = null,
+    contents = persistentListOf(
+        row(name = "Wheat flour", tag = R.string.product_ingredient_tag_starch),
+        row(name = "Water"),
+        row(name = "Salt"),
+        row(
+            name = "Diphosphates (E450)",
+            tag = R.string.product_ingredient_tag_additive,
+            isOpenable = true,
+        ),
+        row(name = "Cooked chicken ham", isOpenable = true),
+    ),
+    sections = persistentListOf(),
+    goodToKnow = goodToKnow(
+        note(
+            additives = "Diphosphates (E450), Triphosphates (E451)",
+            text = R.string.product_additive_note_phosphates,
+            source = R.string.product_additive_source_phosphates,
+        ),
+        note(
+            additives = "Carrageenan (E407)",
+            text = R.string.product_additive_note_carrageenan,
+            source = R.string.product_additive_source_carrageenan,
+        ),
+    ),
 )
 
 internal val exampleDataSource = UiText.Res(R.string.product_data_source, UiArg.Text("3017620422003"))

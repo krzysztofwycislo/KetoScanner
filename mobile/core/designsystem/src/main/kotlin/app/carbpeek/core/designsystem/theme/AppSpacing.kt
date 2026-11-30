@@ -13,6 +13,8 @@ data class AppSpacing(
     val l: Dp,
     val xl: Dp,
     val xxl: Dp,
+    val iconGap: Dp,
+    val boxVertical: Dp,
 )
 
 val DefaultAppSpacing = AppSpacing(
@@ -23,4 +25,6 @@ val DefaultAppSpacing = AppSpacing(
     l = 20.dp,
     xl = 32.dp,
     xxl = 24.dp,
+    iconGap = 6.dp,
+    boxVertical = 14.dp,
 )

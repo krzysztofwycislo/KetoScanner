@@ -44,6 +44,7 @@ internal fun ProductSheetFrame(
 internal fun ProductSheetScaffold(
     onDismiss: () -> Unit,
     scrollState: ScrollState,
+    footerLine: Boolean = false,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -54,7 +55,11 @@ internal fun ProductSheetScaffold(
             Handle()
             body()
         }
-        Footer(scrollState = scrollState, onDismiss = onDismiss)
+        Footer(
+            scrollState = scrollState,
+            line = footerLine,
+            onDismiss = onDismiss,
+        )
     }
 }
 
@@ -98,7 +103,11 @@ private fun Handle() {
 }
 
 @Composable
-private fun Footer(scrollState: ScrollState, onDismiss: () -> Unit) {
+private fun Footer(
+    scrollState: ScrollState,
+    line: Boolean,
+    onDismiss: () -> Unit,
+) {
     val lineColor = AppTheme.colors.border.default
     Column {
         Box(
@@ -106,7 +115,7 @@ private fun Footer(scrollState: ScrollState, onDismiss: () -> Unit) {
                 .fillMaxWidth()
                 .height(AppTheme.borders.hairline)
                 .drawBehind {
-                    if (scrollState.canScrollForward) {
+                    if (line || scrollState.canScrollForward) {
                         drawRect(lineColor)
                     }
                 },

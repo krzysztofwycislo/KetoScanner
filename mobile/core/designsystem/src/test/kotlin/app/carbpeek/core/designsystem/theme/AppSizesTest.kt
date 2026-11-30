@@ -11,14 +11,23 @@ class AppSizesTest {
     private val iconScale = with(DefaultAppSizes.icon) { listOf(xs, s, m, l, xl) }
     private val controlScale = with(DefaultAppSizes.control) { listOf(xs, s, m, l, xl) }
     private val namedSizes = with(DefaultAppSizes) {
-        listOf(chipArrow, iconTile, iconDisc, iconDiscCompact, productPhoto, overlayCardMaxWidth, scanButtonLift)
+        listOf(
+            chipArrow,
+            headingIcon,
+            iconTile,
+            iconDisc,
+            iconDiscCompact,
+            productPhoto,
+            overlayCardMaxWidth,
+            scanButtonLift,
+        )
     }
 
     @Test
     fun `every size is even`() {
         val sizes = iconScale + controlScale + namedSizes
 
-        assertEquals(17, sizes.size)
+        assertEquals(18, sizes.size)
         assertTrue(sizes.all { it.isMultipleOf(2) }, "Odd sizes in $sizes")
     }
 

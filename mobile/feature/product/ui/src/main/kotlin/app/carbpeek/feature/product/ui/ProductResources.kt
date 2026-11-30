@@ -6,6 +6,7 @@ import app.carbpeek.core.designsystem.text.UiText
 import app.carbpeek.core.designsystem.text.label
 import app.carbpeek.core.designsystem.text.toUiText
 import app.carbpeek.core.model.ProductCategory
+import app.carbpeek.feature.analysis.api.model.AdditiveGroup
 import app.carbpeek.feature.analysis.api.model.AnalyzedIngredient
 import app.carbpeek.feature.analysis.api.model.DietRate
 import app.carbpeek.feature.analysis.api.model.IngredientKind
@@ -217,6 +218,67 @@ internal class ProductResources {
 
     fun ingredientDoes(ingredient: AnalyzedIngredient): UiText? =
         ingredientDescription(ingredient)?.does?.let { UiText.Res(it) }
+
+    fun ingredientGoodToKnowHeading(): UiText = UiText.Res(R.string.product_ingredient_good_to_know)
+
+    fun additiveDisclaimer(): UiText = UiText.Res(R.string.product_additive_disclaimer)
+
+    fun additiveNote(group: AdditiveGroup): UiText {
+        val id = when (group) {
+            AdditiveGroup.BROWN_HT -> R.string.product_additive_note_brown_ht
+            AdditiveGroup.BENZOATES -> R.string.product_additive_note_benzoates
+            AdditiveGroup.SULPHITES -> R.string.product_additive_note_sulphites
+            AdditiveGroup.NITRITES -> R.string.product_additive_note_nitrites
+            AdditiveGroup.PHOSPHATES -> R.string.product_additive_note_phosphates
+            AdditiveGroup.CARRAGEENAN -> R.string.product_additive_note_carrageenan
+            AdditiveGroup.BETA_CYCLODEXTRIN -> R.string.product_additive_note_beta_cyclodextrin
+            AdditiveGroup.SUCROSE_ESTERS -> R.string.product_additive_note_sucrose_esters
+            AdditiveGroup.STEAROYL_LACTYLATES -> R.string.product_additive_note_stearoyl_lactylates
+            AdditiveGroup.GLUTAMATES -> R.string.product_additive_note_glutamates
+            AdditiveGroup.TITANIUM_DIOXIDE -> R.string.product_additive_note_titanium_dioxide
+            AdditiveGroup.RED_2G -> R.string.product_additive_note_red_2g
+            AdditiveGroup.CALCIUM_SORBATE -> R.string.product_additive_note_calcium_sorbate
+            AdditiveGroup.NITRATES -> R.string.product_additive_note_nitrates
+            AdditiveGroup.BLUE_GREEN_COLOURS -> R.string.product_additive_note_blue_green_colours
+            AdditiveGroup.AMMONIA_CARAMEL -> R.string.product_additive_note_ammonia_caramel
+            AdditiveGroup.STEVIOL_GLYCOSIDES -> R.string.product_additive_note_steviol_glycosides
+            AdditiveGroup.WARNING_COLOURS -> R.string.product_additive_note_warning_colours
+        }
+        return UiText.Res(id)
+    }
+
+    fun additiveSource(group: AdditiveGroup): UiText {
+        val id = when (group) {
+            AdditiveGroup.BROWN_HT -> R.string.product_additive_source_brown_ht
+            AdditiveGroup.BENZOATES -> R.string.product_additive_source_benzoates
+            AdditiveGroup.SULPHITES -> R.string.product_additive_source_sulphites
+            AdditiveGroup.NITRITES -> R.string.product_additive_source_nitrites
+            AdditiveGroup.PHOSPHATES -> R.string.product_additive_source_phosphates
+            AdditiveGroup.CARRAGEENAN -> R.string.product_additive_source_carrageenan
+            AdditiveGroup.BETA_CYCLODEXTRIN -> R.string.product_additive_source_beta_cyclodextrin
+            AdditiveGroup.SUCROSE_ESTERS -> R.string.product_additive_source_sucrose_esters
+            AdditiveGroup.STEAROYL_LACTYLATES -> R.string.product_additive_source_stearoyl_lactylates
+            AdditiveGroup.GLUTAMATES -> R.string.product_additive_source_glutamates
+            AdditiveGroup.TITANIUM_DIOXIDE -> R.string.product_additive_source_titanium_dioxide
+            AdditiveGroup.RED_2G -> R.string.product_additive_source_red_2g
+            AdditiveGroup.CALCIUM_SORBATE -> R.string.product_additive_source_calcium_sorbate
+            AdditiveGroup.NITRATES -> R.string.product_additive_source_nitrates
+            AdditiveGroup.BLUE_GREEN_COLOURS -> R.string.product_additive_source_blue_green_colours
+            AdditiveGroup.AMMONIA_CARAMEL -> R.string.product_additive_source_ammonia_caramel
+            AdditiveGroup.STEVIOL_GLYCOSIDES -> R.string.product_additive_source_steviol_glycosides
+            AdditiveGroup.WARNING_COLOURS -> R.string.product_additive_source_warning_colours
+        }
+        return UiText.Res(R.string.product_additive_source, UiArg.Nested(UiText.Res(id)))
+    }
+
+    fun additiveNames(names: List<IngredientName>): UiText =
+        names.map(::ingredientName).reduce { joined, name ->
+            UiText.Res(
+                R.string.product_additive_names,
+                UiArg.Nested(joined),
+                UiArg.Nested(name),
+            )
+        }
 
     fun ingredientBackDescription(name: IngredientName): UiText =
         UiText.Res(R.string.product_ingredient_back, UiArg.Nested(ingredientName(name)))

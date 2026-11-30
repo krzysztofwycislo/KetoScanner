@@ -213,7 +213,7 @@ internal class ProductStateFactory(private val resources: ProductResources) {
         }.toPersistentList()
 
     private fun AnalyzedIngredient.isOpenable(): Boolean =
-        contains.isNotEmpty() || resources.ingredientDescription(this) != null
+        contains.isNotEmpty() || additives.isNotEmpty() || resources.ingredientDescription(this) != null
 
     private fun Prototype.openIngredientSheet(analysis: IngredientsAnalysis): IngredientSheetState? {
         val ingredient = openIngredientIndex
@@ -240,7 +240,31 @@ internal class ProductStateFactory(private val resources: ProductResources) {
             intro = resources.ingredientIntro(ingredient.name),
             contents = ingredientRows(ingredient.contains),
             sections = ingredientSections(ingredient),
+            goodToKnow = goodToKnow(ingredient),
         )
+
+    private fun goodToKnow(ingredient: AnalyzedIngredient): IngredientGoodToKnowState? {
+        if (ingredient.additives.isEmpty()) {
+            return null
+        }
+        val notes = ingredient.additives
+            .groupBy { it.group }
+            .map { (group, additives) ->
+                IngredientNoteState(
+                    additives = additives
+                        .filter { it.name.eNumber != ingredient.name.eNumber }
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { others -> resources.additiveNames(others.map { it.name }) },
+                    text = resources.additiveNote(group),
+                    source = resources.additiveSource(group),
+                )
+            }
+        return IngredientGoodToKnowState(
+            heading = resources.ingredientGoodToKnowHeading(),
+            notes = notes.toPersistentList(),
+            disclaimer = resources.additiveDisclaimer(),
+        )
+    }
 
     private fun ingredientBack(compound: AnalyzedIngredient): IngredientBackState = IngredientBackState(
         label = resources.ingredientName(compound.name),

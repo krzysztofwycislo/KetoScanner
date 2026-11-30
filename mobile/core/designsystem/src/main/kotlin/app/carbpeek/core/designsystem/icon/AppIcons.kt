@@ -51,4 +51,5 @@ object AppIcons {
     val Plus = AppIcon(R.drawable.ic_plus)
     val Camera = AppIcon(R.drawable.ic_camera)
     val Barcode = AppIcon(R.drawable.ic_barcode)
+    val Page = AppIcon(R.drawable.ic_page)
 }

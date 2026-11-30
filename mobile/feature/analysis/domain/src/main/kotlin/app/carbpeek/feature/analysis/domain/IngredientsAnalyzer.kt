@@ -1,6 +1,7 @@
 package app.carbpeek.feature.analysis.domain
 
 import app.carbpeek.feature.analysis.api.model.AnalyzedIngredient
+import app.carbpeek.feature.analysis.api.model.FlaggedAdditive
 import app.carbpeek.feature.analysis.api.model.IngredientKind
 import app.carbpeek.feature.analysis.api.model.IngredientName
 import app.carbpeek.feature.analysis.api.model.IngredientsAnalysis
@@ -31,19 +32,23 @@ internal object IngredientsAnalyzer {
         is ListedEntry.Group -> analyzeGroup(entry)
     }
 
-    private fun analyzeGroup(group: ListedEntry.Group): AnalyzedIngredient = AnalyzedIngredient(
-        id = group.heading.id.lowercase(),
-        name = IngredientName(
-            name = group.heading.name,
-            labelName = group.heading.labelName,
-            eNumber = null,
-            vitamin = null,
-            group = group.group,
-        ),
-        declaredPercent = null,
-        kind = IngredientKind.COMPOUND,
-        contains = group.members.map { member -> analyzeIngredient(ingredient = member, contains = emptyList()) },
-    )
+    private fun analyzeGroup(group: ListedEntry.Group): AnalyzedIngredient {
+        val members = group.members.map { member -> analyzeIngredient(ingredient = member, contains = emptyList()) }
+        return AnalyzedIngredient(
+            id = group.heading.id.lowercase(),
+            name = IngredientName(
+                name = group.heading.name,
+                labelName = group.heading.labelName,
+                eNumber = null,
+                vitamin = null,
+                group = group.group,
+            ),
+            declaredPercent = null,
+            kind = IngredientKind.COMPOUND,
+            contains = members,
+            additives = members.flatMap { it.additives }.distinctBy { it.name.eNumber },
+        )
+    }
 
     private fun analyzeListed(ingredient: Ingredient): AnalyzedIngredient = analyzeIngredient(
         ingredient = ingredient,
@@ -66,7 +71,17 @@ internal object IngredientsAnalyzer {
             IngredientKind.COMPOUND
         },
         contains = contains,
+        additives = ingredient.flaggedAdditives(),
     )
+
+    private fun Ingredient.flaggedAdditives(): List<FlaggedAdditive> =
+        withNested()
+            .mapNotNull { nested ->
+                additiveGroupOf(nested)?.let { group -> FlaggedAdditive(name = nested.toName(), group = group) }
+            }
+            .distinctBy { it.name.eNumber }
+
+    private fun Ingredient.withNested(): List<Ingredient> = listOf(this) + subIngredients.flatMap { it.withNested() }
 
     private fun Ingredient.isCompound(): Boolean =
         subIngredients.size >= MIN_CONTENTS &&

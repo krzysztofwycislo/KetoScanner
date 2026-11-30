@@ -14,6 +14,7 @@ import app.carbpeek.core.testing.FakeErrorReporter
 import app.carbpeek.feature.analysis.api.AnalyzeProduct
 import app.carbpeek.feature.analysis.api.model.AnalyzedIngredient
 import app.carbpeek.feature.analysis.api.model.DietRate
+import app.carbpeek.feature.analysis.api.model.FlaggedAdditive
 import app.carbpeek.feature.analysis.api.model.IngredientKind
 import app.carbpeek.feature.analysis.api.model.IngredientName
 import app.carbpeek.feature.analysis.api.model.IngredientsAnalysis
@@ -806,12 +807,14 @@ class ProductViewModelTest {
             name: String,
             id: String,
             contains: List<AnalyzedIngredient> = emptyList(),
+            additives: List<FlaggedAdditive> = emptyList(),
         ) = AnalyzedIngredient(
             id = id,
             name = IngredientName(name = name, labelName = name, eNumber = null, vitamin = null, group = null),
             declaredPercent = null,
             kind = IngredientKind.PLAIN,
             contains = contains,
+            additives = additives,
         )
 
         fun handle(vararg extra: Pair<String, Any>) = SavedStateHandle(mapOf(*extra))

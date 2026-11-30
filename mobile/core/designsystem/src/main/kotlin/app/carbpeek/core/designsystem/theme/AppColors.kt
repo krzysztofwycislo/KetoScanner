@@ -25,6 +25,7 @@ data class AppColors(
         val default: Color,
         val surface: Color,
         val subtle: Color,
+        val note: Color,
         val hero: Color,
         val scrim: Color,
     )
@@ -123,6 +124,7 @@ val LightAppColors = AppColors(
         default = Color(0xFFF6F7F4),
         surface = Color(0xFFFFFFFF),
         subtle = Color(0xFFEEF1EC),
+        note = Color(0xFFF1F3EF),
         hero = Color(0xFF0E1411),
         scrim = Color(0x68000000),
     ),

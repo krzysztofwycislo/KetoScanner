@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,6 +45,8 @@ import app.carbpeek.feature.product.ui.event.ProductAction.OnIngredientBackClick
 import app.carbpeek.feature.product.ui.event.ProductAction.OnIngredientContentClicked
 import app.carbpeek.feature.product.ui.event.ProductAction.OnIngredientSheetDismissed
 import app.carbpeek.feature.product.ui.state.IngredientBackState
+import app.carbpeek.feature.product.ui.state.IngredientGoodToKnowState
+import app.carbpeek.feature.product.ui.state.IngredientNoteState
 import app.carbpeek.feature.product.ui.state.IngredientRowState
 import app.carbpeek.feature.product.ui.state.IngredientSectionState
 import app.carbpeek.feature.product.ui.state.IngredientSheetState
@@ -75,7 +78,11 @@ private fun IngredientSheetContent(
         rememberScrollState()
     }
     val motion = AppTheme.motion
-    ProductSheetScaffold(onDismiss = onClose, scrollState = scrollState) {
+    ProductSheetScaffold(
+        onDismiss = onClose,
+        scrollState = scrollState,
+        footerLine = state.goodToKnow != null,
+    ) {
         AnimatedContent(
             targetState = IngredientPage(state = state, scrollState = scrollState),
             modifier = Modifier.weight(weight = 1f, fill = false),
@@ -153,6 +160,9 @@ private fun ColumnScope.IngredientPageBody(page: IngredientPage, onAction: (Prod
         state.sections.forEach {
             Section(it)
         }
+        state.goodToKnow?.let {
+            GoodToKnow(it)
+        }
     }
 }
 
@@ -219,6 +229,69 @@ private fun Section(state: IngredientSectionState) {
             text = state.text.resolve(),
             style = AppTheme.typography.bodyLarge,
             color = AppTheme.colors.text.default,
+        )
+    }
+}
+
+@Composable
+private fun GoodToKnow(state: IngredientGoodToKnowState) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(AppTheme.colors.background.note, AppTheme.shapes.card)
+                .padding(horizontal = AppTheme.spacing.m, vertical = AppTheme.spacing.boxVertical),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs),
+        ) {
+            GoodToKnowHeading(state.heading.resolve())
+            state.notes.forEach {
+                Note(it)
+            }
+        }
+        Text(
+            text = state.disclaimer.resolve(),
+            style = AppTheme.typography.bodySmall,
+            color = AppTheme.colors.text.subtle,
+        )
+    }
+}
+
+@Composable
+private fun GoodToKnowHeading(text: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.iconGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = AppIcons.Page.imageVector,
+            contentDescription = null,
+            tint = AppTheme.colors.text.default,
+            modifier = Modifier.size(AppTheme.sizes.headingIcon),
+        )
+        Heading(text)
+    }
+}
+
+@Composable
+private fun Note(state: IngredientNoteState) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)) {
+        state.additives?.let {
+            Text(
+                text = it.resolve(),
+                style = AppTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                color = AppTheme.colors.text.default,
+            )
+        }
+        Text(
+            text = state.text.resolve(),
+            style = AppTheme.typography.bodyLarge,
+            color = AppTheme.colors.text.default,
+        )
+        Text(
+            text = state.source.resolve(),
+            style = AppTheme.typography.bodySmall,
+            color = AppTheme.colors.text.subtle,
         )
     }
 }
@@ -336,5 +409,37 @@ private fun IngredientSheetManyContentsLargeFontPreview() {
 private fun IngredientSheetManyContentsLandscapePreview() {
     ProductSheetPreview {
         IngredientSheetContent(state = IngredientSheetState.exampleManyContents(), onAction = {}, onClose = {})
+    }
+}
+
+@Preview(widthDp = 390, heightDp = 640)
+@Composable
+private fun IngredientSheetAdditivePreview() {
+    ProductSheetPreview {
+        IngredientSheetContent(state = IngredientSheetState.exampleAdditive(), onAction = {}, onClose = {})
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 640, fontScale = 2f)
+@Composable
+private fun IngredientSheetAdditiveLargeFontPreview() {
+    ProductSheetPreview {
+        IngredientSheetContent(state = IngredientSheetState.exampleAdditive(), onAction = {}, onClose = {})
+    }
+}
+
+@Preview(widthDp = 390, heightDp = 640)
+@Composable
+private fun IngredientSheetCompoundWithNotesPreview() {
+    ProductSheetPreview {
+        IngredientSheetContent(state = IngredientSheetState.exampleCompoundWithNotes(), onAction = {}, onClose = {})
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 640, fontScale = 2f)
+@Composable
+private fun IngredientSheetCompoundWithNotesLargeFontPreview() {
+    ProductSheetPreview {
+        IngredientSheetContent(state = IngredientSheetState.exampleCompoundWithNotes(), onAction = {}, onClose = {})
     }
 }
