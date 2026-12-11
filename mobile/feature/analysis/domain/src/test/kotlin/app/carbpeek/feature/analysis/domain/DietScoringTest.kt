@@ -43,7 +43,6 @@ class DietScoringTest {
         assertReasons(
             listOf(
                 RatingReason.HighCarbEnergyShare(1.0, NOT_ADVISED),
-                RatingReason.LowFatAndProteinToCarbRatio(0.0, NOT_ADVISED),
                 RatingReason.HighSugars(10.6, NOT_ADVISED),
                 RatingReason.HighCarbsPerServing(330.0, 34.98, NOT_ADVISED),
                 RatingReason.HighCarbs(10.6, NEUTRAL),
@@ -61,13 +60,12 @@ class DietScoringTest {
     }
 
     @Test
-    fun `when milk is rated in keto then the ratio is neutral and the carb share not advised`() {
+    fun `when milk is rated in keto then the carb share is not advised and the serving neutral`() {
         val result = analyze(realProducts.named("Mleko świeże 2% (Piątnica)"), DietPreset.KETO)
 
         assertReasons(
             listOf(
                 RatingReason.HighCarbEnergyShare(19.2 / 50.0, NOT_ADVISED),
-                RatingReason.LowFatAndProteinToCarbRatio(5.2 / 4.8, NEUTRAL),
                 RatingReason.HighCarbsPerServing(250.0, 12.0, NEUTRAL),
             ),
             result.reasons,
@@ -83,7 +81,7 @@ class DietScoringTest {
 
         val rated = assertIs<ProductAnalysis.Rated>(result)
         assertEquals(
-            listOf(NOT_ADVISED, NOT_ADVISED, NOT_ADVISED, NEUTRAL),
+            listOf(NOT_ADVISED, NOT_ADVISED, NEUTRAL),
             rated.macronutrients.reasons.map { it.rate },
         )
         assertIs<RatingReason.HighCarbs>(rated.macronutrients.reasons.last())
@@ -105,7 +103,6 @@ class DietScoringTest {
     private fun values(reason: RatingReason): List<Double> = when (reason) {
         is RatingReason.HighCarbs -> listOf(reason.gramsPer100g)
         is RatingReason.HighCarbEnergyShare -> listOf(reason.share)
-        is RatingReason.LowFatAndProteinToCarbRatio -> listOf(reason.ratio)
         is RatingReason.HighSugars -> listOf(reason.gramsPer100g)
         is RatingReason.HighCarbsPerServing -> listOf(reason.servingGrams, reason.carbsGrams)
     }

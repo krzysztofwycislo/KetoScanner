@@ -14,7 +14,6 @@
     <string name="product_retry">Try again</string>
     <string name="product_reason_high_carbs">%1$s g carbs per 100 g</string>
     <string name="product_reason_carb_energy_share">%1$s of energy from carbs</string>
-    <string name="product_reason_low_fat_and_protein_to_carb_ratio">Little fat and protein for its carbs</string>
     <string name="product_reason_high_sugars">%1$s g sugars per 100 g</string>
     <string name="product_reason_high_carbs_per_serving">%1$s g carbs in a %2$s g/ml serving</string>
     <string name="product_carbs_per_100g">%1$s g carbs per 100 g</string>

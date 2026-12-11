@@ -8,8 +8,6 @@ internal object KetoScorer : DietScorer {
     private const val CARBS_NEUTRAL_LIMIT_DIVISOR = 2.0
     private const val CARB_SHARE_GOOD = 0.10
     private const val CARB_SHARE_NEUTRAL = 0.25
-    private const val FAT_AND_PROTEIN_TO_CARB_GOOD = 2.0
-    private const val FAT_AND_PROTEIN_TO_CARB_NEUTRAL = 1.0
     private const val SUGARS_GOOD = 5.0
     private const val SUGARS_NEUTRAL = 10.0
     private const val SERVING_GOOD_LIMIT_DIVISOR = 4.0
@@ -17,7 +15,6 @@ internal object KetoScorer : DietScorer {
 
     override fun reasons(profile: NutritionProfile, dailyCarbs: Int): List<RatingReason> = with(profile) {
         val lightCarbs = hasLightCarbs(portionCarbsGood = dailyCarbs / SERVING_GOOD_LIMIT_DIVISOR)
-        val wholePlantFood = isWholePlantFood()
         listOfNotNull(
             carbsReason(
                 goodLimit = dailyCarbs / CARBS_GOOD_LIMIT_DIVISOR,
@@ -26,11 +23,7 @@ internal object KetoScorer : DietScorer {
             carbEnergyShareReason(
                 good = if (lightCarbs) CARB_SHARE_NEUTRAL else CARB_SHARE_GOOD,
                 neutral = CARB_SHARE_NEUTRAL,
-                capAtNeutral = lightCarbs || wholePlantFood,
-            ),
-            fatAndProteinToCarbRatioReason(
-                lightCarbs = lightCarbs,
-                capAtNeutral = lightCarbs || wholePlantFood,
+                capAtNeutral = lightCarbs || isWholePlantFood(),
             ),
             sugarsReason(
                 good = SUGARS_GOOD,
@@ -41,19 +34,5 @@ internal object KetoScorer : DietScorer {
                 neutralLimit = dailyCarbs / SERVING_NEUTRAL_LIMIT_DIVISOR,
             ),
         )
-    }
-
-    private fun NutritionProfile.fatAndProteinToCarbRatioReason(
-        lightCarbs: Boolean,
-        capAtNeutral: Boolean,
-    ): RatingReason? {
-        if (!hasRelevantCarbs()) return null
-        val rate = rateAtLeast(
-            value = fatAndProteinToCarbRatio,
-            good = if (lightCarbs) FAT_AND_PROTEIN_TO_CARB_NEUTRAL else FAT_AND_PROTEIN_TO_CARB_GOOD,
-            neutral = FAT_AND_PROTEIN_TO_CARB_NEUTRAL,
-        )
-        return (if (capAtNeutral) rate.atMostNeutral() else rate).notGood()
-            ?.let { RatingReason.LowFatAndProteinToCarbRatio(ratio = fatAndProteinToCarbRatio, rate = it) }
     }
 }

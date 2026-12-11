@@ -52,8 +52,6 @@ internal class ProductResources {
             UiText.Res(R.string.product_reason_high_carbs, UiArg.Numeric.Grams(reason.gramsPer100g))
         is RatingReason.HighCarbEnergyShare ->
             UiText.Res(R.string.product_reason_carb_energy_share, UiArg.Numeric.Percent(reason.share))
-        is RatingReason.LowFatAndProteinToCarbRatio ->
-            UiText.Res(R.string.product_reason_low_fat_and_protein_to_carb_ratio)
         is RatingReason.HighSugars ->
             UiText.Res(R.string.product_reason_high_sugars, UiArg.Numeric.Grams(reason.gramsPer100g))
         is RatingReason.HighCarbsPerServing -> UiText.Res(

@@ -18,8 +18,6 @@ internal data class NutritionProfile(
 
     val carbEnergyShare: Double = if (energy > 0) CARBS_KCAL_PER_GRAM * carbs / energy else 0.0
 
-    val fatAndProteinToCarbRatio: Double = if (carbs > 0) (fat + protein) / carbs else Double.POSITIVE_INFINITY
-
     val carbsPerServing: Double? = servingGrams?.let { carbs * it / 100 }
 
     private companion object {

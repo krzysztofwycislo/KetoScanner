@@ -18,9 +18,8 @@ clear verdict, without reading the nutrition label in the shop aisle.
 
 ## How products are rated
 
-The rating looks at more than carbs per 100 g. It also weighs how much of the energy comes from carbs, the balance of
-fat and protein against carbs, sugars and a realistic serving, all relative to your daily limit. Keto mode favours
-fat; low-carb mode is more relaxed.
+The rating looks at more than carbs per 100 g. It also weighs how much of the energy comes from carbs, sugars and a
+realistic serving. Keto mode favours fat; low-carb mode is more relaxed.
 
 CarbPeek is a shopping aid, not medical or dietary advice.
 

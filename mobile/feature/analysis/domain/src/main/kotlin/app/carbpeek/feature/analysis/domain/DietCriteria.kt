@@ -14,12 +14,6 @@ internal fun rateAtMost(value: Double, good: Double, neutral: Double): DietRate 
     else -> DietRate.NOT_ADVISED
 }
 
-internal fun rateAtLeast(value: Double, good: Double, neutral: Double): DietRate = when {
-    value >= good -> DietRate.GOOD
-    value >= neutral -> DietRate.NEUTRAL
-    else -> DietRate.NOT_ADVISED
-}
-
 internal fun NutritionProfile.hasRelevantCarbs(): Boolean = carbs > CARB_SHARE_MIN_CARBS
 
 internal fun NutritionProfile.carbsReason(goodLimit: Double, neutralLimit: Double): RatingReason? =

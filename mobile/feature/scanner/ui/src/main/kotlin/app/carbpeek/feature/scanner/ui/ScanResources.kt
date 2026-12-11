@@ -91,9 +91,6 @@ internal class ScanResources {
                 UiArg.Numeric.Percent(reason.share),
             )
 
-        is RatingReason.LowFatAndProteinToCarbRatio ->
-            UiText.Res(R.string.scan_found_reason_low_fat_and_protein_to_carb_ratio)
-
         is RatingReason.HighSugars ->
             UiText.Res(
                 R.string.scan_found_reason_high_sugars,

@@ -35,52 +35,32 @@ class KetoScorerTest {
     }
 
     @Test
-    fun `fat and protein to carb ratio is rated against 2 and 1`() {
-        assertEquals(GOOD, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(profile(10.0, 0.0, 5.0)))
-        assertEquals(GOOD, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(profile(4.0, 6.0, 5.0)))
-        assertEquals(GOOD, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(profile(0.0, 10.0, 5.0)))
-        assertEquals(NEUTRAL, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(profile(4.9, 5.0, 5.0)))
-        assertEquals(NEUTRAL, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(profile(2.0, 3.0, 5.0)))
-        assertEquals(NOT_ADVISED, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(profile(2.0, 2.9, 5.0)))
-    }
-
-    @Test
-    fun `carb share and fat and protein to carb ratio are skipped at 4 g carbs or less`() {
+    fun `carb share is skipped at 4 g carbs or less`() {
         val reasons = KetoScorer.reasons(profile(0.0, 0.0, 4.0), DAILY_CARBS)
 
         assertEquals(emptyList(), reasons.filterIsInstance<RatingReason.HighCarbEnergyShare>())
-        assertEquals(emptyList(), reasons.filterIsInstance<RatingReason.LowFatAndProteinToCarbRatio>())
     }
 
     @Test
-    fun `light carbs cap carb share and ratio at neutral`() {
+    fun `light carbs cap carb share at neutral`() {
         assertEquals(NEUTRAL, rateOf<RatingReason.HighCarbEnergyShare>(profile(0.3, 0.7, 5.7, sugars = 5.0)))
-        assertEquals(NEUTRAL, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(profile(0.3, 0.7, 5.7, sugars = 5.0)))
         val sugarsAtLightLimit = profile(fat = 0.3, protein = 0.7, carbs = 5.7, sugars = 7.0)
         assertEquals(NEUTRAL, rateOf<RatingReason.HighCarbEnergyShare>(sugarsAtLightLimit))
-        assertEquals(NEUTRAL, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(sugarsAtLightLimit))
     }
 
     @Test
-    fun `carb share and ratio are not capped with sugars over 7 g or unknown`() {
+    fun `carb share is not capped with sugars over 7 g or unknown`() {
         assertEquals(NOT_ADVISED, rateOf<RatingReason.HighCarbEnergyShare>(profile(0.3, 0.7, 5.7, sugars = 7.1)))
-        assertEquals(
-            NOT_ADVISED,
-            rateOf<RatingReason.LowFatAndProteinToCarbRatio>(profile(0.3, 0.7, 5.7, sugars = 7.1)),
-        )
         assertEquals(NOT_ADVISED, rateOf<RatingReason.HighCarbEnergyShare>(profile(0.3, 0.7, 5.7)))
-        assertEquals(NOT_ADVISED, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(profile(0.3, 0.7, 5.7)))
     }
 
     @Test
-    fun `carb share and ratio are capped only while carbs per serving are within a quarter of the daily limit`() {
+    fun `carb share is capped only while carbs per serving are within a quarter of the daily limit`() {
         val withinQuarter = profile(0.3, 0.7, 5.7, sugars = 5.0, servingGrams = 175.0)
         val overQuarter = profile(0.3, 0.7, 5.7, sugars = 5.0, servingGrams = 200.0)
 
         assertEquals(NEUTRAL, rateOf<RatingReason.HighCarbEnergyShare>(withinQuarter))
-        assertEquals(NEUTRAL, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(withinQuarter))
         assertEquals(NOT_ADVISED, rateOf<RatingReason.HighCarbEnergyShare>(overQuarter))
-        assertEquals(NOT_ADVISED, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(overQuarter))
     }
 
     @Test
@@ -89,9 +69,7 @@ class KetoScorerTest {
         val withinQuarterPer100g = profile(fat = 0.3, protein = 0.7, carbs = 9.0, sugars = 1.0, servingGrams = 22.0)
 
         assertEquals(NOT_ADVISED, rateOf<RatingReason.HighCarbEnergyShare>(overQuarterPer100g))
-        assertEquals(NOT_ADVISED, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(overQuarterPer100g))
         assertEquals(NEUTRAL, rateOf<RatingReason.HighCarbEnergyShare>(withinQuarterPer100g))
-        assertEquals(NEUTRAL, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(withinQuarterPer100g))
     }
 
     @Test
@@ -111,39 +89,14 @@ class KetoScorerTest {
     }
 
     @Test
-    fun `light carbs rate the fat and protein to carb ratio against 1`() {
-        assertEquals(
-            GOOD,
-            rateOf<RatingReason.LowFatAndProteinToCarbRatio>(
-                profile(fat = 0.0, protein = 5.0, carbs = 5.0, sugars = 1.0),
-            ),
-        )
-        assertEquals(
-            NEUTRAL,
-            rateOf<RatingReason.LowFatAndProteinToCarbRatio>(
-                profile(fat = 0.0, protein = 4.5, carbs = 5.0, sugars = 1.0),
-            ),
-        )
-        assertEquals(
-            NEUTRAL,
-            rateOf<RatingReason.LowFatAndProteinToCarbRatio>(
-                profile(fat = 0.0, protein = 7.5, carbs = 5.0, sugars = null),
-            ),
-        )
-    }
-
-    @Test
-    fun `a whole plant food caps carb share and ratio at neutral`() {
+    fun `a whole plant food caps carb share at neutral`() {
         val orange = profile(fat = 0.1, protein = 1.0, carbs = 9.0, sugars = 9.0, fibre = 2.0)
         val orangeJuice = orange.copy(liquid = true)
         val lowFibreOrange = orange.copy(fibre = 1.34)
 
         assertEquals(NEUTRAL, rateOf<RatingReason.HighCarbEnergyShare>(orange))
-        assertEquals(NEUTRAL, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(orange))
         assertEquals(NOT_ADVISED, rateOf<RatingReason.HighCarbEnergyShare>(orangeJuice))
-        assertEquals(NOT_ADVISED, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(orangeJuice))
         assertEquals(NOT_ADVISED, rateOf<RatingReason.HighCarbEnergyShare>(lowFibreOrange))
-        assertEquals(NOT_ADVISED, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(lowFibreOrange))
     }
 
     @Test
@@ -151,7 +104,6 @@ class KetoScorerTest {
         val wholePlant = profile(fat = 15.0, protein = 3.0, carbs = 10.0, sugars = 8.0, fibre = 2.0)
 
         assertEquals(NEUTRAL, rateOf<RatingReason.HighCarbEnergyShare>(wholePlant))
-        assertEquals(NEUTRAL, rateOf<RatingReason.LowFatAndProteinToCarbRatio>(wholePlant))
     }
 
     @Test

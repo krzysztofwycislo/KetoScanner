@@ -8,8 +8,6 @@ sealed interface RatingReason {
 
     data class HighCarbEnergyShare(val share: Double, override val rate: DietRate) : RatingReason
 
-    data class LowFatAndProteinToCarbRatio(val ratio: Double, override val rate: DietRate) : RatingReason
-
     data class HighSugars(val gramsPer100g: Double, override val rate: DietRate) : RatingReason
 
     data class HighCarbsPerServing(

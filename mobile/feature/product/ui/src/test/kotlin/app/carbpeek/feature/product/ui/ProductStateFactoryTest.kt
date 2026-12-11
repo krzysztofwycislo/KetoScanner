@@ -126,8 +126,12 @@ class ProductStateFactoryTest {
     fun `when there are more than two reasons then only the first two are shown`() {
         val reasons = listOf(
             RatingReason.HighCarbEnergyShare(1.0, DietRate.NOT_ADVISED),
-            RatingReason.LowFatAndProteinToCarbRatio(0.5, DietRate.NOT_ADVISED),
-            RatingReason.HighSugars(10.6, DietRate.NOT_ADVISED),
+            RatingReason.HighSugars(gramsPer100g = 10.6, rate = DietRate.NOT_ADVISED),
+            RatingReason.HighCarbsPerServing(
+                servingGrams = 330.0,
+                carbsGrams = 34.98,
+                rate = DietRate.NOT_ADVISED,
+            ),
         )
 
         val verdict = assertIs<VerdictState.Rated>(
@@ -137,7 +141,7 @@ class ProductStateFactoryTest {
         assertEquals(
             listOf<UiText>(
                 UiText.Res(R.string.product_reason_carb_energy_share, UiArg.Numeric.Percent(1.0)),
-                UiText.Res(R.string.product_reason_low_fat_and_protein_to_carb_ratio),
+                UiText.Res(R.string.product_reason_high_sugars, UiArg.Numeric.Grams(10.6)),
             ),
             verdict.reasons,
         )
@@ -444,7 +448,6 @@ class ProductStateFactoryTest {
             val reasons = listOf(
                 RatingReason.HighCarbs(gramsPer100g = 15.0, rate = rate),
                 RatingReason.HighCarbEnergyShare(share = 0.6, rate = rate),
-                RatingReason.LowFatAndProteinToCarbRatio(ratio = 0.5, rate = rate),
                 RatingReason.HighCarbsPerServing(servingGrams = 330.0, carbsGrams = 34.98, rate = rate),
             )
             reasons.forEach { reason ->

@@ -158,7 +158,6 @@ internal class ProductStateFactory(private val resources: ProductResources) {
     private fun RatingReason.cause(): VerdictCause = when (this) {
         is RatingReason.HighCarbs,
         is RatingReason.HighCarbEnergyShare,
-        is RatingReason.LowFatAndProteinToCarbRatio,
         is RatingReason.HighCarbsPerServing,
         -> VerdictCause.CARBS
         is RatingReason.HighSugars -> VerdictCause.SUGARS
