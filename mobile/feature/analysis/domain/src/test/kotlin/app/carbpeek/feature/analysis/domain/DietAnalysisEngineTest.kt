@@ -7,8 +7,10 @@ import app.carbpeek.feature.preferences.api.model.DietMode
 import app.carbpeek.feature.preferences.api.model.DietPreferences
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 
 class DietAnalysisEngineTest {
@@ -130,6 +132,43 @@ class DietAnalysisEngineTest {
         assertNull(
             dietAnalysisEngine.analyze(preferences = exampleDietPreferences, product = incompleteProduct).ingredients,
         )
+    }
+
+    @Test
+    fun `when the values are inconsistent then the result has the flag and the same rating as without energy`() {
+        val nutriments = heinzMayonesa.nutriments
+        val withoutEnergy = heinzMayonesa.copy(nutriments = nutriments.copy(energyPer100g = null))
+
+        DietMode.entries.forEach { mode ->
+            val preferences = exampleDietPreferences.copy(dietMode = mode)
+            val flagged = assertIs<ProductAnalysis.Rated>(
+                dietAnalysisEngine.analyze(preferences = preferences, product = heinzMayonesa),
+            )
+            val unflagged = assertIs<ProductAnalysis.Rated>(
+                dietAnalysisEngine.analyze(preferences = preferences, product = withoutEnergy),
+            )
+
+            assertTrue(flagged.hasInconsistentValues)
+            assertFalse(unflagged.hasInconsistentValues)
+            assertEquals(unflagged.macronutrients, flagged.macronutrients)
+        }
+    }
+
+    @Test
+    fun `when data is insufficient then the result never has the inconsistent values flag`() {
+        val nutriments = heinzMayonesa.nutriments
+
+        listOf(
+            nutriments.copy(carbohydratesPer100g = null),
+            nutriments.copy(fatsPer100g = null),
+            nutriments.copy(proteinsPer100g = null),
+        ).forEach {
+            val insufficient = assertIs<ProductAnalysis.InsufficientData>(
+                dietAnalysisEngine.analyze(preferences = exampleDietPreferences, product = createProduct(it)),
+            )
+
+            assertFalse(insufficient.hasInconsistentValues)
+        }
     }
 
     private fun rated(preferences: DietPreferences, product: app.carbpeek.feature.product.api.model.Product) =

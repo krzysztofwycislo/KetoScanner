@@ -50,9 +50,10 @@ internal fun macroNutriments(
     carbohydratesPer100g: Double?,
     sugarsPer100g: Double? = null,
     fibrePer100g: Double? = null,
+    energyPer100g: Double? = null,
 ) = ProductNutriments(
     energyPerServing = null,
-    energyPer100g = null,
+    energyPer100g = energyPer100g,
     fatsPerServing = null,
     fatsPer100g = fatsPer100g,
     proteinsPerServing = null,
@@ -85,6 +86,16 @@ internal fun profile(
 
 
 internal val exampleNutrients = ProductNutriments(250.0, 500.0, 20.0, 40.0, 10.0, 20.0, 5.0, 10.0, 1.0, 2.0)
+
+internal val heinzMayonesa = createProduct(
+    name = "Heinz Mayonesa",
+    productNutriments = macroNutriments(
+        fatsPer100g = 70.0,
+        proteinsPer100g = 0.8,
+        carbohydratesPer100g = 30.0,
+        energyPer100g = 644.0,
+    ),
+)
 
 internal val exampleDietPreferences = DietPreferences(
     40

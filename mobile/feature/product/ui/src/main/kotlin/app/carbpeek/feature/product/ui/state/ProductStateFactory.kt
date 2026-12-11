@@ -104,6 +104,7 @@ internal class ProductStateFactory(private val resources: ProductResources) {
         val isServingToggleVisible = servingGrams != null && servingGrams != BASIS_GRAMS
         val perServing = isServingToggleVisible && isPerServingSelected
         MacrosState(
+            note = if (analysis.hasInconsistentValues) resources.inconsistentValues() else null,
             isServingToggleVisible = isServingToggleVisible,
             isPerServingSelected = perServing,
             servingLabel = resources.servingLabel(analysis.product.servingAmount),

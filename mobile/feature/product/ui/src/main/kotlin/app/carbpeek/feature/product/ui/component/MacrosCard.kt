@@ -20,10 +20,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import app.carbpeek.core.designsystem.component.NoteCard
 import app.carbpeek.core.designsystem.component.Rating
 import app.carbpeek.core.designsystem.component.SegmentedToggle
 import app.carbpeek.core.designsystem.component.Ui
 import app.carbpeek.core.designsystem.component.color
+import app.carbpeek.core.designsystem.text.UiText
 import app.carbpeek.core.designsystem.text.resolve
 import app.carbpeek.core.designsystem.theme.AppTheme
 import app.carbpeek.feature.product.ui.R
@@ -51,6 +53,16 @@ internal fun MacrosCard(verdict: VerdictState?, macros: MacrosState, onAction: (
     ) {
         if (verdict != null) {
             Verdict(state = verdict, onAction = onAction)
+        }
+        if (macros.note != null) {
+            Ui.NoteCard(
+                text = macros.note.resolve(),
+                modifier = Modifier.padding(
+                    start = AppTheme.spacing.m,
+                    top = AppTheme.spacing.m,
+                    end = AppTheme.spacing.m,
+                ),
+            )
         }
         MacroValues(state = macros, onAction = onAction)
     }
@@ -257,4 +269,52 @@ private fun MacrosCardInsufficientDataLargeFontPreview() {
             )
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MacrosCardInconsistentValuesPreview() {
+    AppTheme {
+        Box(modifier = Modifier.padding(AppTheme.spacing.l)) {
+            MacrosCard(
+                verdict = VerdictState.exampleRated(),
+                macros = MacrosState.example(
+                    isPerServingSelected = false,
+                    highlight = Rating.Neutral,
+                    note = UiText.Res(R.string.product_values_inconsistent),
+                ),
+                onAction = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, fontScale = 1.5f)
+@Composable
+private fun MacrosCardInconsistentValuesLargeFontPreview() {
+    MacrosCardInconsistentValuesPreview()
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MacrosCardNoDietInconsistentValuesPreview() {
+    AppTheme {
+        Box(modifier = Modifier.padding(AppTheme.spacing.l)) {
+            MacrosCard(
+                verdict = null,
+                macros = MacrosState.example(
+                    isPerServingSelected = false,
+                    highlight = null,
+                    note = UiText.Res(R.string.product_values_inconsistent),
+                ),
+                onAction = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, fontScale = 1.5f)
+@Composable
+private fun MacrosCardNoDietInconsistentValuesLargeFontPreview() {
+    MacrosCardNoDietInconsistentValuesPreview()
 }

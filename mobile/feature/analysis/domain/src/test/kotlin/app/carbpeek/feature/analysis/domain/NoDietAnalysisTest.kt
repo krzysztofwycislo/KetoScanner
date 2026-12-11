@@ -64,6 +64,16 @@ class NoDietAnalysisTest {
     }
 
     @Test
+    fun `when there is no diet then an unrated product has the flag only for inconsistent values`() {
+        val inconsistent = engine.analyze(preferences = DietPreferences.NoDiet, product = heinzMayonesa)
+        val consistent = engine.analyze(preferences = DietPreferences.NoDiet, product = productWithIngredients)
+
+        assertIs<ProductAnalysis.Unrated>(inconsistent)
+        assertTrue(inconsistent.hasInconsistentValues)
+        assertFalse(consistent.hasInconsistentValues)
+    }
+
+    @Test
     fun `when there is a diet then rated and insufficient data have a diet`() {
         DietPreset.entries.forEach { preset ->
             val rated = engine.analyze(preferences = preset.preferences, product = productWithIngredients)

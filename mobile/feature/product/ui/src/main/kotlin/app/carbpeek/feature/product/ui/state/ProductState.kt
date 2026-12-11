@@ -79,6 +79,7 @@ internal sealed interface VerdictState {
 
 @Immutable
 internal data class MacrosState(
+    val note: UiText?,
     val isServingToggleVisible: Boolean,
     val isPerServingSelected: Boolean,
     val servingLabel: UiText,

@@ -10,10 +10,13 @@ sealed interface ProductAnalysis {
 
     val hasDiet: Boolean
 
+    val hasInconsistentValues: Boolean
+
     data class Rated(
         override val product: Product,
         val macronutrients: MacronutrientAnalysisResult,
         override val ingredients: IngredientsAnalysis? = null,
+        override val hasInconsistentValues: Boolean = false,
     ) : ProductAnalysis {
         override val hasDiet: Boolean get() = true
     }
@@ -21,6 +24,7 @@ sealed interface ProductAnalysis {
     data class Unrated(
         override val product: Product,
         override val ingredients: IngredientsAnalysis? = null,
+        override val hasInconsistentValues: Boolean = false,
     ) : ProductAnalysis {
         override val hasDiet: Boolean get() = false
     }
@@ -29,7 +33,9 @@ sealed interface ProductAnalysis {
         override val product: Product,
         override val ingredients: IngredientsAnalysis? = null,
         override val hasDiet: Boolean = true,
-    ) : ProductAnalysis
+    ) : ProductAnalysis {
+        override val hasInconsistentValues: Boolean get() = false
+    }
 }
 
 val ProductAnalysis.dietRate: DietRate?

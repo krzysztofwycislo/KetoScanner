@@ -69,6 +69,8 @@ internal class ProductResources {
 
     fun insufficientDataAdvice(): UiText = UiText.Res(R.string.product_verdict_insufficient_data_advice)
 
+    fun inconsistentValues(): UiText = UiText.Res(R.string.product_values_inconsistent)
+
     fun servingLabel(servingAmount: String?): UiText =
         if (servingAmount.isNullOrBlank()) UiText.Res(R.string.product_basis_serving)
         else UiText.Res(R.string.product_basis_serving_with_value, UiArg.Text(servingAmount))

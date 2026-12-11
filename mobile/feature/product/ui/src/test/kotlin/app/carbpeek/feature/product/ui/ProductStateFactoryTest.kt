@@ -438,6 +438,48 @@ class ProductStateFactoryTest {
     }
 
     @Test
+    fun `when values are inconsistent then the note is shown per 100 g and per serving`() {
+        val product = product(nutriments = fullNutriments)
+        val analyses = listOf(
+            rated(dietRate = DietRate.NOT_ADVISED, product = product).copy(hasInconsistentValues = true),
+            ProductAnalysis.Unrated(product = product, hasInconsistentValues = true),
+        )
+
+        analyses.forEach { analysis ->
+            listOf(false, true).forEach { perServing ->
+                val macros = show(Prototype(analysis = analysis, isPerServingSelected = perServing)).macros
+
+                assertEquals(perServing, macros.isPerServingSelected)
+                assertEquals(UiText.Res(R.string.product_values_inconsistent), macros.note)
+            }
+        }
+    }
+
+    @Test
+    fun `when values are not inconsistent or data is insufficient then there is no note`() {
+        val analyses = listOf(
+            rated(DietRate.GOOD),
+            ProductAnalysis.Unrated(product()),
+            ProductAnalysis.InsufficientData(product()),
+        )
+
+        analyses.forEach { analysis ->
+            assertNull(show(Prototype(analysis = analysis)).macros.note)
+        }
+    }
+
+    @Test
+    fun `when values are inconsistent then the verdict stays the same`() {
+        val analysis = ratedForCarbsAndSugars()
+        val flagged = analysis.copy(hasInconsistentValues = true)
+
+        assertEquals(
+            show(Prototype(analysis = analysis)).verdict,
+            show(Prototype(analysis = flagged)).verdict,
+        )
+    }
+
+    @Test
     fun `when one carbs reason caused the verdict then only carbs is highlighted`() {
         val ratings = mapOf(
             DietRate.NEUTRAL to Rating.Neutral,

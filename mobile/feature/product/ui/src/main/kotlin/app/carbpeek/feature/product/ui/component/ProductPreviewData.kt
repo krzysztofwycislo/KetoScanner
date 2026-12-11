@@ -85,7 +85,9 @@ internal fun MacrosState.Companion.example(
     isPerServingSelected: Boolean,
     highlight: Rating?,
     isServingToggleVisible: Boolean = true,
+    note: UiText? = null,
 ) = MacrosState(
+    note = note,
     isServingToggleVisible = isServingToggleVisible,
     isPerServingSelected = isPerServingSelected,
     servingLabel = UiText.Res(R.string.product_basis_serving_with_value, UiArg.Text("15")),
@@ -124,6 +126,7 @@ internal fun MacrosState.Companion.example(
 )
 
 internal fun MacrosState.Companion.exampleWideValues() = MacrosState(
+    note = null,
     isServingToggleVisible = true,
     isPerServingSelected = false,
     servingLabel = UiText.Res(R.string.product_basis_serving_with_value, UiArg.Text("15")),

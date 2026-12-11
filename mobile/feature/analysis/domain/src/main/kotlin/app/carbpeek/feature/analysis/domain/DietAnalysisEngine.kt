@@ -23,6 +23,7 @@ internal class DietAnalysisEngine {
             ?: return ProductAnalysis.Unrated(
                 product = product,
                 ingredients = ingredients,
+                hasInconsistentValues = product.hasInconsistentValues(),
             )
 
         val dailyCarbs = preferences.maxDailyCarbsAmount
@@ -43,6 +44,7 @@ internal class DietAnalysisEngine {
                 dailyCarbConsumption = dailyCarbs,
             ),
             ingredients = ingredients,
+            hasInconsistentValues = product.hasInconsistentValues(),
         )
     }
 }
