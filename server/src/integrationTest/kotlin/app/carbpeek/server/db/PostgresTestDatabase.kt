@@ -35,6 +35,7 @@ internal object PostgresTestDatabase {
             execute("delete from products.product")
             execute("delete from products.product_missing")
             execute("delete from products.import_run")
+            execute("delete from products.import_selected")
         }
     }
 }

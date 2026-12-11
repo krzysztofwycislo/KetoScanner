@@ -1,6 +1,6 @@
 package app.carbpeek.server.product.openfoodfacts
 
-import app.carbpeek.server.config.ProductImportConfig
+import app.carbpeek.server.product.importer.ImportKind
 import app.carbpeek.server.product.importer.ProductDump
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -15,59 +15,33 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.io.InputStream
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.util.zip.GZIPInputStream
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.toJavaDuration
+import kotlin.time.Instant
 
 private const val BUFFER_SIZE = 64 * 1024
-private val CONNECT_TIMEOUT = 30.seconds.toJavaDuration()
 private val VERSION_HEADERS = listOf("Last-Modified", "ETag")
 
 internal class OpenFoodFactsDump(
-    private val config: ProductImportConfig,
+    private val url: String,
+    override val kind: ImportKind,
+    override val coversUntil: Instant?,
     private val serverVersion: String,
     private val stallTimeout: Duration = 5.minutes,
+    private val headerTimeout: Duration = OpenFoodFactsFileClient.DEFAULT_TIMEOUT,
 ) : ProductDump {
     override val source: String
-        get() = config.dumpUrl
+        get() = url
 
     override suspend fun <T> read(block: suspend (version: String?, lines: Flow<String>) -> T): T =
         withContext(Dispatchers.IO) {
-            HttpClient
-                .newBuilder()
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .connectTimeout(CONNECT_TIMEOUT)
-                .build()
-                .use { client -> read(client = client, block = block) }
+            OpenFoodFactsFileClient(serverVersion = serverVersion, timeout = headerTimeout).use { files ->
+                val response = files.stream(url)
+                response.body().use { body -> block(response.dumpVersion(), linesOf(body)) }
+            }
         }
-
-    private suspend fun <T> read(
-        client: HttpClient,
-        block: suspend (version: String?, lines: Flow<String>) -> T,
-    ): T {
-        val response = send(client)
-        return response.body().use { body -> block(response.dumpVersion(), linesOf(body)) }
-    }
-
-    private fun send(client: HttpClient): HttpResponse<InputStream> {
-        val request = HttpRequest
-            .newBuilder(URI.create(source))
-            .header("User-Agent", openFoodFactsUserAgent(serverVersion))
-            .GET()
-            .build()
-        val response = client.send(request, HttpResponse.BodyHandlers.ofInputStream())
-        if (response.statusCode() !in 200..299) {
-            response.body().close()
-            throw IOException("Open Food Facts dump answered HTTP ${response.statusCode()}")
-        }
-        return response
-    }
 
     @OptIn(FlowPreview::class)
     private fun linesOf(body: InputStream): Flow<String> =

@@ -47,6 +47,20 @@ class OpenFoodFactsMapperTest {
     )
 
     @Test
+    fun `when a flat nutriments value is an empty or blank text then it reads as no value`() {
+        val json = "{\"nutriments\": {\"carbohydrates_100g\": \"\", \"sugars_100g\": \" \", \"fat_100g\": 5, " +
+            "\"proteins_100g\": \"7.5\", \"salt_100g\": null}}"
+
+        val product = openFoodFactsJson.decodeFromString(ApiProduct.serializer(), json).toProduct(barcode = "04963406")
+
+        assertNull(product.nutrientsPer100g.carbohydrates)
+        assertNull(product.nutrientsPer100g.sugars)
+        assertNull(product.nutrientsPer100g.salt)
+        assertEquals(expected = 5.0, actual = product.nutrientsPer100g.fat)
+        assertEquals(expected = 7.5, actual = product.nutrientsPer100g.proteins)
+    }
+
+    @Test
     fun `when a product is mapped then its texts and category are kept and the barcode is the asked one`() {
         val apiProduct = ApiProduct(
             productName = "test name",

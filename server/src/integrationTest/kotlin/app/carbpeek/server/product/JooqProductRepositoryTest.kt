@@ -8,6 +8,7 @@ import app.carbpeek.server.db.PostgresTestDatabase
 import app.carbpeek.server.db.createDataSource
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT_MISSING
+import app.carbpeek.server.db.toOffsetDateTime
 import kotlinx.coroutines.runBlocking
 import java.time.OffsetDateTime
 import java.time.ZoneOffset

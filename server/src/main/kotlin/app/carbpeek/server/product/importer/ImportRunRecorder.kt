@@ -8,11 +8,10 @@ internal class ImportRunRecorder(
     private val clock: Clock,
 ) {
     suspend fun record(
-        kind: ImportKind,
-        source: String,
+        dump: ProductDump,
         block: suspend (ImportRun) -> Unit,
     ): ImportCounts {
-        val run = start(kind = kind, source = source)
+        val run = start(dump)
         catching(
             onFailure = { e ->
                 recordFailure(run = run, failure = e)
@@ -25,13 +24,10 @@ internal class ImportRunRecorder(
         return run.counts
     }
 
-    private suspend fun start(
-        kind: ImportKind,
-        source: String,
-    ): ImportRun {
+    private suspend fun start(dump: ProductDump): ImportRun {
         val startedAt = clock.now()
-        val id = repository.startRun(kind = kind, source = source, startedAt = startedAt)
-        return ImportRun(id = id, startedAt = startedAt)
+        val id = repository.startRun(kind = dump.kind, source = dump.source, startedAt = startedAt)
+        return ImportRun(id = id, startedAt = startedAt, kind = dump.kind, dumpCoversUntil = dump.coversUntil)
     }
 
     private suspend fun recordFailure(
@@ -44,5 +40,10 @@ internal class ImportRunRecorder(
     }
 
     private fun resultOf(run: ImportRun): ImportRunResult =
-        ImportRunResult(finishedAt = clock.now(), version = run.version, counts = run.counts)
+        ImportRunResult(
+            finishedAt = clock.now(),
+            version = run.version,
+            counts = run.counts,
+            coveredUntil = run.coveredUntil,
+        )
 }

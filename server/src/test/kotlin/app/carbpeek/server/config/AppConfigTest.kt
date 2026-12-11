@@ -33,6 +33,7 @@ class AppConfigTest {
                 http = HttpConfig(productRequestsPerMinutePerIp = 60, behindCloudflare = false),
                 productImport = ProductImportConfig(
                     dumpUrl = "https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz",
+                    dailyIndexUrl = "https://static.openfoodfacts.org/data/delta/index.txt",
                 ),
             ),
             actual = config,
@@ -56,6 +57,7 @@ class AppConfigTest {
             "PRODUCT_REQUESTS_PER_MINUTE_PER_IP" to "30",
             "BEHIND_CLOUDFLARE" to "true",
             "OFF_DUMP_URL" to "https://mirror.example.org/products.jsonl.gz",
+            "OFF_DAILY_INDEX_URL" to "https://mirror.example.org/delta/index.txt",
         )
 
         val config = AppConfig.fromEnvironment(env)
@@ -77,7 +79,10 @@ class AppConfigTest {
                     offRequestsPerMinute = 5,
                 ),
                 http = HttpConfig(productRequestsPerMinutePerIp = 30, behindCloudflare = true),
-                productImport = ProductImportConfig(dumpUrl = "https://mirror.example.org/products.jsonl.gz"),
+                productImport = ProductImportConfig(
+                    dumpUrl = "https://mirror.example.org/products.jsonl.gz",
+                    dailyIndexUrl = "https://mirror.example.org/delta/index.txt",
+                ),
             ),
             actual = config,
         )

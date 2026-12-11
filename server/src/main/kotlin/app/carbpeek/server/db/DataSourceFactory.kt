@@ -24,7 +24,7 @@ internal fun createImportDataSource(config: DatabaseConfig): HikariDataSource {
         jdbcUrl = config.url
         username = config.user
         password = config.password
-        maximumPoolSize = 2
+        maximumPoolSize = 3
         connectionTimeout = 30_000
         addDataSourceProperty("options", "-c statement_timeout=0")
         addDataSourceProperty("socketTimeout", "600")

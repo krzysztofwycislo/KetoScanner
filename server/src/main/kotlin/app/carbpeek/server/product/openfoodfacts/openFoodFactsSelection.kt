@@ -1,7 +1,7 @@
 package app.carbpeek.server.product.openfoodfacts
 
 private const val FOOD = "food"
-private const val JSON_INPUT_MARKER = "JSON input:"
+private const val PATH_MARKER = "at path: "
 
 internal val EU_COUNTRY_TAGS = setOf(
     "en:austria",
@@ -52,9 +52,17 @@ internal fun parseExportLine(
     }
 
 private fun Exception.reasonWithoutInput(): String {
-    val reason = message
-        ?.substringBefore(JSON_INPUT_MARKER)
-        ?.trim()
-        .orEmpty()
-    return "${this::class.java.name}: $reason"
+    val name = this::class.java.name
+    val path = message?.jsonPath() ?: return name
+    return "$name at path $path"
+}
+
+private fun String.jsonPath(): String? {
+    if (PATH_MARKER !in this) {
+        return null
+    }
+    return substringAfter(PATH_MARKER)
+        .lineSequence()
+        .first()
+        .trim()
 }

@@ -6,9 +6,11 @@ package app.carbpeek.server.db.generated.products.keys
 
 
 import app.carbpeek.server.db.generated.products.tables.ImportRun
+import app.carbpeek.server.db.generated.products.tables.ImportSelected
 import app.carbpeek.server.db.generated.products.tables.Product
 import app.carbpeek.server.db.generated.products.tables.ProductMissing
 import app.carbpeek.server.db.generated.products.tables.records.ImportRunRecord
+import app.carbpeek.server.db.generated.products.tables.records.ImportSelectedRecord
 import app.carbpeek.server.db.generated.products.tables.records.ProductMissingRecord
 import app.carbpeek.server.db.generated.products.tables.records.ProductRecord
 
@@ -23,5 +25,6 @@ import org.jooq.impl.Internal
 // -------------------------------------------------------------------------
 
 val IMPORT_RUN_PKEY: UniqueKey<ImportRunRecord> = Internal.createUniqueKey(ImportRun.IMPORT_RUN, DSL.name("import_run_pkey"), arrayOf(ImportRun.IMPORT_RUN.ID), true)
+val IMPORT_SELECTED_PKEY: UniqueKey<ImportSelectedRecord> = Internal.createUniqueKey(ImportSelected.IMPORT_SELECTED, DSL.name("import_selected_pkey"), arrayOf(ImportSelected.IMPORT_SELECTED.BARCODE), true)
 val PRODUCT_PKEY: UniqueKey<ProductRecord> = Internal.createUniqueKey(Product.PRODUCT, DSL.name("product_pkey"), arrayOf(Product.PRODUCT.BARCODE), true)
 val PRODUCT_MISSING_PKEY: UniqueKey<ProductMissingRecord> = Internal.createUniqueKey(ProductMissing.PRODUCT_MISSING, DSL.name("product_missing_pkey"), arrayOf(ProductMissing.PRODUCT_MISSING.BARCODE), true)

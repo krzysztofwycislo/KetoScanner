@@ -58,7 +58,10 @@ class ApplicationTest {
             offRequestsPerMinute = 10,
         ),
         http = HttpConfig(productRequestsPerMinutePerIp = 60, behindCloudflare = false),
-        productImport = ProductImportConfig(dumpUrl = "http://127.0.0.1/none.jsonl.gz"),
+        productImport = ProductImportConfig(
+            dumpUrl = "http://127.0.0.1/none.jsonl.gz",
+            dailyIndexUrl = "http://127.0.0.1/none.txt",
+        ),
     )
 
     @Test

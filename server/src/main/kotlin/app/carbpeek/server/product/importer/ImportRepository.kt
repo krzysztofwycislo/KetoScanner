@@ -16,6 +16,16 @@ internal interface ImportRepository {
         importedAt: Instant,
     ): Int
 
+    suspend fun markSelected(barcodes: Collection<String>)
+
+    suspend fun clearSelected()
+
+    suspend fun countImported(): Long
+
+    suspend fun countObsolete(coveredUntil: Instant): Long
+
+    suspend fun removeObsolete(coveredUntil: Instant): Long
+
     suspend fun finishSucceeded(
         runId: Long,
         result: ImportRunResult,
@@ -26,4 +36,10 @@ internal interface ImportRepository {
         result: ImportRunResult,
         failure: String,
     )
+
+    suspend fun importedUntil(): Instant?
+
+    suspend fun lastFullReloadAt(): Instant?
+
+    suspend fun abandonRunning(finishedAt: Instant): Int
 }

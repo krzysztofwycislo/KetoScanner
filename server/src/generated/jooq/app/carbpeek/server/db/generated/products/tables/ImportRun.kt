@@ -162,6 +162,16 @@ open class ImportRun(
      */
     val CREATED_AT: TableField<ImportRunRecord, OffsetDateTime?> = createField(DSL.name("created_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false).defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.TIMESTAMPWITHTIMEZONE)), this, "")
 
+    /**
+     * The column <code>products.import_run.covered_until</code>.
+     */
+    val COVERED_UNTIL: TableField<ImportRunRecord, OffsetDateTime?> = createField(DSL.name("covered_until"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
+
+    /**
+     * The column <code>products.import_run.removed</code>.
+     */
+    val REMOVED: TableField<ImportRunRecord, Long?> = createField(DSL.name("removed"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.BIGINT)), this, "")
+
     private constructor(alias: Name, aliased: Table<ImportRunRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<ImportRunRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<ImportRunRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)

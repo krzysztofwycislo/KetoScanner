@@ -90,6 +90,14 @@ open class ImportRunRecord() : UpdatableRecordImpl<ImportRunRecord>(ImportRun.IM
         set(value): Unit = set(17, value)
         get(): OffsetDateTime? = get(17) as OffsetDateTime?
 
+    open var coveredUntil: OffsetDateTime?
+        set(value): Unit = set(18, value)
+        get(): OffsetDateTime? = get(18) as OffsetDateTime?
+
+    open var removed: Long?
+        set(value): Unit = set(19, value)
+        get(): Long? = get(19) as Long?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -99,7 +107,7 @@ open class ImportRunRecord() : UpdatableRecordImpl<ImportRunRecord>(ImportRun.IM
     /**
      * Create a detached, initialised ImportRunRecord
      */
-    constructor(id: Long? = null, kind: String? = null, source: String? = null, sourceVersion: String? = null, status: String? = null, startedAt: OffsetDateTime? = null, finishedAt: OffsetDateTime? = null, failure: String? = null, linesRead: Long? = null, malformed: Long? = null, notFood: Long? = null, invalidBarcode: Long? = null, outsideMarket: Long? = null, duplicates: Long? = null, selected: Long? = null, selectedWithMacros: Long? = null, saved: Long? = null, createdAt: OffsetDateTime? = null): this() {
+    constructor(id: Long? = null, kind: String? = null, source: String? = null, sourceVersion: String? = null, status: String? = null, startedAt: OffsetDateTime? = null, finishedAt: OffsetDateTime? = null, failure: String? = null, linesRead: Long? = null, malformed: Long? = null, notFood: Long? = null, invalidBarcode: Long? = null, outsideMarket: Long? = null, duplicates: Long? = null, selected: Long? = null, selectedWithMacros: Long? = null, saved: Long? = null, createdAt: OffsetDateTime? = null, coveredUntil: OffsetDateTime? = null, removed: Long? = null): this() {
         this.id = id
         this.kind = kind
         this.source = source
@@ -118,6 +126,8 @@ open class ImportRunRecord() : UpdatableRecordImpl<ImportRunRecord>(ImportRun.IM
         this.selectedWithMacros = selectedWithMacros
         this.saved = saved
         this.createdAt = createdAt
+        this.coveredUntil = coveredUntil
+        this.removed = removed
         resetTouchedOnNotNull()
     }
 }

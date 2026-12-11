@@ -43,7 +43,7 @@ internal fun ApiProduct.toProduct(barcode: String): Product {
         category = productCategoryOf(categoriesTags),
         labelLanguage = language?.withoutNul(),
         ingredientsText = ingredientsText?.withoutNul(),
-        ingredients = ingredients.toIngredients(language = language, labelText = ingredientsText),
+        ingredients = ingredients?.toIngredients(language = language, labelText = ingredientsText),
         nutriScore = nutriScoreOf(nutriScoreGrade),
         novaGroup = novaGroupOf(novaGroup),
         nutrientsPer100g = nutrientsPer100g,
@@ -128,25 +128,27 @@ private fun ApiNutrientSet.declaredValue(
 
 private fun Nutrients.perServing(servingQuantity: String?): Nutrients {
     val quantity = servingQuantity?.trim()?.toDoubleOrNull()?.takeIf { it > 0 } ?: return NO_NUTRIENTS
-    fun Double?.scaled(): Double? = this?.let { it * quantity / 100 }
+
+    fun Double.scaled(): Double = this * quantity / 100
+
     return Nutrients(
-        energyKcal = energyKcal.scaled(),
-        fat = fat.scaled(),
-        saturatedFat = saturatedFat.scaled(),
-        carbohydrates = carbohydrates.scaled(),
-        sugars = sugars.scaled(),
-        fibre = fibre.scaled(),
-        proteins = proteins.scaled(),
-        salt = salt.scaled(),
+        energyKcal = energyKcal?.scaled(),
+        fat = fat?.scaled(),
+        saturatedFat = saturatedFat?.scaled(),
+        carbohydrates = carbohydrates?.scaled(),
+        sugars = sugars?.scaled(),
+        fibre = fibre?.scaled(),
+        proteins = proteins?.scaled(),
+        salt = salt?.scaled(),
     )
 }
 
-internal fun List<ApiIngredient>?.toIngredients(
+internal fun List<ApiIngredient>.toIngredients(
     language: String?,
     labelText: String?,
 ): List<Ingredient>? =
     this
-        ?.mapNotNull { ingredient ->
+        .mapNotNull { ingredient ->
             val trustedNested = ingredient.ingredients
                 ?.takeIf { isNestingTrusted(ingredient = ingredient, labelText = labelText) }
                 .orEmpty()
@@ -156,7 +158,7 @@ internal fun List<ApiIngredient>?.toIngredients(
                     it.toIngredient(language = language, subIngredients = emptyList())
                 },
             )
-        }?.takeIf { it.isNotEmpty() }
+        }.takeIf { it.isNotEmpty() }
 
 private fun ApiIngredient.toIngredient(
     language: String?,

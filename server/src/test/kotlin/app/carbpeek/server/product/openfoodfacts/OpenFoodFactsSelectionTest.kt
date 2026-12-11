@@ -11,6 +11,7 @@ import kotlin.test.assertTrue
 class OpenFoodFactsSelectionTest {
 
     private val lines = readSample()
+    private val fatValuePattern = Regex("(?<=\"fat\": \\{[^}]{0,80})\"value\": 23\\b")
 
     @Test
     fun `when real export lines are parsed then every line decodes and unknown fields are ignored`() {
@@ -91,6 +92,44 @@ class OpenFoodFactsSelectionTest {
         assertTrue(actual = reason.startsWith("kotlinx.serialization."), message = reason)
         assertFalse(actual = "secret name" in reason, message = reason)
         assertFalse(actual = "5410041066005" in reason, message = reason)
+    }
+
+    @Test
+    fun `when a line is broken then the reason names the JSON path`() {
+        val reasons = mutableListOf<String>()
+
+        parseExportLine("{\"code\": \"5410041066005\", \"last_modified_t\": \"yesterday\"}") { reasons += it }
+
+        val reason = reasons.single()
+        assertTrue(actual = reason.endsWith(" at path \$.last_modified_t"), message = reason)
+        assertFalse(actual = "yesterday" in reason, message = reason)
+    }
+
+    @Test
+    fun `when an aggregated nutrient value is an empty text then that nutrient has no value and the others stay`() {
+        val line = lineOf("5410041066005").replace(fatValuePattern) { "\"value\": \"\"" }
+
+        val product = assertNotNull(parseExportLine(line))
+
+        val nutrients = assertNotNull(product.nutrition?.aggregatedSet?.nutrients)
+        assertNull(nutrients["fat"]?.value)
+        assertEquals(expected = 63.0, actual = nutrients["carbohydrates"]?.value)
+        assertNull(product.toProduct(barcode = "5410041066005").nutrientsPer100g.fat)
+    }
+
+    @Test
+    fun `when an aggregated nutrient value is no number then the line is malformed and the reason holds no value`() {
+        val reasons = mutableListOf<String>()
+        val line = lineOf("5410041066005").replace(fatValuePattern) { "\"value\": \"12,5\"" }
+
+        val product = parseExportLine(line) { reasons += it }
+
+        assertNull(product)
+        val reason = reasons.single()
+        assertTrue(actual = reason.startsWith("kotlinx.serialization."), message = reason)
+        listOf("12,5", "Tuc", "5410041066005").forEach { value ->
+            assertFalse(actual = value in reason, message = reason)
+        }
     }
 
     @Test

@@ -6,6 +6,7 @@ import app.carbpeek.server.common.outcomeOf
 import app.carbpeek.server.db.Database
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT_MISSING
+import app.carbpeek.server.db.toOffsetDateTime
 import org.jooq.DSLContext
 import org.jooq.exception.DataAccessException
 import org.slf4j.LoggerFactory

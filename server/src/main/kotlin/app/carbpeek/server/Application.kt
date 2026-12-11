@@ -1,5 +1,6 @@
 package app.carbpeek.server
 
+import app.carbpeek.server.common.Outcome
 import app.carbpeek.server.common.fold
 import app.carbpeek.server.config.AppConfig
 import app.carbpeek.server.config.HttpConfig
@@ -15,6 +16,7 @@ import app.carbpeek.server.http.installRequestId
 import app.carbpeek.server.http.metaRoutes
 import app.carbpeek.server.http.productRoutes
 import app.carbpeek.server.jobs.runFullImport
+import app.carbpeek.server.jobs.runImportUpdate
 import app.carbpeek.server.product.LookupStatsLogger
 import app.carbpeek.server.product.ProductLookup
 import app.carbpeek.server.product.productModule
@@ -35,6 +37,7 @@ import org.koin.logger.slf4jLogger
 import kotlin.system.exitProcess
 
 private const val IMPORT_FULL = "import-full"
+private const val IMPORT_UPDATE = "import-update"
 private const val SUCCESS_EXIT_CODE = 0
 private const val FAILURE_EXIT_CODE = 1
 private const val USAGE_EXIT_CODE = 2
@@ -53,19 +56,33 @@ fun main(args: Array<String>) {
         }
 
         listOf(IMPORT_FULL) -> {
-            val exitCode = runFullImport(AppConfig.fromEnvironment(System.getenv())).fold(
-                onSuccess = { SUCCESS_EXIT_CODE },
-                onFailure = { FAILURE_EXIT_CODE },
+            exitProcess(
+                exitCodeOf(
+                    runFullImport(AppConfig.fromEnvironment(System.getenv())),
+                ),
             )
-            exitProcess(exitCode)
+        }
+
+        listOf(IMPORT_UPDATE) -> {
+            exitProcess(
+                exitCodeOf(
+                    runImportUpdate(AppConfig.fromEnvironment(System.getenv())),
+                ),
+            )
         }
 
         else -> {
-            System.err.println("Usage: carbpeek-server [$IMPORT_FULL]")
+            System.err.println("Usage: carbpeek-server [$IMPORT_FULL | $IMPORT_UPDATE]")
             exitProcess(USAGE_EXIT_CODE)
         }
     }
 }
+
+private fun exitCodeOf(outcome: Outcome<*>): Int =
+    outcome.fold(
+        onSuccess = { SUCCESS_EXIT_CODE },
+        onFailure = { FAILURE_EXIT_CODE },
+    )
 
 fun Application.serverModule(config: AppConfig) {
     module(listOf(configModule(config), databaseModule, productModule))

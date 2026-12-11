@@ -6,6 +6,7 @@ package app.carbpeek.server.db.generated.products
 
 import app.carbpeek.server.db.generated.DefaultCatalog
 import app.carbpeek.server.db.generated.products.tables.ImportRun
+import app.carbpeek.server.db.generated.products.tables.ImportSelected
 import app.carbpeek.server.db.generated.products.tables.Product
 import app.carbpeek.server.db.generated.products.tables.ProductMissing
 
@@ -36,6 +37,11 @@ open class Products : SchemaImpl(DSL.name("products"), DefaultCatalog.DEFAULT_CA
     val IMPORT_RUN: ImportRun get() = ImportRun.IMPORT_RUN
 
     /**
+     * The table <code>products.import_selected</code>.
+     */
+    val IMPORT_SELECTED: ImportSelected get() = ImportSelected.IMPORT_SELECTED
+
+    /**
      * The table <code>products.product</code>.
      */
     val PRODUCT: Product get() = Product.PRODUCT
@@ -49,6 +55,7 @@ open class Products : SchemaImpl(DSL.name("products"), DefaultCatalog.DEFAULT_CA
 
     override fun getTables(): List<Table<*>> = listOf(
         ImportRun.IMPORT_RUN,
+        ImportSelected.IMPORT_SELECTED,
         Product.PRODUCT,
         ProductMissing.PRODUCT_MISSING
     )

@@ -14,18 +14,24 @@ private const val BATCH_SIZE = 1_000
 private const val PROGRESS_EVERY_LINES = 100_000L
 
 internal class ProductImporter(
-    private val dump: ProductDump,
     private val repository: ImportRepository,
     private val recorder: ImportRunRecorder,
+    private val remover: ObsoleteProductRemover,
     private val clock: Clock,
 ) {
     private val logger = LoggerFactory.getLogger(ProductImporter::class.java)
 
-    suspend fun run(): ImportCounts =
-        recorder.record(kind = ImportKind.FULL, source = dump.source) { run ->
+    suspend fun run(dump: ProductDump): ImportCounts =
+        recorder.record(dump) { run ->
+            if (run.removesObsolete) {
+                repository.clearSelected()
+            }
             dump.read { version, lines ->
                 run.version = version
                 importLines(run = run, lines = lines)
+            }
+            if (run.removesObsolete) {
+                run.addRemoved(remover.remove(run.coveredUntil))
             }
         }
 
@@ -39,10 +45,20 @@ internal class ProductImporter(
             .chunked(BATCH_SIZE)
             .withIndex()
             .map { (index, batch) -> selector.select(lines = batch, firstLineNumber = index * BATCH_SIZE + 1L) }
-            .map { selection -> selection.counts.copy(saved = save(products = selection.products, run = run)) }
-            .onEach(run::add)
+            .onEach { selection -> importBatch(run = run, selection = selection) }
             .onEach { logProgress(run) }
             .collect()
+    }
+
+    private suspend fun importBatch(
+        run: ImportRun,
+        selection: BatchSelection,
+    ) {
+        val saved = save(products = selection.products, run = run)
+        if (run.removesObsolete) {
+            repository.markSelected(selection.products.map { it.product.barcode })
+        }
+        run.add(selection = selection, saved = saved)
     }
 
     private suspend fun save(

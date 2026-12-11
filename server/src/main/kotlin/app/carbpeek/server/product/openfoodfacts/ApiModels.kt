@@ -43,22 +43,54 @@ internal data class ApiIngredient(
 
 @Serializable
 internal data class ApiNutriments(
-    @SerialName("energy-kcal_100g") val energyPer100g: Double? = null,
-    @SerialName("energy-kcal_serving") val energyPerServing: Double? = null,
-    @SerialName("fat_100g") val fatsPer100g: Double? = null,
-    @SerialName("fat_serving") val fatsPerServing: Double? = null,
-    @SerialName("saturated-fat_100g") val saturatedFatPer100g: Double? = null,
-    @SerialName("saturated-fat_serving") val saturatedFatPerServing: Double? = null,
-    @SerialName("carbohydrates_100g") val carbohydratesPer100g: Double? = null,
-    @SerialName("carbohydrates_serving") val carbohydratesPerServing: Double? = null,
-    @SerialName("sugars_100g") val sugarsPer100g: Double? = null,
-    @SerialName("sugars_serving") val sugarsPerServing: Double? = null,
-    @SerialName("proteins_100g") val proteinsPer100g: Double? = null,
-    @SerialName("proteins_serving") val proteinsPerServing: Double? = null,
-    @SerialName("salt_100g") val saltPer100g: Double? = null,
-    @SerialName("salt_serving") val saltPerServing: Double? = null,
-    @SerialName("fiber_100g") val fibrePer100g: Double? = null,
-    @SerialName("fiber_serving") val fibrePerServing: Double? = null,
+    @SerialName("energy-kcal_100g")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val energyPer100g: Double? = null,
+    @SerialName("energy-kcal_serving")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val energyPerServing: Double? = null,
+    @SerialName("fat_100g")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val fatsPer100g: Double? = null,
+    @SerialName("fat_serving")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val fatsPerServing: Double? = null,
+    @SerialName("saturated-fat_100g")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val saturatedFatPer100g: Double? = null,
+    @SerialName("saturated-fat_serving")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val saturatedFatPerServing: Double? = null,
+    @SerialName("carbohydrates_100g")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val carbohydratesPer100g: Double? = null,
+    @SerialName("carbohydrates_serving")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val carbohydratesPerServing: Double? = null,
+    @SerialName("sugars_100g")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val sugarsPer100g: Double? = null,
+    @SerialName("sugars_serving")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val sugarsPerServing: Double? = null,
+    @SerialName("proteins_100g")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val proteinsPer100g: Double? = null,
+    @SerialName("proteins_serving")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val proteinsPerServing: Double? = null,
+    @SerialName("salt_100g")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val saltPer100g: Double? = null,
+    @SerialName("salt_serving")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val saltPerServing: Double? = null,
+    @SerialName("fiber_100g")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val fibrePer100g: Double? = null,
+    @SerialName("fiber_serving")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val fibrePerServing: Double? = null,
 ) {
     val hasAnyValue: Boolean
         get() = this != ApiNutriments()
@@ -78,7 +110,9 @@ internal data class ApiNutrientSet(
 
 @Serializable
 internal data class ApiNutrient(
-    @SerialName("value") val value: Double? = null,
+    @SerialName("value")
+    @Serializable(with = BlankAsNullDoubleSerializer::class)
+    val value: Double? = null,
     @SerialName("unit") val unit: String? = null,
     @SerialName("source") val source: String? = null,
 )

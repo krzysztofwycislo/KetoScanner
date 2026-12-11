@@ -40,6 +40,7 @@ internal class BatchSelector(
                 selected = selected.size.toLong(),
                 selectedWithMacros = products.count { it.product.nutrientsPer100g.hasMacros }.toLong(),
             ),
+            newestChange = parsed.newestChange(),
         )
     }
 
@@ -74,6 +75,11 @@ private class ExportProduct(
     val barcode: String,
     val product: ApiProduct,
 )
+
+private fun List<ApiProduct>.newestChange(): Instant? =
+    mapNotNull { it.lastModifiedSeconds }
+        .maxOrNull()
+        ?.let { Instant.fromEpochSeconds(it) }
 
 private fun List<ApiProduct>.withNormalizedBarcodes(): List<ExportProduct> =
     mapNotNull { product ->

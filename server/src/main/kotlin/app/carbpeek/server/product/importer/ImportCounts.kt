@@ -10,6 +10,7 @@ internal data class ImportCounts(
     val selected: Long = 0,
     val selectedWithMacros: Long = 0,
     val saved: Long = 0,
+    val removed: Long = 0,
 ) {
     operator fun plus(other: ImportCounts): ImportCounts =
         ImportCounts(
@@ -22,5 +23,6 @@ internal data class ImportCounts(
             selected = selected + other.selected,
             selectedWithMacros = selectedWithMacros + other.selectedWithMacros,
             saved = saved + other.saved,
+            removed = removed + other.removed,
         )
 }

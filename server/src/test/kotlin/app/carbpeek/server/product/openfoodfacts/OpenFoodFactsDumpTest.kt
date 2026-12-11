@@ -1,6 +1,6 @@
 package app.carbpeek.server.product.openfoodfacts
 
-import app.carbpeek.server.config.ProductImportConfig
+import app.carbpeek.server.product.importer.ImportKind
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.flow.map
@@ -11,6 +11,7 @@ import java.io.EOFException
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.http.HttpTimeoutException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPOutputStream
@@ -131,14 +132,46 @@ class OpenFoodFactsDumpTest {
             assertEquals(expected = lines, actual = read)
         }
 
+    @Test
+    fun `when the server accepts the request and sends no headers then reading fails after the header time`() =
+        runTest {
+            val baseUrl = startServer { _, _ -> serverRelease.await(10, TimeUnit.SECONDS) }
+            val start = TimeSource.Monotonic.markNow()
+
+            val error = assertFailsWith<IOException> {
+                createDump(url = "$baseUrl/dump.jsonl.gz", headerTimeout = 300.milliseconds)
+                    .read { _, dumped -> dumped.toList() }
+            }
+
+            val duration = start.elapsedNow()
+            assertTrue(actual = generateSequence<Throwable>(error) { it.cause }.any { it is HttpTimeoutException })
+            assertTrue(actual = duration < 5.seconds, message = "took $duration")
+        }
+
+    @Test
+    fun `when the server answers 429 then reading fails with the status`() =
+        runTest {
+            val baseUrl = startServer { _, exchange -> exchange.sendResponseHeaders(429, -1) }
+
+            val error = assertFailsWith<IOException> {
+                createDump("$baseUrl/data/dump.jsonl.gz").read { _, dumped -> dumped.toList() }
+            }
+
+            assertTrue(actual = "429" in error.message.orEmpty(), message = error.message)
+        }
+
     private fun createDump(
         url: String,
         stallTimeout: Duration = 5.minutes,
+        headerTimeout: Duration = 5.seconds,
     ): OpenFoodFactsDump =
         OpenFoodFactsDump(
-            config = ProductImportConfig(dumpUrl = url),
+            url = url,
+            kind = ImportKind.FULL,
+            coversUntil = null,
             serverVersion = "1.0.0",
             stallTimeout = stallTimeout,
+            headerTimeout = headerTimeout,
         )
 
     private fun serve(body: ByteArray): String =

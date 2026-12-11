@@ -2,6 +2,7 @@ package app.carbpeek.server.product.importer
 
 import app.carbpeek.server.common.Outcome
 import app.carbpeek.server.db.PostgresTestDatabase
+import app.carbpeek.server.db.generated.products.tables.records.ProductRecord
 import app.carbpeek.server.db.generated.products.tables.references.IMPORT_RUN
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT_MISSING
@@ -182,6 +183,7 @@ class JooqImportRepositoryTest {
                 selected = 4,
                 selectedWithMacros = 3,
                 saved = 2,
+                removed = 1,
             )
 
             repository.finishFailed(
@@ -190,6 +192,7 @@ class JooqImportRepositoryTest {
                     finishedAt = importedAt + 1.days,
                     version = "Thu, 26 Nov 2026 05:41:49 GMT",
                     counts = counts,
+                    coveredUntil = modifiedAt,
                 ),
                 failure = "java.io.EOFException",
             )
@@ -204,8 +207,9 @@ class JooqImportRepositoryTest {
             assertEquals(expected = (importedAt + 1.days).toJavaInstant(), actual = finished.finishedAt?.toInstant())
             assertEquals(expected = "Thu, 26 Nov 2026 05:41:49 GMT", actual = finished.sourceVersion)
             assertEquals(expected = "java.io.EOFException", actual = finished.failure)
+            assertEquals(expected = modifiedAt.toJavaInstant(), actual = finished.coveredUntil?.toInstant())
             assertEquals(
-                expected = listOf(9L, 1L, 1L, 1L, 1L, 1L, 4L, 3L, 2L),
+                expected = listOf(9L, 1L, 1L, 1L, 1L, 1L, 4L, 3L, 2L, 1L),
                 actual = listOf(
                     finished.linesRead,
                     finished.malformed,
@@ -216,9 +220,156 @@ class JooqImportRepositoryTest {
                     finished.selected,
                     finished.selectedWithMacros,
                     finished.saved,
+                    finished.removed,
                 ),
             )
         }
+
+    @Test
+    fun `when the same product is saved twice then the second save writes nothing`() =
+        runBlocking {
+            saveProduct(name = "Tuc", sourceModifiedAt = modifiedAt)
+            val versionBefore = rowVersion()
+
+            val second = saveProduct(name = "Tuc", sourceModifiedAt = modifiedAt, at = importedAt + 1.days)
+
+            assertEquals(expected = 0, actual = second)
+            assertEquals(expected = versionBefore, actual = rowVersion())
+            assertEquals(expected = importedAt.toJavaInstant(), actual = storedRecord().importedAt?.toInstant())
+        }
+
+    @Test
+    fun `when a live row has the same content then an import still makes it imported`() =
+        runBlocking {
+            productRepository.saveFound(product = createProduct(name = "Tuc"), fetchedAt = importedAt)
+
+            val saved = saveProduct(name = "Tuc", sourceModifiedAt = modifiedAt, at = importedAt + 1.days)
+
+            assertEquals(expected = 1, actual = saved)
+            assertEquals(
+                expected = (importedAt + 1.days).toJavaInstant(),
+                actual = storedRecord().importedAt?.toInstant(),
+            )
+        }
+
+    @Test
+    fun `when obsolete products are removed then only imported, unselected rows not newer than the coverage go`() =
+        runBlocking {
+            val coveredUntil = modifiedAt + 1.days
+            saveImported(barcode = "4000000000001", sourceModifiedAt = modifiedAt)
+            saveImported(barcode = "4000000000002", sourceModifiedAt = modifiedAt)
+            saveImported(barcode = "4000000000003", sourceModifiedAt = coveredUntil + 1.days)
+            saveImported(barcode = "4000000000004", sourceModifiedAt = null)
+            productRepository.saveFound(product = createProduct(name = "live"), fetchedAt = importedAt)
+            repository.markSelected(listOf("4000000000001"))
+            repository.markSelected(listOf("4000000000001"))
+
+            val imported = repository.countImported()
+            val obsolete = repository.countObsolete(coveredUntil)
+            val removed = repository.removeObsolete(coveredUntil)
+
+            val left = database.transaction { fetch(PRODUCT).map { it.barcode }.toSet() }
+            assertEquals(expected = 4L, actual = imported)
+            assertEquals(expected = 2L, actual = obsolete)
+            assertEquals(expected = 2L, actual = removed)
+            assertEquals(expected = setOf("4000000000001", "4000000000003", BARCODE), actual = left)
+        }
+
+    @Test
+    fun `when the selected barcodes are cleared then every imported row counts as obsolete again`() =
+        runBlocking {
+            saveImported(barcode = "4000000000001", sourceModifiedAt = modifiedAt)
+            repository.markSelected(listOf("4000000000001"))
+
+            repository.clearSelected()
+
+            assertEquals(expected = 1L, actual = repository.countObsolete(modifiedAt))
+        }
+
+    @Test
+    fun `when runs are recorded then the coverage and the last full reload come from succeeded runs only`() =
+        runBlocking {
+            val emptyHistory = repository.importedUntil() to repository.lastFullReloadAt()
+            finishRun(kind = ImportKind.FULL, startedAt = importedAt, coveredUntil = modifiedAt, failure = null)
+            finishRun(
+                kind = ImportKind.DAILY,
+                startedAt = importedAt + 1.days,
+                coveredUntil = modifiedAt + 1.days,
+                failure = null,
+            )
+            finishRun(
+                kind = ImportKind.FULL,
+                startedAt = importedAt + 2.days,
+                coveredUntil = modifiedAt + 2.days,
+                failure = "java.io.IOException",
+            )
+
+            val importedUntil = repository.importedUntil()
+            val lastFullReloadAt = repository.lastFullReloadAt()
+
+            assertEquals(expected = null to null, actual = emptyHistory)
+            assertEquals(expected = modifiedAt + 1.days, actual = importedUntil)
+            assertEquals(expected = importedAt, actual = lastFullReloadAt)
+        }
+
+    @Test
+    fun `when runs are left running then they are marked as failed and abandoned`() =
+        runBlocking {
+            val left = repository.startRun(kind = ImportKind.DAILY, source = "daily", startedAt = importedAt)
+            finishRun(kind = ImportKind.FULL, startedAt = importedAt, coveredUntil = modifiedAt, failure = null)
+
+            val abandoned = repository.abandonRunning(finishedAt = importedAt + 1.days)
+
+            val runs = database.transaction { fetch(IMPORT_RUN).map { Triple(it.id, it.status, it.failure) } }
+            assertEquals(expected = 1, actual = abandoned)
+            assertEquals(
+                expected = setOf(Triple(left, "FAILED", "abandoned"), Triple(left + 1, "SUCCEEDED", null)),
+                actual = runs.toSet(),
+            )
+        }
+
+    private suspend fun finishRun(
+        kind: ImportKind,
+        startedAt: Instant,
+        coveredUntil: Instant,
+        failure: String?,
+    ) {
+        val runId = repository.startRun(kind = kind, source = kind.name, startedAt = startedAt)
+        val result = ImportRunResult(
+            finishedAt = startedAt,
+            version = null,
+            counts = ImportCounts(),
+            coveredUntil = coveredUntil,
+        )
+        if (failure == null) {
+            repository.finishSucceeded(runId = runId, result = result)
+        } else {
+            repository.finishFailed(runId = runId, result = result, failure = failure)
+        }
+    }
+
+    private suspend fun saveImported(
+        barcode: String,
+        sourceModifiedAt: Instant?,
+    ) {
+        repository.save(
+            products = listOf(
+                ImportedProduct(
+                    product = createProduct(name = barcode, barcode = barcode),
+                    sourceModifiedAt = sourceModifiedAt,
+                ),
+            ),
+            importedAt = importedAt,
+        )
+    }
+
+    private suspend fun rowVersion(): String? =
+        database.transaction {
+            fetchValue("select xmin::text from products.product where barcode = ?", BARCODE)?.toString()
+        }
+
+    private suspend fun storedRecord(): ProductRecord =
+        assertNotNull(database.transaction { fetchOne(PRODUCT, PRODUCT.BARCODE.eq(BARCODE)) })
 
     private suspend fun saveProduct(
         name: String,

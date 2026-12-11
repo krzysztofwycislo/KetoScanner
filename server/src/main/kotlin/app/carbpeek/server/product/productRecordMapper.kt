@@ -1,14 +1,12 @@
 package app.carbpeek.server.product
 
 import app.carbpeek.server.db.generated.products.tables.records.ProductRecord
+import app.carbpeek.server.db.toOffsetDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.jooq.JSONB
-import java.time.OffsetDateTime
-import java.time.ZoneOffset
 import kotlin.time.Instant
-import kotlin.time.toJavaInstant
 
 internal fun Product.toRecord(fetchedAt: Instant): ProductRecord =
     ProductRecord(
@@ -77,10 +75,8 @@ internal fun ProductRecord.toProduct(): Product =
         ),
     )
 
-internal fun Instant.toOffsetDateTime(): OffsetDateTime = toJavaInstant().atOffset(ZoneOffset.UTC)
-
 @Serializable
-internal data class StoredIngredient(
+private data class StoredIngredient(
     val id: String,
     val name: String,
     val labelName: String,
@@ -90,7 +86,7 @@ internal data class StoredIngredient(
 
 private val storageJson = Json { ignoreUnknownKeys = true }
 
-internal fun List<Ingredient>.toJsonb(): JSONB =
+private fun List<Ingredient>.toJsonb(): JSONB =
     JSONB.valueOf(
         storageJson.encodeToString(
             serializer = ListSerializer(StoredIngredient.serializer()),
@@ -98,14 +94,14 @@ internal fun List<Ingredient>.toJsonb(): JSONB =
         ),
     )
 
-internal fun JSONB.toIngredients(): List<Ingredient> =
+private fun JSONB.toIngredients(): List<Ingredient> =
     storageJson
         .decodeFromString(
             deserializer = ListSerializer(StoredIngredient.serializer()),
             string = data(),
         ).map(StoredIngredient::toIngredient)
 
-internal fun Ingredient.toStored(): StoredIngredient =
+private fun Ingredient.toStored(): StoredIngredient =
     StoredIngredient(
         id = id,
         name = name,
@@ -114,7 +110,7 @@ internal fun Ingredient.toStored(): StoredIngredient =
         subIngredients = subIngredients.map(Ingredient::toStored),
     )
 
-internal fun StoredIngredient.toIngredient(): Ingredient =
+private fun StoredIngredient.toIngredient(): Ingredient =
     Ingredient(
         id = id,
         name = name,
