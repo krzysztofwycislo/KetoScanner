@@ -82,6 +82,15 @@ internal fun Application.installErrorHandling() {
                 ),
             )
         }
+        exception<UpgradeRequiredException> { call, _ ->
+            call.respondError(
+                ErrorReply(
+                    status = HttpStatusCode.UpgradeRequired,
+                    code = ErrorCode.UPGRADE_REQUIRED,
+                    message = "Upgrade required",
+                ),
+            )
+        }
         exception<Throwable> { call, cause ->
             logger.error("Unhandled exception", cause)
             call.respondError(

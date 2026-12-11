@@ -10,6 +10,7 @@ import app.carbpeek.server.db.DatabaseHealthCheck
 import app.carbpeek.server.db.Migrations
 import app.carbpeek.server.db.databaseModule
 import app.carbpeek.server.http.healthRoutes
+import app.carbpeek.server.http.installAppVersionGate
 import app.carbpeek.server.http.installErrorHandling
 import app.carbpeek.server.http.installRateLimiting
 import app.carbpeek.server.http.installRequestId
@@ -101,9 +102,10 @@ internal fun Application.module(koinModules: List<Module>) {
     install(ContentNegotiation) {
         json(ApiJson)
     }
+    val meta = get<MetaConfig>()
+    installAppVersionGate(meta)
     installRateLimiting(get<HttpConfig>())
     val healthCheck = get<DatabaseHealthCheck>()
-    val meta = get<MetaConfig>()
     val productLookup = get<ProductLookup>()
     routing {
         healthRoutes(healthCheck)
