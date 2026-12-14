@@ -32,7 +32,8 @@ incomplete data; the app says so instead of guessing.
 ## Built with
 
 Kotlin and Jetpack Compose on Android, with CameraX and ML Kit for barcode scanning. The core is kept platform-independent
-for a future move to Kotlin Multiplatform. The repository also holds a Ktor server skeleton.
+for a future move to Kotlin Multiplatform. The repository also holds a Ktor server with its own copy of
+the product data, which the app doesn't use yet.
 
 ## Repository layout
 
