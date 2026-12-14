@@ -7,14 +7,24 @@ private const val ADDITIVE_SPECIFICATIONS = "Regulation (EU) No 231/2012"
 private const val FDA_TYPES = "FDA, Types of Food Ingredients"
 private const val UK_LIST = "UK approved additives and E numbers"
 private const val VITAMINS_LAW_ANNEX_II = "Regulation (EC) No 1925/2006, Annex II"
-private const val EFSA_2017 = "EFSA 2017"
-private const val EFSA_2020 = "EFSA 2020"
+private const val EFSA_POLYGLYCEROL_POLYRICINOLEATE =
+    "EFSA 2017, re-evaluation of polyglycerol polyricinoleate (E 476), doi:10.2903/j.efsa.2017.4743"
+private const val EFSA_LOCUST_BEAN_GUM =
+    "EFSA 2017, re-evaluation of locust bean gum (E 410), doi:10.2903/j.efsa.2017.4646"
+private const val EFSA_FATTY_ACID_ESTERS =
+    "EFSA 2020, re-evaluation of acetic, lactic, citric, tartaric, mono- and diacetyltartaric and mixed acetic " +
+        "and tartaric acid esters of mono- and diglycerides of fatty acids (E 472a-f), doi:10.2903/j.efsa.2020.6032"
 private const val EFSA_CARRAGEENAN =
     "EFSA 2018, re-evaluation of carrageenan (E 407) and processed Eucheuma seaweed (E 407a), " +
         "doi:10.2903/j.efsa.2018.5238"
-private const val EFSA_2018 = "EFSA 2018"
+private const val EFSA_GELLAN_GUM = "EFSA 2018, re-evaluation of gellan gum (E 418), doi:10.2903/j.efsa.2018.5296"
+private const val EFSA_CELLULOSES =
+    "EFSA 2018, re-evaluation of celluloses (E 460 to E 469), doi:10.2903/j.efsa.2018.5047"
 private const val ADDITIVES_LAW_POLYOLS = "Regulation (EC) No 1333/2008, Annex II, Group IV"
 private const val LABEL_LAW = "Regulation (EU) No 1169/2011"
+private const val LABEL_LAW_ANNEX_I = "Regulation (EU) No 1169/2011, Annex I"
+private const val EFSA_SUGARS =
+    "EFSA 2022, tolerable upper intake level for dietary sugars, doi:10.2903/j.efsa.2022.7074"
 private const val SUGARS_LAW = "Directive 2001/111/EC"
 private const val NOVEL_FOODS_LIST = "Regulation (EU) 2017/2470"
 private const val CFR_MALT = "21 CFR 184.1445"
@@ -34,6 +44,25 @@ private const val EFSA_MUCORPEPSIN =
         "Rhizomucor miehei strain FRO, doi:10.2903/j.efsa.2024.8512"
 private const val LABEL_LAW_ANNEX_XV = "Regulation (EU) No 1169/2011, Annex XV"
 private const val FDA_FIBRE = "FDA, questions and answers on dietary fibre"
+private const val EFSA_NITRITES =
+    "EFSA 2017, re-evaluation of potassium nitrite (E 249) and sodium nitrite (E 250), " +
+        "doi:10.2903/j.efsa.2017.4786"
+private const val EFSA_NATAMYCIN =
+    "EFSA 2009, use of natamycin (E 235) as a food additive, doi:10.2903/j.efsa.2009.1412"
+private const val EFSA_POLYGLYCITOL =
+    "EFSA 2009, use of polyglycitol syrup as a food additive, doi:10.2903/j.efsa.2009.1413"
+private const val EFSA_CHLORIDES =
+    "EFSA 2019, re-evaluation of hydrochloric acid (E 507), potassium chloride (E 508), " +
+        "calcium chloride (E 509) and magnesium chloride (E 511), doi:10.2903/j.efsa.2019.5751"
+private const val EFSA_SILICON_DIOXIDE =
+    "EFSA 2018, re-evaluation of silicon dioxide (E 551), doi:10.2903/j.efsa.2018.5088"
+private const val EFSA_POLYDEXTROSE = "EFSA 2021, re-evaluation of polydextrose (E 1200), doi:10.2903/j.efsa.2021.6363"
+private const val EFSA_ISOMALTO_OLIGOSACCHARIDE =
+    "EFSA 2024, extension of use of isomalto-oligosaccharide as a novel food, doi:10.2903/j.efsa.2024.8543"
+private const val EFSA_TAURINE =
+    "EFSA 2009, " +
+        "the use of taurine and D-glucurono-gamma-lactone as constituents of the so-called energy drinks, " +
+        "doi:10.2903/j.efsa.2009.935"
 
 private val modifiedStarchCodes = (1404..1452).map { "en:e$it" }
 
@@ -54,7 +83,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
     IngredientDescription(
         ids = listOf("en:acidity-regulator"),
         what = null,
-        does = R.string.product_ingredient_about_controls_how_acidic_a_food_is,
+        does = R.string.product_ingredient_about_controls_how_acidic_food_is,
         sources = listOf(ADDITIVES_LAW_ANNEX_I),
     ),
     IngredientDescription(
@@ -66,13 +95,13 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
     IngredientDescription(
         ids = listOf("en:colour"),
         what = null,
-        does = R.string.product_ingredient_about_adds_colour_restores,
+        does = R.string.product_ingredient_about_colours_food,
         sources = listOf(ADDITIVES_LAW_ANNEX_I),
     ),
     IngredientDescription(
         ids = listOf("en:emulsifier"),
         what = null,
-        does = R.string.product_ingredient_about_keeps_ingredients_dont_mix,
+        does = R.string.product_ingredient_about_helps_ingredients_oil_water,
         sources = listOf(ADDITIVES_LAW_ANNEX_I),
     ),
     IngredientDescription(
@@ -96,7 +125,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
     IngredientDescription(
         ids = listOf("en:thickener"),
         what = null,
-        does = R.string.product_ingredient_about_makes_food_thicker,
+        does = R.string.product_ingredient_about_thickens_food,
         sources = listOf(ADDITIVES_LAW_ANNEX_I),
     ),
     IngredientDescription(
@@ -173,7 +202,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
     ),
     IngredientDescription(
         ids = listOf("en:e330"),
-        what = R.string.product_ingredient_about_acid_also_lemon_juice,
+        what = R.string.product_ingredient_about_acid_made_lemon_juice,
         does = R.string.product_ingredient_about_controls_how_acidic_food_can,
         sources = listOf(ADDITIVE_SPECIFICATIONS, FDA_TYPES),
     ),
@@ -205,7 +234,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:e341i"),
         what = R.string.product_ingredient_about_calcium_compound,
         does = R.string.product_ingredient_about_makes_baked_goods_rise,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, FDA_TYPES),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_PHOSPHATES),
     ),
     IngredientDescription(
         ids = listOf("en:e290"),
@@ -226,10 +255,28 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, ADDITIVES_LAW_ANNEX_I, FDA_TYPES),
     ),
     IngredientDescription(
+        ids = listOf("en:e249", "en:e250"),
+        what = R.string.product_ingredient_about_substance_used_cure_meat,
+        does = R.string.product_ingredient_about_protects_cured_meat_harmful_bacteria,
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, EFSA_NITRITES),
+    ),
+    IngredientDescription(
+        ids = listOf("en:e235"),
+        what = R.string.product_ingredient_about_substance_made_microbes_moulds,
+        does = R.string.product_ingredient_about_protects_surface_cheese_sausages,
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, EFSA_NATAMYCIN),
+    ),
+    IngredientDescription(
+        ids = listOf("en:e1105", "en:lysozyme-from-eggs"),
+        what = R.string.product_ingredient_about_enzyme_hens_egg_white,
+        does = R.string.product_ingredient_about_helps_food_keep_longer_protecting,
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, ADDITIVES_LAW_ANNEX_I),
+    ),
+    IngredientDescription(
         ids = listOf("en:e300"),
         what = R.string.product_ingredient_about_ascorbic_acid_vitamin_c,
         does = R.string.product_ingredient_about_protects_food_oxygen_example_keeps_its_colour_changing_can,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, ADDITIVES_LAW_ANNEX_I, VITAMINS_LAW_ANNEX_II, FDA_TYPES),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, ADDITIVES_LAW_ANNEX_I, VITAMINS_LAW_ANNEX_II),
     ),
     IngredientDescription(
         ids = listOf("en:e301"),
@@ -244,10 +291,16 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, ADDITIVES_LAW_ANNEX_I, VITAMINS_LAW_ANNEX_II),
     ),
     IngredientDescription(
+        ids = listOf("en:e316"),
+        what = null,
+        does = R.string.product_ingredient_about_protects_food_oxygen_example_going_rancid_changing,
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, ADDITIVES_LAW_ANNEX_I),
+    ),
+    IngredientDescription(
         ids = listOf("en:e306"),
         what = R.string.product_ingredient_about_extract_vegetable_oils_rich,
         does = R.string.product_ingredient_about_protects_food_oxygen_example_going_rancid,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, ADDITIVES_LAW_ANNEX_I, FDA_TYPES),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, ADDITIVES_LAW_ANNEX_I, VITAMINS_LAW_ANNEX_II),
     ),
     IngredientDescription(
         ids = listOf("en:e392"),
@@ -283,25 +336,23 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:e476"),
         what = R.string.product_ingredient_about_made_castor_oil,
         does = R.string.product_ingredient_about_helps_ingredients_oil_water,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_2017, "Regulation (EC) No 1333/2008, Annex III"),
+        sources = listOf(
+            ADDITIVE_SPECIFICATIONS,
+            EFSA_POLYGLYCEROL_POLYRICINOLEATE,
+            "Regulation (EC) No 1333/2008, Annex III",
+        ),
     ),
     IngredientDescription(
         ids = listOf("en:e472b"),
         what = R.string.product_ingredient_about_made_fats_oils_lactic,
         does = R.string.product_ingredient_about_helps_ingredients_oil_water,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_2020),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_FATTY_ACID_ESTERS),
     ),
     IngredientDescription(
-        ids = listOf("en:e472e"),
+        ids = listOf("en:e472e", "en:e472f"),
         what = R.string.product_ingredient_about_made_fats_oils_tartaric,
         does = R.string.product_ingredient_about_helps_ingredients_oil_water,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_2020),
-    ),
-    IngredientDescription(
-        ids = listOf("en:e472f"),
-        what = R.string.product_ingredient_about_made_fats_oils_acetic,
-        does = R.string.product_ingredient_about_helps_ingredients_oil_water,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_2020),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_FATTY_ACID_ESTERS),
     ),
     IngredientDescription(
         ids = listOf("en:e401"),
@@ -325,7 +376,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:e410"),
         what = R.string.product_ingredient_about_ground_inner_part_carob,
         does = R.string.product_ingredient_about_thickens_food,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_2017),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_LOCUST_BEAN_GUM),
     ),
     IngredientDescription(
         ids = listOf("en:e412"),
@@ -336,7 +387,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
     IngredientDescription(
         ids = listOf("en:e414"),
         what = R.string.product_ingredient_about_dried_gum_stems_branches,
-        does = R.string.product_ingredient_about_stabilises_thickens_food,
+        does = R.string.product_ingredient_about_thickens_stabilises_food,
         sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST),
     ),
     IngredientDescription(
@@ -349,7 +400,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:e418"),
         what = R.string.product_ingredient_about_gum_made_fermentation_bacteria,
         does = R.string.product_ingredient_about_forms_gel_thickens_stabilises,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_2018),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_GELLAN_GUM),
     ),
     IngredientDescription(
         ids = listOf("en:e425"),
@@ -379,7 +430,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:e466"),
         what = R.string.product_ingredient_about_cellulose_plant_fibres_chemically,
         does = R.string.product_ingredient_about_thickens_stabilises_food,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_2018),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_CELLULOSES),
     ),
     IngredientDescription(
         ids = listOf("en:modified-starch", "en:modified-corn-starch") + modifiedStarchCodes,
@@ -397,7 +448,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:e150", "en:e150a"),
         what = R.string.product_ingredient_about_colour_made_heating_sugars,
         does = R.string.product_ingredient_about_colours_food,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, FDA_TYPES),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST),
     ),
     IngredientDescription(
         ids = listOf("en:e150b"),
@@ -421,13 +472,19 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:e160a"),
         what = R.string.product_ingredient_about_beta_carotene_similar_colours,
         does = R.string.product_ingredient_about_colours_food,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, FDA_TYPES),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, VITAMINS_LAW_ANNEX_II),
     ),
     IngredientDescription(
         ids = listOf("en:e160ai"),
         what = R.string.product_ingredient_about_beta_carotene_orange_colour,
         does = R.string.product_ingredient_about_colours_food,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, FDA_TYPES),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, VITAMINS_LAW_ANNEX_II),
+    ),
+    IngredientDescription(
+        ids = listOf("en:e160b", "en:e160bi", "en:e160bii"),
+        what = R.string.product_ingredient_about_colour_seeds_annatto_tree,
+        does = R.string.product_ingredient_about_colours_food,
+        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST),
     ),
     IngredientDescription(
         ids = listOf("en:e160c"),
@@ -436,7 +493,18 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST),
     ),
     IngredientDescription(
-        ids = listOf("en:e420", "en:e421", "en:e953", "en:e965", "en:e965ii", "en:e966", "en:e967"),
+        ids = listOf(
+            "en:e420",
+            "en:e420i",
+            "en:e420ii",
+            "en:e421",
+            "en:e953",
+            "en:e965",
+            "en:e965i",
+            "en:e965ii",
+            "en:e966",
+            "en:e967",
+        ),
         what = R.string.product_ingredient_about_polyol_sugar_alcohol_eu,
         does = R.string.product_ingredient_about_adds_sweetness,
         sources = listOf(ADDITIVES_LAW_POLYOLS, ADDITIVE_SPECIFICATIONS, UK_LIST, LABEL_LAW),
@@ -448,16 +516,27 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         sources = listOf(ADDITIVES_LAW_POLYOLS, ADDITIVE_SPECIFICATIONS, UK_LIST, LABEL_LAW),
     ),
     IngredientDescription(
+        ids = listOf("en:e964"),
+        what = R.string.product_ingredient_about_polyol_sugar_alcohol_eu,
+        does = R.string.product_ingredient_about_adds_sweetness,
+        sources = listOf(EFSA_POLYGLYCITOL, UK_LIST, LABEL_LAW),
+    ),
+    IngredientDescription(
         ids = listOf("en:e950", "en:e951"),
         what = R.string.product_ingredient_about_sweetener_used_place_sugar_about,
         does = R.string.product_ingredient_about_adds_sweetness,
         sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, FDA_TYPES),
     ),
     IngredientDescription(
-        ids = listOf("en:e955"),
+        ids = listOf("en:e952", "en:e954", "en:e955", "en:e957", "en:e959", "en:e961", "en:e962"),
         what = R.string.product_ingredient_about_sweetener_used_place_sugar,
         does = R.string.product_ingredient_about_adds_sweetness,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, UK_LIST, FDA_TYPES),
+        sources = listOf(
+            ADDITIVE_SPECIFICATIONS,
+            UK_LIST,
+            "Regulation (EC) No 1333/2008, Article 7",
+            "Regulation (EC) No 1333/2008, Annex II, Part B",
+        ),
     ),
     IngredientDescription(
         ids = listOf("en:e960"),
@@ -480,13 +559,13 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
     IngredientDescription(
         ids = listOf("en:e621"),
         what = R.string.product_ingredient_about_monosodium_glutamate_known_msg,
-        does = R.string.product_ingredient_about_makes_taste_already_there,
+        does = R.string.product_ingredient_about_makes_taste_smell_already,
         sources = listOf(ADDITIVE_SPECIFICATIONS, FDA_TYPES, ADDITIVES_LAW_ANNEX_I),
     ),
     IngredientDescription(
         ids = listOf("en:e627", "en:e631"),
         what = null,
-        does = R.string.product_ingredient_about_makes_taste_already_there,
+        does = R.string.product_ingredient_about_makes_taste_smell_already,
         sources = listOf(FDA_TYPES, ADDITIVES_LAW_ANNEX_I),
     ),
     IngredientDescription(
@@ -499,73 +578,73 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:e509"),
         what = null,
         does = R.string.product_ingredient_about_keeps_fruit_vegetables_firm,
-        sources = listOf(FDA_TYPES, ADDITIVES_LAW_ANNEX_I),
+        sources = listOf(EFSA_CHLORIDES, ADDITIVES_LAW_ANNEX_I),
     ),
     IngredientDescription(
         ids = listOf("en:e551"),
         what = null,
-        does = R.string.product_ingredient_about_keeps_powder_clumping,
-        sources = listOf(FDA_TYPES, ADDITIVES_LAW_ANNEX_I),
+        does = R.string.product_ingredient_about_keeps_particles_sticking_together,
+        sources = listOf(EFSA_SILICON_DIOXIDE, ADDITIVES_LAW_ANNEX_I),
     ),
     IngredientDescription(
         ids = listOf("en:e1200"),
         what = R.string.product_ingredient_about_glucose_units_joined_into,
         does = R.string.product_ingredient_about_adds_volume,
-        sources = listOf(ADDITIVE_SPECIFICATIONS, "EFSA 2021"),
+        sources = listOf(ADDITIVE_SPECIFICATIONS, EFSA_POLYDEXTROSE),
     ),
     IngredientDescription(
         ids = listOf("en:sugar"),
         what = R.string.product_ingredient_about_sugar_sugar_cane_sugar,
         does = R.string.product_ingredient_about_adds_sweetness,
-        sources = listOf(SUGARS_LAW, "21 CFR 184.1854", FDA_TYPES),
+        sources = listOf(SUGARS_LAW, "21 CFR 184.1854", FDA_TYPES, LABEL_LAW_ANNEX_I, LABEL_LAW_ANNEX_XV, EFSA_SUGARS),
     ),
     IngredientDescription(
         ids = listOf("en:dextrose", "en:glucose", "en:grape-sugar"),
         what = R.string.product_ingredient_about_glucose_sugar,
         does = R.string.product_ingredient_about_adds_sweetness,
-        sources = listOf(SUGARS_LAW, FDA_TYPES),
+        sources = listOf(SUGARS_LAW, FDA_TYPES, LABEL_LAW_ANNEX_I, LABEL_LAW_ANNEX_XV, EFSA_SUGARS),
     ),
     IngredientDescription(
         ids = listOf("en:fructose"),
         what = R.string.product_ingredient_about_sugar,
         does = R.string.product_ingredient_about_adds_sweetness,
-        sources = listOf(SUGARS_LAW, FDA_TYPES),
+        sources = listOf(SUGARS_LAW, FDA_TYPES, LABEL_LAW_ANNEX_I, LABEL_LAW_ANNEX_XV, EFSA_SUGARS),
     ),
     IngredientDescription(
         ids = listOf("en:glucose-syrup"),
         what = R.string.product_ingredient_about_sugar_syrup_made_starch,
         does = R.string.product_ingredient_about_adds_sweetness,
-        sources = listOf(SUGARS_LAW, FDA_TYPES),
+        sources = listOf(SUGARS_LAW, FDA_TYPES, LABEL_LAW_ANNEX_I, LABEL_LAW_ANNEX_XV, EFSA_SUGARS),
     ),
     IngredientDescription(
         ids = listOf("en:glucose-fructose-syrup", "en:fructose-glucose-syrup"),
         what = R.string.product_ingredient_about_glucose_syrup_also_contains,
         does = R.string.product_ingredient_about_adds_sweetness,
-        sources = listOf(SUGARS_LAW),
+        sources = listOf(SUGARS_LAW, LABEL_LAW_ANNEX_I, LABEL_LAW_ANNEX_XV, EFSA_SUGARS),
     ),
     IngredientDescription(
         ids = listOf("en:invert-sugar-syrup"),
         what = R.string.product_ingredient_about_sugar_syrup_which_sugar,
         does = R.string.product_ingredient_about_adds_sweetness,
-        sources = listOf(SUGARS_LAW, "21 CFR 184.1859"),
+        sources = listOf(SUGARS_LAW, "21 CFR 184.1859", LABEL_LAW_ANNEX_I, LABEL_LAW_ANNEX_XV, EFSA_SUGARS),
     ),
     IngredientDescription(
         ids = listOf("en:isomaltulose"),
         what = R.string.product_ingredient_about_sugar_made_table_sugar,
         does = R.string.product_ingredient_about_adds_sweetness,
-        sources = listOf(NOVEL_FOODS_LIST),
+        sources = listOf(NOVEL_FOODS_LIST, LABEL_LAW_ANNEX_I, LABEL_LAW_ANNEX_XV),
     ),
     IngredientDescription(
         ids = listOf("en:trehalose"),
         what = R.string.product_ingredient_about_sugar_made_starch_table,
         does = R.string.product_ingredient_about_adds_sweetness,
-        sources = listOf(NOVEL_FOODS_LIST),
+        sources = listOf(NOVEL_FOODS_LIST, LABEL_LAW_ANNEX_I, LABEL_LAW_ANNEX_XV),
     ),
     IngredientDescription(
         ids = listOf("en:isomalto-oligosaccharide"),
         what = R.string.product_ingredient_about_short_chains_glucose_mixed,
         does = null,
-        sources = listOf(NOVEL_FOODS_LIST, "EFSA 2024"),
+        sources = listOf(NOVEL_FOODS_LIST, EFSA_ISOMALTO_OLIGOSACCHARIDE),
     ),
     IngredientDescription(
         ids = listOf("en:barley-malt-extract"),
@@ -582,7 +661,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
     IngredientDescription(
         ids = listOf("en:maltodextrin"),
         what = R.string.product_ingredient_about_starch_was_broken_down_into,
-        does = R.string.product_ingredient_about_not_sweet,
+        does = null,
         sources = listOf("21 CFR 184.1444", LABEL_LAW),
     ),
     IngredientDescription(
@@ -625,13 +704,13 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:skimmed-milk-powder"),
         what = R.string.product_ingredient_about_skimmed_milk_water_removed,
         does = null,
-        sources = listOf(DRIED_MILK_LAW, "21 CFR 131.125"),
+        sources = listOf(DRIED_MILK_LAW),
     ),
     IngredientDescription(
         ids = listOf("en:whole-milk-powder"),
         what = R.string.product_ingredient_about_milk_water_removed,
         does = null,
-        sources = listOf(DRIED_MILK_LAW, "21 CFR 131.147"),
+        sources = listOf(DRIED_MILK_LAW),
     ),
     IngredientDescription(
         ids = listOf("en:milk-powder"),
@@ -685,10 +764,10 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:lactose"),
         what = R.string.product_ingredient_about_milk_sugar_obtained_whey,
         does = null,
-        sources = listOf(DRIED_MILK_LAW, "21 CFR 168.122"),
+        sources = listOf(DRIED_MILK_LAW, "21 CFR 168.122", LABEL_LAW_ANNEX_I, LABEL_LAW_ANNEX_XV, EFSA_SUGARS),
     ),
     IngredientDescription(
-        ids = listOf("en:rennet"),
+        ids = listOf("en:rennet", "en:animal-based-rennet"),
         what = null,
         does = R.string.product_ingredient_about_used_make_cheese,
         sources = listOf("21 CFR 184.1685"),
@@ -750,7 +829,7 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
     IngredientDescription(
         ids = listOf("en:e508"),
         what = R.string.product_ingredient_about_potassium_chloride_mineral_tastes,
-        does = R.string.product_ingredient_about_gives_flavour_or_makes_it_stronger,
+        does = R.string.product_ingredient_about_gives_flavour_or_makes_flavour_stronger,
         sources = listOf("21 CFR 184.1622"),
     ),
     IngredientDescription(
@@ -778,21 +857,45 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         sources = listOf("21 CFR 184.1754"),
     ),
     IngredientDescription(
+        ids = listOf("en:e325", "en:e326"),
+        what = R.string.product_ingredient_about_made_lactic_acid,
+        does = R.string.product_ingredient_about_controls_how_acidic_food_drying_flavour,
+        sources = listOf("21 CFR 184.1768", "21 CFR 184.1639", ADDITIVE_SPECIFICATIONS),
+    ),
+    IngredientDescription(
         ids = listOf("en:e385"),
         what = null,
         does = R.string.product_ingredient_about_helps_food_keep_its,
         sources = listOf("21 CFR 172.120", FDA_TYPES),
     ),
     IngredientDescription(
-        ids = listOf("en:e338"),
+        ids = listOf("en:e338", "en:e341iii"),
         what = null,
         does = R.string.product_ingredient_about_controls_how_acidic_food_is,
         sources = listOf(EFSA_PHOSPHATES),
     ),
     IngredientDescription(
-        ids = listOf("en:e339", "en:e340", "en:e341", "en:e341iii", "en:e450", "en:e450i", "en:e451", "en:e452"),
+        ids = listOf("en:e339"),
         what = null,
-        does = R.string.product_ingredient_about_control_how_acidic_food,
+        does = R.string.product_ingredient_about_controls_how_acidic_food_gives_texture,
+        sources = listOf(EFSA_PHOSPHATES),
+    ),
+    IngredientDescription(
+        ids = listOf("en:e340", "en:e341", "en:e450", "en:e450i"),
+        what = null,
+        does = R.string.product_ingredient_about_makes_baked_goods_rise_controls,
+        sources = listOf(EFSA_PHOSPHATES),
+    ),
+    IngredientDescription(
+        ids = listOf("en:e451"),
+        what = null,
+        does = R.string.product_ingredient_about_gives_food_texture,
+        sources = listOf(EFSA_PHOSPHATES),
+    ),
+    IngredientDescription(
+        ids = listOf("en:e452"),
+        what = null,
+        does = R.string.product_ingredient_about_helps_ingredients_oil_water,
         sources = listOf(EFSA_PHOSPHATES),
     ),
     IngredientDescription(
@@ -891,19 +994,19 @@ internal val ingredientDescriptions: List<IngredientDescription> = listOf(
         ids = listOf("en:caffeine"),
         what = R.string.product_ingredient_about_substance_occurs_naturally_coffee,
         does = null,
-        sources = listOf("EFSA topic page on caffeine"),
-    ),
-    IngredientDescription(
-        ids = listOf("en:taurine"),
-        what = R.string.product_ingredient_about_substance_added_energy_drinks,
-        does = null,
         sources = listOf("EFSA, topic page \"Caffeine\""),
     ),
     IngredientDescription(
-        ids = listOf("en:e331"),
+        ids = listOf("en:taurine"),
+        what = R.string.product_ingredient_about_substance_occurs_naturally_human_body,
+        does = null,
+        sources = listOf(EFSA_TAURINE),
+    ),
+    IngredientDescription(
+        ids = listOf("en:e331", "en:e331iii"),
         what = R.string.product_ingredient_about_made_citric_acid,
         does = null,
-        sources = listOf("21 CFR 184.1751"),
+        sources = listOf("21 CFR 184.1751", ADDITIVE_SPECIFICATIONS, "21 CFR 184.1033"),
     ),
     IngredientDescription(
         ids = listOf("en:e101", "en:e101i"),

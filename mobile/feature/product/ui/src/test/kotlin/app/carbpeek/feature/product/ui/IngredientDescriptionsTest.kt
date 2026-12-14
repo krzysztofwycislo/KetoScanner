@@ -27,13 +27,13 @@ class IngredientDescriptionsTest {
             ).joinToString("\t")
         }
 
-        assertEquals(143, accepted.size)
+        assertEquals(152, accepted.size)
         assertEquals(accepted, built)
     }
 
     @Test
     fun `every id is an English one and is used once`() {
-        assertEquals(236, ids.size)
+        assertEquals(259, ids.size)
         assertEquals(ids.size, ids.toSet().size)
         ids.forEach { id ->
             assertTrue(id.matches(Regex("en:[a-z0-9-]+")), id)
@@ -49,8 +49,7 @@ class IngredientDescriptionsTest {
     }
 
     @Test
-    fun `the additives that wait for a safety note have no entry`() {
-        assertFalse("en:e250" in ids)
+    fun `sodium metabisulphite has no entry`() {
         assertFalse("en:e223" in ids)
     }
 
@@ -61,7 +60,7 @@ class IngredientDescriptionsTest {
             .map { names[it] }
             .toSet()
 
-        assertEquals(162, used.size)
+        assertEquals(160, used.size)
         assertEquals<Set<String?>>(texts.keys, used)
     }
 

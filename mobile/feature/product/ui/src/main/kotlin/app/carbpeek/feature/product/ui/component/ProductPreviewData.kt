@@ -436,7 +436,16 @@ internal fun IngredientSheetState.Companion.exampleAdditive() = IngredientSheetS
     labelName = null,
     intro = null,
     contents = persistentListOf(),
-    sections = persistentListOf(),
+    sections = persistentListOf(
+        IngredientSectionState(
+            heading = UiText.Res(R.string.product_ingredient_what),
+            text = UiText.Res(R.string.product_ingredient_about_substance_used_cure_meat),
+        ),
+        IngredientSectionState(
+            heading = UiText.Res(R.string.product_ingredient_does),
+            text = UiText.Res(R.string.product_ingredient_about_protects_cured_meat_harmful_bacteria),
+        ),
+    ),
     goodToKnow = goodToKnow(
         note(
             additives = null,

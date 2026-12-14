@@ -1004,10 +1004,10 @@ class ProductStateFactoryTest {
     }
 
     @Test
-    fun `when an additive waits for its safety note then it has no text`() {
-        listOf("en:e250", "en:e223").forEach { id ->
-            assertNull(sheetOrNull(ingredient(name = id, id = id, kind = IngredientKind.ADDITIVE)), id)
-        }
+    fun `when sodium metabisulphite is listed then it has no text`() {
+        val id = "en:e223"
+
+        assertNull(sheetOrNull(ingredient(name = id, id = id, kind = IngredientKind.ADDITIVE)))
     }
 
     @Test
@@ -1021,26 +1021,26 @@ class ProductStateFactoryTest {
     fun `rows with a text or contents open and all others are plain`() {
         val garlic = ingredient(name = "garlic", id = "en:garlic")
         val sugar = ingredient(name = "sugar", id = "en:sugar", kind = IngredientKind.ADDED_SUGAR)
-        val lysozyme = ingredient(name = "E1105", id = "en:e1105", eNumber = "E1105", kind = IngredientKind.ADDITIVE)
-        val coating = ingredient(name = "coating", id = "en:coating", contains = listOf(garlic, sugar, lysozyme))
+        val ester = ingredient(name = "E472c", id = "en:e472c", eNumber = "E472c", kind = IngredientKind.ADDITIVE)
+        val coating = ingredient(name = "coating", id = "en:coating", contains = listOf(garlic, sugar, ester))
         val cocoa = ingredient(name = "cocoa", id = "en:cocoa", contains = listOf(garlic, sugar))
 
         assertEquals(
             listOf(false, true, false, true, true),
-            cardRows(listOf(garlic, sugar, lysozyme, coating, cocoa)).map { it.isOpenable },
+            cardRows(listOf(garlic, sugar, ester, coating, cocoa)).map { it.isOpenable },
         )
         assertEquals(listOf(false, true, false), sheet(coating).contents.map { it.isOpenable })
     }
 
     @Test
     fun `when an ingredient has only an additive note then it opens with good to know and no names line`() {
-        val nitrite = flagged(eNumber = "E250", group = AdditiveGroup.NITRITES)
+        val nitrate = flagged(eNumber = "E252", group = AdditiveGroup.NITRATES)
         val ingredient = ingredient(
-            name = "e250",
-            id = "en:e250",
-            eNumber = "E250",
+            name = "e252",
+            id = "en:e252",
+            eNumber = "E252",
             kind = IngredientKind.ADDITIVE,
-            additives = listOf(nitrite),
+            additives = listOf(nitrate),
         )
 
         val sheet = sheet(ingredient)
@@ -1048,9 +1048,31 @@ class ProductStateFactoryTest {
         assertEquals(listOf(true), cardRows(listOf(ingredient)).map { it.isOpenable })
         assertEquals(persistentListOf(), sheet.sections)
         assertEquals(
-            goodToKnow(note(additives = null, group = AdditiveGroup.NITRITES)),
+            goodToKnow(note(additives = null, group = AdditiveGroup.NITRATES)),
             sheet.goodToKnow,
         )
+    }
+
+    @Test
+    fun `when sodium nitrite is listed then the sheet shows both texts and good to know after them`() {
+        val nitrite = ingredient(
+            name = "e250",
+            id = "en:e250",
+            eNumber = "E250",
+            kind = IngredientKind.ADDITIVE,
+            additives = listOf(flagged(eNumber = "E250", group = AdditiveGroup.NITRITES)),
+        )
+
+        val sheet = sheet(nitrite)
+
+        assertEquals(
+            persistentListOf(
+                what(R.string.product_ingredient_about_substance_used_cure_meat),
+                does(R.string.product_ingredient_about_protects_cured_meat_harmful_bacteria),
+            ),
+            sheet.sections,
+        )
+        assertEquals(goodToKnow(note(additives = null, group = AdditiveGroup.NITRITES)), sheet.goodToKnow)
     }
 
     @Test
