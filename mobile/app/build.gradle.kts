@@ -85,6 +85,9 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.compose.viewmodel)
 
+    // google play
+    implementation(libs.play.review.ktx)
+
     // maintenance
     debugImplementation(libs.leakcanary.android)
 

@@ -13,6 +13,7 @@ val scannerUiModule = module {
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
             applicationScope = get(named(APPLICATION_SCOPE)),
             initialQuery = if (BuildConfig.DEBUG) DEBUG_BARCODE else "",
+            reviewPrompt = get(),
         )
     }
     factoryOf(::ScanStateFactory)

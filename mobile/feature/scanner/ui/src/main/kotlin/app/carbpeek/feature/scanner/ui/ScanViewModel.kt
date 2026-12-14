@@ -12,12 +12,15 @@ import app.carbpeek.core.common.onSuccess
 import app.carbpeek.core.common.retryOnAppError
 import app.carbpeek.core.designsystem.component.MessageTone
 import app.carbpeek.core.designsystem.event.AppEvent.HideKeyboard
+import app.carbpeek.core.designsystem.event.AppEvent.RequestStoreReview
 import app.carbpeek.core.designsystem.event.AppEvent.ShowMessage
 import app.carbpeek.core.designsystem.event.AppEvents
 import app.carbpeek.feature.analysis.api.AnalyzeProduct
+import app.carbpeek.feature.analysis.api.model.ProductAnalysis
 import app.carbpeek.feature.history.api.AnalysisHistoryRepository
 import app.carbpeek.feature.preferences.api.OnboardingRepository
 import app.carbpeek.feature.preferences.api.ProfileSettingsRepository
+import app.carbpeek.feature.preferences.api.ReviewPromptRepository
 import app.carbpeek.feature.preferences.api.model.OnboardingTip
 import app.carbpeek.feature.preferences.api.model.ProfileSettings
 import app.carbpeek.feature.product.api.ProductRepository
@@ -84,6 +87,7 @@ internal class ScanViewModel(
     private val clock: Clock,
     private val applicationScope: CoroutineScope,
     initialQuery: String,
+    private val reviewPrompt: ReviewPromptRepository,
 ) : ViewModel() {
 
     private val progress = ProgressTracker()
@@ -250,6 +254,7 @@ internal class ScanViewModel(
     private fun onFoundAnalysisFailed() {
         errorReporter.report(tag = TAG, message = "Observing found product failed", error = AppError.Storage)
         setFoundBarcode(null)
+        recordLookup(isSuccessful = false)
         viewModelScope.launch { showFailureAndResume(AppError.Storage) }
     }
 
@@ -269,6 +274,12 @@ internal class ScanViewModel(
             check.shouldShowRationale -> setCameraPermission(CameraPermission.Rationale)
             else -> requestCameraPermission()
         }
+        if (!isProductShownOrSearched()) requestReviewIfDue()
+    }
+
+    private fun isProductShownOrSearched(): Boolean {
+        val prototype = statePrototype.value
+        return prototype.foundBarcode != null || prototype.notFoundBarcode != null || progress.inProgress.value
     }
 
     private fun onCameraPermissionResult(check: CameraPermissionCheck) {
@@ -369,6 +380,17 @@ internal class ScanViewModel(
         setFoundBarcode(null)
         setNotFoundBarcode(null)
         statePrototype.update { it.copy(isScanPaused = false) }
+        requestReviewIfDue()
+    }
+
+    private fun requestReviewIfDue() {
+        viewModelScope.launch {
+            reviewPrompt.claimReviewRequest()
+                .onSuccess { isClaimed -> if (isClaimed) appEvents send RequestStoreReview }
+                .onFailure { error ->
+                    errorReporter.report(tag = TAG, message = "Claiming review request failed", error = error)
+                }
+        }
     }
 
     private fun addNotFoundProduct() {
@@ -412,6 +434,7 @@ internal class ScanViewModel(
                 errorReporter.report(tag = TAG, message = "Saving history entry failed", error = error)
             }
         }
+        recordLookup(isSuccessful = analysis.hasFullData())
         if (prototype.opensDetailsDirectly) {
             openDetailsDirectly()
         }
@@ -419,10 +442,29 @@ internal class ScanViewModel(
 
     private suspend fun onSearchFailed(barcode: String, error: AppError, fromCamera: Boolean) {
         errorReporter.report(tag = TAG, message = "Searching product failed", error = error)
+        recordLookup(isSuccessful = false)
         when {
             error == AppError.NotFound -> showNotFound(barcode)
             fromCamera || !isEntryFieldShown() -> showFailureAndResume(error)
             else -> showEntryError(error)
+        }
+    }
+
+    private fun ProductAnalysis.hasFullData(): Boolean = when (this) {
+        is ProductAnalysis.Rated, is ProductAnalysis.Unrated -> true
+        is ProductAnalysis.InsufficientData -> false
+    }
+
+    private fun recordLookup(isSuccessful: Boolean) {
+        applicationScope.launch {
+            val outcome = if (isSuccessful) {
+                reviewPrompt.recordSuccessfulLookup()
+            } else {
+                reviewPrompt.recordFailedLookup()
+            }
+            outcome.onFailure { error ->
+                errorReporter.report(tag = TAG, message = "Recording lookup failed", error = error)
+            }
         }
     }
 

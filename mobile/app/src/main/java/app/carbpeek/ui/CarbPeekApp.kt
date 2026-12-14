@@ -40,7 +40,11 @@ internal fun CarbPeekApp() {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    AppEventsEffect(events = viewModel.events, snackbarHostState = snackbarHostState)
+    AppEventsEffect(
+        events = viewModel.events,
+        snackbarHostState = snackbarHostState,
+        storeReview = koin.get(),
+    )
     AppNavigationEffect(navigationEvents = viewModel.navigationEvents, navController = navController)
     DestinationEffect(navController = navController, onAction = viewModel::onAction)
 

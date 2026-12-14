@@ -13,10 +13,12 @@ import app.carbpeek.openfoodapi.ProductNetworkSource
 import app.carbpeek.openfoodapi.api.OpenFoodFactsApi
 import app.carbpeek.openfoodapi.api.createOpenFoodFactsHttpClient
 import app.carbpeek.openfoodapi.api.createOpenFoodFactsImageHttpClient
+import app.carbpeek.review.PlayStoreReview
 import app.carbpeek.ui.AppViewModel
 import app.carbpeek.util.AndroidAppLogger
 import coil3.ImageLoader
 import coil3.network.ktor3.KtorNetworkFetcherFactory
+import com.google.android.play.core.review.ReviewManagerFactory
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
@@ -84,6 +86,13 @@ val appModules = module {
 
     // shell
     viewModelOf(::AppViewModel)
+    single {
+        PlayStoreReview(
+            reviewManager = ReviewManagerFactory.create(androidContext()),
+            errorReporter = get(),
+            isEnabled = !BuildConfig.DEBUG,
+        )
+    }
 
     // repository
     singleOf(::OpenFoodFactsProductSource) bind ProductNetworkSource::class

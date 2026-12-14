@@ -50,6 +50,9 @@ coil = "3.6.3"
 camerax = "1.6.2"
 mlkit-barcode = "17.3.0"
 
+# Google Play
+play-review = "2.0.2"
+
 # Debug tools
 leakcanary = "2.14"
 
@@ -139,6 +142,9 @@ androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", versi
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
 androidx-camera-mlkit-vision = { module = "androidx.camera:camera-mlkit-vision", version.ref = "camerax" }
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-barcode" }
+
+# Google Play
+play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "play-review" }
 
 # Debug tools
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }

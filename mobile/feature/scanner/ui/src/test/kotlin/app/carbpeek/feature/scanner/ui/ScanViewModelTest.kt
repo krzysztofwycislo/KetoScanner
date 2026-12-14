@@ -26,6 +26,7 @@ import app.carbpeek.feature.history.api.AnalysisHistoryRepository
 import app.carbpeek.feature.history.api.model.ProductAnalysisHistoryEntry
 import app.carbpeek.feature.preferences.api.OnboardingRepository
 import app.carbpeek.feature.preferences.api.ProfileSettingsRepository
+import app.carbpeek.feature.preferences.api.ReviewPromptRepository
 import app.carbpeek.feature.preferences.api.model.DietMode
 import app.carbpeek.feature.preferences.api.model.DietPreferences
 import app.carbpeek.feature.preferences.api.model.DietPreset
@@ -89,6 +90,7 @@ class ScanViewModelTest {
     private val history = FakeHistory()
     private val preferences = FakePreferences()
     private val onboarding = FakeOnboarding()
+    private val reviewPrompt = FakeReviewPrompt()
     private val clock = FakeClock(NOW)
     private val errorReporter = FakeErrorReporter()
     private val appEvents = mutableListOf<AppEvent>()
@@ -1951,6 +1953,249 @@ class ScanViewModelTest {
         assertEquals(NavigateToProduct("590"), screenEvents.last())
     }
 
+    @Test
+    fun `when a scanned product is rated then a successful lookup is recorded`() = runTest {
+        analyzeProduct.emit(ratedAnalysis)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        assertEquals(listOf(Lookup.SUCCESS), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when a typed product is rated then a successful lookup is recorded`() = runTest {
+        analyzeProduct.emit(ratedAnalysis)
+        val viewModel = createViewModel(initialQuery = "590")
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        viewModel.onAction(ScanAction.OnTypeItClicked)
+
+        viewModel.onAction(ScanAction.OnSearchSubmitted)
+
+        assertEquals(listOf(Lookup.SUCCESS), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when a product is found without a diet then a successful lookup is recorded`() = runTest {
+        preferences.emit(Outcome.Success(DietPreferences.NoDiet))
+        analyzeProduct.emit(unratedAnalysis)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        assertEquals(listOf(Lookup.SUCCESS), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when the same product is scanned twice then two successful lookups are recorded`() = runTest {
+        analyzeProduct.emit(ratedAnalysis)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnScanNextClicked)
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        assertEquals(listOf(Lookup.SUCCESS, Lookup.SUCCESS), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when a found product has insufficient data then a failed lookup is recorded`() = runTest {
+        analyzeProduct.emit(ProductAnalysis.InsufficientData(product))
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when a scanned product is not found then a failed lookup is recorded`() = runTest {
+        products.result = Outcome.Failure(AppError.NotFound)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when a typed product is not found then a failed lookup is recorded`() = runTest {
+        products.result = Outcome.Failure(AppError.NotFound)
+        val viewModel = createViewModel(initialQuery = "590")
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        viewModel.onAction(ScanAction.OnTypeItClicked)
+
+        viewModel.onAction(ScanAction.OnSearchSubmitted)
+
+        assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when a scan fails with a network error then a failed lookup is recorded`() = runTest {
+        products.result = Outcome.Failure(AppError.Network)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when a typed lookup fails with a network error then a failed lookup is recorded`() = runTest {
+        products.result = Outcome.Failure(AppError.Network)
+        val viewModel = createViewModel(initialQuery = "590")
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        viewModel.onAction(ScanAction.OnTypeItClicked)
+
+        viewModel.onAction(ScanAction.OnSearchSubmitted)
+
+        assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when the found analysis fails then a failed lookup is recorded`() = runTest {
+        analyzeProduct.failure = IllegalStateException("disk")
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
+    }
+
+    @Test
+    fun `when recording a lookup fails then it is reported and the card stays`() = runTest {
+        reviewPrompt.recordResult = Outcome.Failure(AppError.Storage)
+        analyzeProduct.emit(ratedAnalysis)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        assertEquals(ratedCard, viewModel.state.value.found)
+        assertEquals("Recording lookup failed", errorReporter.reports.single().message)
+    }
+
+    @Test
+    fun `when scan next is clicked and a review is due then the store review is requested`() = runTest {
+        analyzeProduct.emit(ratedAnalysis)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        reviewPrompt.claimResult = Outcome.Success(true)
+
+        viewModel.onAction(ScanAction.OnScanNextClicked)
+
+        assertEquals(AppEvent.RequestStoreReview, appEvents.last())
+    }
+
+    @Test
+    fun `when scan next is clicked and no review is due then nothing is requested`() = runTest {
+        analyzeProduct.emit(ratedAnalysis)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        viewModel.onAction(ScanAction.OnScanNextClicked)
+
+        assertEquals(2, reviewPrompt.claims)
+        assertFalse(AppEvent.RequestStoreReview in appEvents)
+    }
+
+    @Test
+    fun `when the product card is shown then the store review is not requested`() = runTest {
+        analyzeProduct.emit(ratedAnalysis)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        reviewPrompt.claimResult = Outcome.Success(true)
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnStop)
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        assertEquals(1, reviewPrompt.claims)
+        assertFalse(AppEvent.RequestStoreReview in appEvents)
+    }
+
+    @Test
+    fun `when the not found card is shown then the store review is not requested`() = runTest {
+        products.result = Outcome.Failure(AppError.NotFound)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        reviewPrompt.claimResult = Outcome.Success(true)
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnStop)
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        assertEquals(1, reviewPrompt.claims)
+        assertFalse(AppEvent.RequestStoreReview in appEvents)
+    }
+
+    @Test
+    fun `when a lookup is pending then the store review is not requested on start`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        products.gate()
+        reviewPrompt.claimResult = Outcome.Success(true)
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnStop)
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        assertEquals(1, reviewPrompt.claims)
+        assertFalse(AppEvent.RequestStoreReview in appEvents)
+    }
+
+    @Test
+    fun `when Scan starts without a product shown and a review is due then the store review is requested`() =
+        runTest {
+            reviewPrompt.claimResult = Outcome.Success(true)
+            val viewModel = createViewModel()
+
+            viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+            assertEquals(1, reviewPrompt.claims)
+            assertEquals(listOf<AppEvent>(AppEvent.RequestStoreReview), appEvents)
+        }
+
+    @Test
+    fun `when a page opens right away then the review is requested only on the return to Scan`() = runTest {
+        preferences.emit(detailsRightAway)
+        analyzeProduct.emit(ratedAnalysis)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+        reviewPrompt.claimResult = Outcome.Success(true)
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+
+        assertEquals(NavigateToProduct("590"), screenEvents.last())
+        assertEquals(1, reviewPrompt.claims)
+        assertFalse(AppEvent.RequestStoreReview in appEvents)
+
+        viewModel.onAction(ScanAction.OnStop)
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        assertEquals(AppEvent.RequestStoreReview, appEvents.last())
+    }
+
+    @Test
+    fun `when claiming the review fails then it is reported and nothing is requested`() = runTest {
+        reviewPrompt.claimResult = Outcome.Failure(AppError.Storage)
+        val viewModel = createViewModel()
+
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        assertEquals("Claiming review request failed", errorReporter.reports.single().message)
+        assertFalse(AppEvent.RequestStoreReview in appEvents)
+    }
+
     private fun TestScope.resumeScanning(viewModel: ScanViewModel) {
         viewModel.onAction(ScanAction.OnStop)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
@@ -2037,6 +2282,7 @@ class ScanViewModelTest {
                 backgroundScope.coroutineContext + UnconfinedTestDispatcher(testScheduler),
             ),
             initialQuery = initialQuery,
+            reviewPrompt = reviewPrompt,
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.events.collect { event -> screenEvents += event }
@@ -2139,6 +2385,31 @@ class ScanViewModelTest {
             shownTips += tip
             onTipShown()
             return markResult
+        }
+    }
+
+    private enum class Lookup { SUCCESS, FAILURE }
+
+    private class FakeReviewPrompt : ReviewPromptRepository {
+
+        var recordResult: Outcome<Unit> = Outcome.Success(Unit)
+        var claimResult: Outcome<Boolean> = Outcome.Success(false)
+        val lookups = mutableListOf<Lookup>()
+        var claims = 0
+
+        override suspend fun recordSuccessfulLookup(): Outcome<Unit> {
+            lookups += Lookup.SUCCESS
+            return recordResult
+        }
+
+        override suspend fun recordFailedLookup(): Outcome<Unit> {
+            lookups += Lookup.FAILURE
+            return recordResult
+        }
+
+        override suspend fun claimReviewRequest(): Outcome<Boolean> {
+            claims++
+            return claimResult
         }
     }
 

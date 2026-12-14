@@ -6,7 +6,11 @@ import app.carbpeek.core.common.AppError
 import app.carbpeek.core.common.ErrorReporter
 import app.carbpeek.core.common.EventQueue
 import app.carbpeek.core.common.catchAppError
+import app.carbpeek.core.common.onFailure
+import app.carbpeek.core.common.onSuccess
 import app.carbpeek.core.common.retryOnAppError
+import app.carbpeek.core.designsystem.event.AppEvent.RequestStoreReview
+import app.carbpeek.core.designsystem.event.AppEvents
 import app.carbpeek.feature.history.api.AnalysisHistoryRepository
 import app.carbpeek.feature.home.ui.event.HomeAction
 import app.carbpeek.feature.home.ui.event.HomeAction.OnAboutClicked
@@ -25,6 +29,7 @@ import app.carbpeek.feature.home.ui.event.HomeEvent.HomeNavigation.NavigateToSca
 import app.carbpeek.feature.home.ui.state.HomeState
 import app.carbpeek.feature.home.ui.state.HomeStateFactory
 import app.carbpeek.feature.preferences.api.DietPreferencesRepository
+import app.carbpeek.feature.preferences.api.ReviewPromptRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -48,6 +53,8 @@ internal class HomeViewModel(
     private val clock: Clock,
     timeZone: TimeZone,
     private val errorReporter: ErrorReporter,
+    private val reviewPrompt: ReviewPromptRepository,
+    private val appEvents: AppEvents,
 ) : ViewModel() {
 
     private val statePrototype = MutableStateFlow(Prototype(now = clock.now(), timeZone = timeZone))
@@ -65,13 +72,28 @@ internal class HomeViewModel(
 
     fun onAction(action: HomeAction) {
         when (action) {
-            OnStart -> statePrototype.update { it.copy(now = clock.now()) }
+            OnStart -> onStart()
             OnRetryClicked -> retry()
             OnProfileClicked -> screenEvents send NavigateToDietPreferences
             OnAboutClicked -> screenEvents send NavigateToAbout
             OnStartScanningClicked -> screenEvents send NavigateToScan
             OnSeeAllClicked -> screenEvents send NavigateToHistory
             is OnEntryClicked -> screenEvents send NavigateToProduct(action.barcode)
+        }
+    }
+
+    private fun onStart() {
+        statePrototype.update { it.copy(now = clock.now()) }
+        requestReviewIfDue()
+    }
+
+    private fun requestReviewIfDue() {
+        viewModelScope.launch {
+            reviewPrompt.claimReviewRequest()
+                .onSuccess { isClaimed -> if (isClaimed) appEvents send RequestStoreReview }
+                .onFailure { error ->
+                    errorReporter.report(tag = TAG, message = "Claiming review request failed", error = error)
+                }
         }
     }
 

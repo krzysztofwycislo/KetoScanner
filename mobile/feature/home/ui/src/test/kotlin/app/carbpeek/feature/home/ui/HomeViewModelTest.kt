@@ -3,6 +3,8 @@ package app.carbpeek.feature.home.ui
 import app.carbpeek.core.common.AppError
 import app.carbpeek.core.common.Outcome
 import app.carbpeek.core.common.getOrThrow
+import app.carbpeek.core.designsystem.event.AppEvent
+import app.carbpeek.core.designsystem.event.AppEvents
 import app.carbpeek.core.designsystem.text.UiText
 import app.carbpeek.core.model.ProductCategory
 import app.carbpeek.core.testing.FakeClock
@@ -19,6 +21,7 @@ import app.carbpeek.feature.home.ui.state.HomeRecentState
 import app.carbpeek.feature.home.ui.state.HomeStateFactory
 import app.carbpeek.feature.home.ui.state.HomeStatePrototype
 import app.carbpeek.feature.preferences.api.DietPreferencesRepository
+import app.carbpeek.feature.preferences.api.ReviewPromptRepository
 import app.carbpeek.feature.preferences.api.model.DietMode
 import app.carbpeek.feature.preferences.api.model.DietPreferences
 import app.carbpeek.feature.product.api.model.Product
@@ -30,6 +33,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
@@ -41,6 +46,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
@@ -51,6 +57,8 @@ class HomeViewModelTest {
     private val preferences = FakePreferences()
     private val clock = FakeClock(NOW)
     private val errorReporter = FakeErrorReporter()
+    private val reviewPrompt = FakeReviewPrompt()
+    private val appEvents = mutableListOf<AppEvent>()
 
     @BeforeTest
     fun setUp() {
@@ -194,14 +202,67 @@ class HomeViewModelTest {
         )
     }
 
-    private fun createViewModel() = HomeViewModel(
-        history = history,
-        preferences = preferences,
-        stateFactory = HomeStateFactory(HomeResources()),
-        clock = clock,
-        timeZone = TimeZone.UTC,
-        errorReporter = errorReporter,
-    )
+    @Test
+    fun `when started and a review is due then the store review is requested`() = runTest {
+        reviewPrompt.claimResult = Outcome.Success(true)
+        val viewModel = createViewModel()
+
+        viewModel.onAction(HomeAction.OnStart)
+
+        assertEquals(1, reviewPrompt.claims)
+        assertEquals(listOf<AppEvent>(AppEvent.RequestStoreReview), appEvents)
+    }
+
+    @Test
+    fun `when started and no review is due then nothing is requested`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.onAction(HomeAction.OnStart)
+
+        assertEquals(1, reviewPrompt.claims)
+        assertTrue(appEvents.isEmpty())
+    }
+
+    @Test
+    fun `when claiming the review fails then it is reported and nothing is requested`() = runTest {
+        reviewPrompt.claimResult = Outcome.Failure(AppError.Storage)
+        val viewModel = createViewModel()
+
+        viewModel.onAction(HomeAction.OnStart)
+
+        assertEquals("Claiming review request failed", errorReporter.reports.single().message)
+        assertTrue(appEvents.isEmpty())
+    }
+
+    private fun TestScope.createViewModel(): HomeViewModel {
+        val events = AppEvents(backgroundScope)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { events.events.toList(appEvents) }
+        return HomeViewModel(
+            history = history,
+            preferences = preferences,
+            stateFactory = HomeStateFactory(HomeResources()),
+            clock = clock,
+            timeZone = TimeZone.UTC,
+            errorReporter = errorReporter,
+            reviewPrompt = reviewPrompt,
+            appEvents = events,
+        )
+    }
+
+    private class FakeReviewPrompt : ReviewPromptRepository {
+
+        var claimResult: Outcome<Boolean> = Outcome.Success(false)
+        var claims = 0
+
+        override suspend fun recordSuccessfulLookup(): Outcome<Unit> = throw NotImplementedError()
+
+        override suspend fun recordFailedLookup(): Outcome<Unit> = throw NotImplementedError()
+
+        override suspend fun claimReviewRequest(): Outcome<Boolean> {
+            claims++
+            return claimResult
+        }
+    }
 
     private class FakeHistory : AnalysisHistoryRepository {
 
