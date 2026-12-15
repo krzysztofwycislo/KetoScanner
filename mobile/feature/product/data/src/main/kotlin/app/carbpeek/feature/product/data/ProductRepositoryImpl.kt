@@ -3,6 +3,7 @@ package app.carbpeek.feature.product.data
 import app.carbpeek.core.common.AppDispatchers
 import app.carbpeek.core.common.AppError
 import app.carbpeek.core.common.Outcome
+import app.carbpeek.core.common.SingleFlight
 import app.carbpeek.core.common.mapFailures
 import app.carbpeek.core.common.outcomeOf
 import app.carbpeek.core.database.product.ProductEntity
@@ -11,17 +12,12 @@ import app.carbpeek.feature.product.api.ProductNetworkSource
 import app.carbpeek.feature.product.api.ProductRepository
 import app.carbpeek.feature.product.api.model.Product
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -33,10 +29,10 @@ internal class ProductRepositoryImpl(
     private val network: ProductNetworkSource,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
-    private val applicationScope: CoroutineScope,
+    applicationScope: CoroutineScope,
 ) : ProductRepository {
 
-    private val refreshes = MutableStateFlow<Map<String, Deferred<Outcome<Unit>>>>(emptyMap())
+    private val refreshes = SingleFlight<String, Outcome<Unit>>(applicationScope)
 
     override fun observeProduct(barcode: String): Flow<Product> =
         persistence.observe(barcode)
@@ -53,18 +49,10 @@ internal class ProductRepositoryImpl(
             .mapFailures(mapError = { AppError.Storage })
             .flowOn(dispatchers.io)
 
-    override suspend fun refreshProduct(barcode: String): Outcome<Unit> {
-        val created = applicationScope.async(dispatchers.io, start = CoroutineStart.LAZY) { refreshIfStale(barcode) }
-        val running = refreshes.updateAndGet { if (barcode in it) it else it + (barcode to created) }.getValue(barcode)
-
-        if (running === created) {
-            created.invokeOnCompletion { refreshes.update { if (it[barcode] === created) it - barcode else it } }
-            created.start()
-        } else {
-            created.cancel()
+    override suspend fun refreshProduct(barcode: String): Outcome<Unit> =
+        refreshes.run(barcode) {
+            withContext(dispatchers.io) { refreshIfStale(barcode) }
         }
-        return running.await()
-    }
 
     private suspend fun refreshIfStale(barcode: String): Outcome<Unit> {
         val stored = outcomeOf(mapError = { AppError.Storage }) { persistence.find(barcode) }
