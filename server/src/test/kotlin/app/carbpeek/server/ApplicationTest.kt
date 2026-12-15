@@ -13,6 +13,9 @@ import app.carbpeek.server.config.configModule
 import app.carbpeek.server.db.DatabaseHealthCheck
 import app.carbpeek.server.product.LookedUpProduct
 import app.carbpeek.server.product.ProductLookup
+import app.carbpeek.server.report.FakeReportService
+import app.carbpeek.server.report.ReportService
+import app.carbpeek.server.report.createReportConfig
 import app.carbpeek.shared.contract.ApiError
 import app.carbpeek.shared.contract.ApiHeaders
 import app.carbpeek.shared.contract.ApiJson
@@ -62,6 +65,7 @@ class ApplicationTest {
             dumpUrl = "http://127.0.0.1/none.jsonl.gz",
             dailyIndexUrl = "http://127.0.0.1/none.txt",
         ),
+        report = createReportConfig(),
     )
 
     @Test
@@ -198,6 +202,7 @@ class ApplicationTest {
                     koinModule {
                         single<DatabaseHealthCheck> { FakeDatabaseHealthCheck(isUp = databaseUp) }
                         single<ProductLookup> { NotFoundProductLookup }
+                        single<ReportService> { FakeReportService() }
                     },
                 ),
             )

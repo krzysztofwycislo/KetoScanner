@@ -6,11 +6,10 @@ import app.carbpeek.server.common.outcomeOf
 import app.carbpeek.server.db.Database
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT_MISSING
+import app.carbpeek.server.db.sqlStateOrNull
 import app.carbpeek.server.db.toOffsetDateTime
 import org.jooq.DSLContext
-import org.jooq.exception.DataAccessException
 import org.slf4j.LoggerFactory
-import java.sql.SQLException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.toKotlinInstant
@@ -75,13 +74,6 @@ internal class JooqProductRepository(
             database.transaction(block)
         }
 }
-
-private fun Exception.sqlStateOrNull(): String? =
-    when (this) {
-        is DataAccessException -> sqlState()
-        is SQLException -> sqlState
-        else -> null
-    }
 
 private fun DSLContext.findProduct(barcode: String): StoredLookup? =
     fetchOne(PRODUCT, PRODUCT.BARCODE.eq(barcode))?.let { record ->

@@ -6,6 +6,7 @@ package app.carbpeek.server.db.generated.app.tables.references
 
 
 import app.carbpeek.server.db.generated.app.tables.Install
+import app.carbpeek.server.db.generated.app.tables.Report
 
 
 
@@ -13,3 +14,8 @@ import app.carbpeek.server.db.generated.app.tables.Install
  * The table <code>app.install</code>.
  */
 val INSTALL: Install = Install.INSTALL
+
+/**
+ * The table <code>app.report</code>.
+ */
+val REPORT: Report = Report.REPORT

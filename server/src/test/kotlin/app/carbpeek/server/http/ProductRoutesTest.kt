@@ -14,6 +14,9 @@ import app.carbpeek.server.product.Product
 import app.carbpeek.server.product.ProductCategory
 import app.carbpeek.server.product.ProductLookup
 import app.carbpeek.server.product.minimalProduct
+import app.carbpeek.server.report.FakeReportService
+import app.carbpeek.server.report.ReportService
+import app.carbpeek.server.report.createReportConfig
 import app.carbpeek.shared.contract.ApiError
 import app.carbpeek.shared.contract.ApiHeaders
 import app.carbpeek.shared.contract.ApiJson
@@ -384,6 +387,8 @@ class ProductRoutesTest {
                         }
                         single<DatabaseHealthCheck> { UpDatabaseHealthCheck }
                         single<ProductLookup> { lookup }
+                        single { createReportConfig() }
+                        single<ReportService> { FakeReportService() }
                     },
                 ),
             )

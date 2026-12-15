@@ -13,6 +13,8 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
 import io.ktor.server.application.log
 import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.PayloadTooLargeException
+import io.ktor.server.plugins.UnsupportedMediaTypeException
 import io.ktor.server.plugins.callid.callId
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.header
@@ -79,6 +81,24 @@ internal fun Application.installErrorHandling() {
                     status = HttpStatusCode.BadRequest,
                     code = ErrorCode.INVALID_REQUEST,
                     message = "Invalid request",
+                ),
+            )
+        }
+        exception<UnsupportedMediaTypeException> { call, _ ->
+            call.respondError(
+                ErrorReply(
+                    status = HttpStatusCode.UnsupportedMediaType,
+                    code = ErrorCode.INVALID_REQUEST,
+                    message = "Invalid request",
+                ),
+            )
+        }
+        exception<PayloadTooLargeException> { call, _ ->
+            call.respondError(
+                ErrorReply(
+                    status = HttpStatusCode.PayloadTooLarge,
+                    code = ErrorCode.PAYLOAD_TOO_LARGE,
+                    message = "Payload too large",
                 ),
             )
         }

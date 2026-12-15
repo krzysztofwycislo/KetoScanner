@@ -6,6 +6,7 @@ package app.carbpeek.server.db.generated.app
 
 import app.carbpeek.server.db.generated.DefaultCatalog
 import app.carbpeek.server.db.generated.app.tables.Install
+import app.carbpeek.server.db.generated.app.tables.Report
 
 import kotlin.collections.List
 
@@ -33,9 +34,15 @@ open class App : SchemaImpl(DSL.name("app"), DefaultCatalog.DEFAULT_CATALOG, DSL
      */
     val INSTALL: Install get() = Install.INSTALL
 
+    /**
+     * The table <code>app.report</code>.
+     */
+    val REPORT: Report get() = Report.REPORT
+
     override fun getCatalog(): Catalog = DefaultCatalog.DEFAULT_CATALOG
 
     override fun getTables(): List<Table<*>> = listOf(
-        Install.INSTALL
+        Install.INSTALL,
+        Report.REPORT
     )
 }

@@ -10,6 +10,7 @@ data class AppConfig(
     val product: ProductConfig,
     val http: HttpConfig,
     val productImport: ProductImportConfig,
+    val report: ReportConfig,
 ) {
     companion object {
         fun fromEnvironment(env: Map<String, String>): AppConfig = EnvironmentReader(env).read()
@@ -46,6 +47,20 @@ data class ProductImportConfig(
     val dumpUrl: String,
     val dailyIndexUrl: String,
 )
+
+data class ReportConfig(
+    val endpoint: String,
+    val bucket: String,
+    val accessKey: String,
+    val secretKey: String,
+    val perHourPerIp: Int,
+    val perHour: Int,
+    val uploadTimeLimit: Duration,
+) {
+    override fun toString(): String =
+        "ReportConfig(endpoint=$endpoint, bucket=$bucket, accessKey=***, secretKey=***, " +
+            "perHourPerIp=$perHourPerIp, perHour=$perHour, uploadTimeLimit=$uploadTimeLimit)"
+}
 
 data class HttpConfig(
     val productRequestsPerMinutePerIp: Int,

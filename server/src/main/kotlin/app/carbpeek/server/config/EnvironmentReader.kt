@@ -1,9 +1,14 @@
 package app.carbpeek.server.config
 
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 
 private const val DEV_DB_URL = "jdbc:postgresql://localhost:5432/carbpeek"
 private const val DEV_DB_CREDENTIAL = "carbpeek"
+private const val DEV_PHOTOS_ENDPOINT = "http://localhost:9090"
+private const val DEV_PHOTOS_BUCKET = "dev-report-photos"
+private const val DEV_PHOTOS_CREDENTIAL = "dev"
+private val REPORT_UPLOAD_TIME_LIMIT = 120.seconds
 private const val OFF_FULL_EXPORT_URL = "https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz"
 private const val OFF_DAILY_INDEX_URL = "https://static.openfoodfacts.org/data/delta/index.txt"
 
@@ -23,6 +28,7 @@ internal class EnvironmentReader(
             product = product(),
             http = http(),
             productImport = productImport(),
+            report = report(isDev = environment == Environment.DEV),
         )
         check(problems.isEmpty()) { "Invalid server configuration: ${problems.joinToString(separator = "; ")}" }
         return config
@@ -68,6 +74,25 @@ internal class EnvironmentReader(
         ProductImportConfig(
             dumpUrl = value("OFF_DUMP_URL") ?: OFF_FULL_EXPORT_URL,
             dailyIndexUrl = value("OFF_DAILY_INDEX_URL") ?: OFF_DAILY_INDEX_URL,
+        )
+
+    private fun report(isDev: Boolean): ReportConfig =
+        ReportConfig(
+            endpoint = connection(name = "REPORT_PHOTOS_ENDPOINT", devDefault = DEV_PHOTOS_ENDPOINT, isDev = isDev),
+            bucket = connection(name = "REPORT_PHOTOS_BUCKET", devDefault = DEV_PHOTOS_BUCKET, isDev = isDev),
+            accessKey = connection(
+                name = "REPORT_PHOTOS_ACCESS_KEY",
+                devDefault = DEV_PHOTOS_CREDENTIAL,
+                isDev = isDev,
+            ),
+            secretKey = connection(
+                name = "REPORT_PHOTOS_SECRET_KEY",
+                devDefault = DEV_PHOTOS_CREDENTIAL,
+                isDev = isDev,
+            ),
+            perHourPerIp = positiveInt(name = "REPORTS_PER_HOUR_PER_IP", default = 20),
+            perHour = positiveInt(name = "REPORTS_PER_HOUR", default = 200),
+            uploadTimeLimit = REPORT_UPLOAD_TIME_LIMIT,
         )
 
     private fun connection(

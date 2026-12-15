@@ -41,6 +41,7 @@ jooq = "3.21.9"
 flyway = "13.12.2"
 hikaricp = "7.1.0"
 postgresql = "42.7.14"
+aws-sdk = "2.61.0"
 testcontainers = "2.0.5"
 
 # Images
@@ -127,6 +128,8 @@ flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
 flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+aws-s3 = { module = "software.amazon.awssdk:s3", version.ref = "aws-sdk" }
+aws-url-connection-client = { module = "software.amazon.awssdk:url-connection-client", version.ref = "aws-sdk" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
 carbpeek-shared-contract = { module = "app.carbpeek.shared:contract" }
 

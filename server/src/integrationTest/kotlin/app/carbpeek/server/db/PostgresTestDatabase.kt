@@ -32,6 +32,7 @@ internal object PostgresTestDatabase {
     suspend fun clean() {
         database.transaction {
             execute("delete from app.install")
+            execute("delete from app.report")
             execute("delete from products.product")
             execute("delete from products.product_missing")
             execute("delete from products.import_run")

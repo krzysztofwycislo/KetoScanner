@@ -7,6 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 
 class AppConfigTest {
 
@@ -35,6 +36,15 @@ class AppConfigTest {
                     dumpUrl = "https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz",
                     dailyIndexUrl = "https://static.openfoodfacts.org/data/delta/index.txt",
                 ),
+                report = ReportConfig(
+                    endpoint = "http://localhost:9090",
+                    bucket = "dev-report-photos",
+                    accessKey = "dev",
+                    secretKey = "dev",
+                    perHourPerIp = 20,
+                    perHour = 200,
+                    uploadTimeLimit = 120.seconds,
+                ),
             ),
             actual = config,
         )
@@ -58,6 +68,12 @@ class AppConfigTest {
             "BEHIND_CLOUDFLARE" to "true",
             "OFF_DUMP_URL" to "https://mirror.example.org/products.jsonl.gz",
             "OFF_DAILY_INDEX_URL" to "https://mirror.example.org/delta/index.txt",
+            "REPORT_PHOTOS_ENDPOINT" to "https://storage.example.org",
+            "REPORT_PHOTOS_BUCKET" to "photos",
+            "REPORT_PHOTOS_ACCESS_KEY" to "acc3ss",
+            "REPORT_PHOTOS_SECRET_KEY" to "s3cret",
+            "REPORTS_PER_HOUR_PER_IP" to "3",
+            "REPORTS_PER_HOUR" to "40",
         )
 
         val config = AppConfig.fromEnvironment(env)
@@ -83,13 +99,22 @@ class AppConfigTest {
                     dumpUrl = "https://mirror.example.org/products.jsonl.gz",
                     dailyIndexUrl = "https://mirror.example.org/delta/index.txt",
                 ),
+                report = ReportConfig(
+                    endpoint = "https://storage.example.org",
+                    bucket = "photos",
+                    accessKey = "acc3ss",
+                    secretKey = "s3cret",
+                    perHourPerIp = 3,
+                    perHour = 40,
+                    uploadTimeLimit = 120.seconds,
+                ),
             ),
             actual = config,
         )
     }
 
     @Test
-    fun `when prod has no database variables then all three are named`() {
+    fun `when prod has no database or storage variables then all of them are named`() {
         val error = assertFailsWith<IllegalStateException> {
             AppConfig.fromEnvironment(mapOf("ENVIRONMENT" to "prod"))
         }
@@ -98,6 +123,10 @@ class AppConfigTest {
         assertTrue("DB_URL" in message)
         assertTrue("DB_USER" in message)
         assertTrue("DB_PASSWORD" in message)
+        assertTrue("REPORT_PHOTOS_ENDPOINT" in message)
+        assertTrue("REPORT_PHOTOS_BUCKET" in message)
+        assertTrue("REPORT_PHOTOS_ACCESS_KEY" in message)
+        assertTrue("REPORT_PHOTOS_SECRET_KEY" in message)
     }
 
     @Test
@@ -136,6 +165,8 @@ class AppConfigTest {
             "PRODUCT_NOT_FOUND_HOURS",
             "OFF_REQUESTS_PER_MINUTE",
             "PRODUCT_REQUESTS_PER_MINUTE_PER_IP",
+            "REPORTS_PER_HOUR_PER_IP",
+            "REPORTS_PER_HOUR",
         )
 
         names.forEach { name ->
@@ -169,6 +200,22 @@ class AppConfigTest {
             poolSize = 4,
         )
 
+        assertFalse("s3cret" in config.toString())
+    }
+
+    @Test
+    fun `when the report config is printed then both keys are hidden`() {
+        val config = ReportConfig(
+            endpoint = "https://storage.example.org",
+            bucket = "photos",
+            accessKey = "acc3ss",
+            secretKey = "s3cret",
+            perHourPerIp = 20,
+            perHour = 200,
+            uploadTimeLimit = 120.seconds,
+        )
+
+        assertFalse("acc3ss" in config.toString())
         assertFalse("s3cret" in config.toString())
     }
 }

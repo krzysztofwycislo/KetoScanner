@@ -6,7 +6,9 @@ package app.carbpeek.server.db.generated.app.keys
 
 
 import app.carbpeek.server.db.generated.app.tables.Install
+import app.carbpeek.server.db.generated.app.tables.Report
 import app.carbpeek.server.db.generated.app.tables.records.InstallRecord
+import app.carbpeek.server.db.generated.app.tables.records.ReportRecord
 
 import org.jooq.UniqueKey
 import org.jooq.impl.DSL
@@ -19,3 +21,4 @@ import org.jooq.impl.Internal
 // -------------------------------------------------------------------------
 
 val INSTALL_PKEY: UniqueKey<InstallRecord> = Internal.createUniqueKey(Install.INSTALL, DSL.name("install_pkey"), arrayOf(Install.INSTALL.ID), true)
+val REPORT_PKEY: UniqueKey<ReportRecord> = Internal.createUniqueKey(Report.REPORT, DSL.name("report_pkey"), arrayOf(Report.REPORT.ID), true)

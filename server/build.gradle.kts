@@ -5,6 +5,7 @@ plugins {
 }
 
 val postgresImage = "postgres:18"
+val s3MockImage = "adobe/s3mock:5.2.3"
 val jooqSystemProperties = mapOf(
     "org.jooq.no-logo" to "true",
     "org.jooq.no-tips" to "true",
@@ -49,6 +50,11 @@ dependencies {
     implementation(libs.flyway.core)
     implementation(libs.flyway.database.postgresql)
     implementation(libs.hikaricp)
+    implementation(libs.aws.s3) {
+        exclude(group = "software.amazon.awssdk", module = "apache5-client")
+        exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
+    }
+    implementation(libs.aws.url.connection.client)
     implementation(libs.carbpeek.shared.contract)
     runtimeOnly(libs.postgresql)
     runtimeOnly(libs.logback.classic)
@@ -84,6 +90,7 @@ testing {
                 implementation(libs.ktor.client.mock)
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.kotlin.test.junit)
+                implementation(libs.logback.classic)
             }
         }
 
@@ -97,6 +104,7 @@ testing {
             targets.configureEach {
                 testTask.configure {
                     systemProperty("carbpeek.postgresImage", postgresImage)
+                    systemProperty("carbpeek.s3MockImage", s3MockImage)
                     systemProperties(jooqSystemProperties)
                 }
             }

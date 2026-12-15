@@ -8,6 +8,9 @@ import app.carbpeek.server.module
 import app.carbpeek.server.product.LookedUpProduct
 import app.carbpeek.server.product.ProductLookup
 import app.carbpeek.server.product.minimalProduct
+import app.carbpeek.server.report.FakeReportService
+import app.carbpeek.server.report.ReportService
+import app.carbpeek.server.report.createReportConfig
 import app.carbpeek.shared.contract.ApiError
 import app.carbpeek.shared.contract.ApiHeaders
 import app.carbpeek.shared.contract.ApiJson
@@ -93,7 +96,7 @@ class AppVersionGateTest {
     @Test
     fun `when the version is below the minimum then an unknown path answers 426`() =
         testServer {
-            val response = getWithVersion(path = "${ApiPaths.V1}/reports", versionCode = "1")
+            val response = getWithVersion(path = "${ApiPaths.V1}/nothing-here", versionCode = "1")
 
             assertEquals(expected = HttpStatusCode.UpgradeRequired, actual = response.status)
             response.assertEnvelope(code = ErrorCode.UPGRADE_REQUIRED, message = "Upgrade required")
@@ -124,6 +127,8 @@ class AppVersionGateTest {
                         single { HttpConfig(productRequestsPerMinutePerIp = limit, behindCloudflare = false) }
                         single<DatabaseHealthCheck> { AlwaysUpDatabaseHealthCheck }
                         single<ProductLookup> { lookup }
+                        single { createReportConfig() }
+                        single<ReportService> { FakeReportService() }
                     },
                 ),
             )
