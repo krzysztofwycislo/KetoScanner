@@ -1,0 +1,69 @@
+{
+  "barcode": "5900951311505",
+  "name": "SNICKERS",
+  "brand": "MARS POLSKA SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+  "imageUrl": "https://images.openfoodfacts.org/images/products/590/095/131/1505/front_pl.269.400.jpg",
+  "servingQuantity": "50",
+  "category": "CHOCOLATE_AND_BARS",
+  "labelLanguage": "en",
+  "ingredientsText": "milk chocolate (sugar, cocoa butter, chocolate, skim milk, lactose, milkfat, soy lecithin), peanuts, corn syrup, sugar, palm oil, skim milk, lactose, salt, egg whites, artificial flavor, peanuts, milk, egg and soy, tree nuts,",
+  "ingredients": [
+    {
+      "id": "en:milk-chocolate",
+      "name": "milk chocolate",
+      "labelName": "milk chocolate",
+      "subIngredients": [
+        { "id": "en:sugar", "name": "sugar", "labelName": "sugar", "subIngredients": [] },
+        { "id": "en:cocoa-butter", "name": "cocoa butter", "labelName": "cocoa butter", "subIngredients": [] },
+        { "id": "en:chocolate", "name": "chocolate", "labelName": "chocolate", "subIngredients": [] },
+        { "id": "en:skimmed-milk", "name": "skim milk", "labelName": "skim milk", "subIngredients": [] },
+        { "id": "en:lactose", "name": "lactose", "labelName": "lactose", "subIngredients": [] },
+        { "id": "en:milkfat", "name": "milkfat", "labelName": "milkfat", "subIngredients": [] },
+        { "id": "en:soya-lecithin", "name": "soy lecithin", "labelName": "soy lecithin", "subIngredients": [] }
+      ]
+    },
+    { "id": "en:peanut", "name": "peanuts", "labelName": "peanuts", "subIngredients": [] },
+    { "id": "en:corn-syrup", "name": "corn syrup", "labelName": "corn syrup", "subIngredients": [] },
+    { "id": "en:sugar", "name": "sugar", "labelName": "sugar", "subIngredients": [] },
+    { "id": "en:palm-oil", "name": "palm oil", "labelName": "palm oil", "subIngredients": [] },
+    { "id": "en:skimmed-milk", "name": "skim milk", "labelName": "skim milk", "subIngredients": [] },
+    { "id": "en:lactose", "name": "lactose", "labelName": "lactose", "subIngredients": [] },
+    { "id": "en:salt", "name": "salt", "labelName": "salt", "subIngredients": [] },
+    { "id": "en:egg-white", "name": "egg whites", "labelName": "egg whites", "subIngredients": [] },
+    {
+      "id": "en:artificial-flavouring",
+      "name": "artificial flavor",
+      "labelName": "artificial flavor",
+      "subIngredients": []
+    },
+    { "id": "en:peanut", "name": "peanuts", "labelName": "peanuts", "subIngredients": [] },
+    { "id": "en:milk", "name": "milk", "labelName": "milk", "subIngredients": [] },
+    { "id": "en:egg", "name": "egg", "labelName": "egg", "subIngredients": [] },
+    { "id": "en:soya", "name": "soy", "labelName": "soy", "subIngredients": [] },
+    { "id": "en:tree-nut", "name": "tree nuts", "labelName": "tree nuts", "subIngredients": [] }
+  ],
+  "nutriScore": "E",
+  "novaGroup": 4,
+  "nutrients": {
+    "per100g": {
+      "energyKcal": 489.0,
+      "fat": 23.0,
+      "saturatedFat": 7.6,
+      "carbohydrates": 60.0,
+      "sugars": 51.0,
+      "fibre": 3.2,
+      "proteins": 8.6,
+      "salt": 0.52
+    },
+    "perServing": {
+      "energyKcal": 244.0,
+      "fat": 11.5,
+      "saturatedFat": 3.8,
+      "carbohydrates": 30.0,
+      "sugars": 25.5,
+      "fibre": 1.6,
+      "proteins": 4.3,
+      "salt": 0.26
+    }
+  }
+}

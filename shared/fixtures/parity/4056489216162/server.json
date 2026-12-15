@@ -1,0 +1,59 @@
+{
+  "barcode": "4056489216162",
+  "name": "High Protein Schoko Pudding Lidl",
+  "brand": "Milbona",
+  "imageUrl": "https://images.openfoodfacts.org/images/products/405/648/921/6162/front_de.184.400.jpg",
+  "servingQuantity": "200",
+  "category": "YOGURT_AND_CREAM",
+  "labelLanguage": "de",
+  "ingredientsText": "Magermilch, Milcheiweiß, Sahne, 2% fettarmes Kakaopulver, modifizierte Stärke, Verdickungsmittel: Carrageen, Natriumcarboxymethylcellulose, natürliches Aroma, Aroma, Süßungsmittel: Acesulfam K, Sucralose, Laktase",
+  "ingredients": [
+    { "id": "en:skimmed-milk", "name": "skimmed milk", "labelName": "Magermilch", "subIngredients": [] },
+    { "id": "en:milk-proteins", "name": "milk proteins", "labelName": "Milcheiweiß", "subIngredients": [] },
+    { "id": "en:cream", "name": "cream", "labelName": "Sahne", "subIngredients": [] },
+    {
+      "id": "en:fat-reduced-cocoa-powder",
+      "name": "fat reduced cocoa powder",
+      "labelName": "fettarmes Kakaopulver",
+      "declaredPercent": 2.0,
+      "subIngredients": []
+    },
+    { "id": "en:modified-starch", "name": "modified starch", "labelName": "modifizierte Stärke", "subIngredients": [] },
+    { "id": "en:e407", "name": "E407", "labelName": "Carrageen", "subIngredients": [] },
+    { "id": "en:e466", "name": "E466", "labelName": "Natriumcarboxymethylcellulose", "subIngredients": [] },
+    {
+      "id": "en:natural-flavouring",
+      "name": "natural flavouring",
+      "labelName": "natürliches Aroma",
+      "subIngredients": []
+    },
+    { "id": "en:flavouring", "name": "flavouring", "labelName": "Aroma", "subIngredients": [] },
+    { "id": "en:e950", "name": "E950", "labelName": "Acesulfam K", "subIngredients": [] },
+    { "id": "en:e955", "name": "E955", "labelName": "Sucralose", "subIngredients": [] },
+    { "id": "en:lactase", "name": "lactase", "labelName": "Laktase", "subIngredients": [] }
+  ],
+  "nutriScore": "A",
+  "novaGroup": 4,
+  "nutrients": {
+    "per100g": {
+      "energyKcal": 76.0,
+      "fat": 1.5,
+      "saturatedFat": 1.0,
+      "carbohydrates": 5.2,
+      "sugars": 4.0,
+      "fibre": 0.9,
+      "proteins": 10.0,
+      "salt": 0.12
+    },
+    "perServing": {
+      "energyKcal": 152.0,
+      "fat": 3.0,
+      "saturatedFat": 2.0,
+      "carbohydrates": 10.4,
+      "sugars": 8.0,
+      "fibre": 1.8,
+      "proteins": 20.0,
+      "salt": 0.24
+    }
+  }
+}

@@ -7,9 +7,9 @@ import app.carbpeek.core.common.mapFailures
 import app.carbpeek.core.common.outcomeOf
 import app.carbpeek.core.database.product.ProductEntity
 import app.carbpeek.core.model.Barcode
+import app.carbpeek.feature.product.api.ProductNetworkSource
 import app.carbpeek.feature.product.api.ProductRepository
 import app.carbpeek.feature.product.api.model.Product
-import app.carbpeek.openfoodapi.ProductNetworkSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred

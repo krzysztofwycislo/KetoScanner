@@ -7,6 +7,9 @@ import app.carbpeek.server.product.Product
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import java.math.BigDecimal
+import java.math.MathContext
+import java.math.RoundingMode
 
 private const val ENGLISH = "en"
 private const val NUL = "\u0000"
@@ -27,6 +30,8 @@ private val PER_100 = setOf("100g", "100ml")
 private const val ESTIMATE = "estimate"
 private const val GRAMS = "g"
 private const val KILOCALORIES = "kcal"
+private const val ZERO_DECIMAL = ".0"
+private val PER_SERVING_PRECISION = MathContext(3, RoundingMode.HALF_EVEN)
 private val NO_NUTRIENTS = ApiNutriments().toNutrientsPer100g()
 
 internal fun ApiProduct.toProduct(barcode: String): Product {
@@ -39,7 +44,7 @@ internal fun ApiProduct.toProduct(barcode: String): Product {
         name = productName?.withoutNul(),
         brand = brand?.withoutNul(),
         imageUrl = (frontImage ?: frontImageUrlOf(barcode))?.withoutNul(),
-        servingQuantity = servingQuantity?.withoutNul(),
+        servingQuantity = servingQuantity?.withoutNul()?.removeSuffix(ZERO_DECIMAL),
         category = productCategoryOf(categoriesTags),
         labelLanguage = language?.withoutNul(),
         ingredientsText = ingredientsText?.withoutNul(),
@@ -129,7 +134,10 @@ private fun ApiNutrientSet.declaredValue(
 private fun Nutrients.perServing(servingQuantity: String?): Nutrients {
     val quantity = servingQuantity?.trim()?.toDoubleOrNull()?.takeIf { it > 0 } ?: return NO_NUTRIENTS
 
-    fun Double.scaled(): Double = this * quantity / 100
+    fun Double.scaled(): Double? =
+        (this / 100 * quantity)
+            .takeIf { it.isFinite() }
+            ?.let { BigDecimal(it).round(PER_SERVING_PRECISION).toDouble() }
 
     return Nutrients(
         energyKcal = energyKcal?.scaled(),
@@ -149,16 +157,26 @@ internal fun List<ApiIngredient>.toIngredients(
 ): List<Ingredient>? =
     this
         .mapNotNull { ingredient ->
-            val trustedNested = ingredient.ingredients
-                ?.takeIf { isNestingTrusted(ingredient = ingredient, labelText = labelText) }
+            val isTrusted = isNestingTrusted(ingredient = ingredient, labelText = labelText)
+            val keptNested = ingredient.ingredients
                 .orEmpty()
+                .filter { isTrusted || it.hasSameIdAs(ingredient) }
             ingredient.toIngredient(
                 language = language,
-                subIngredients = trustedNested.mapNotNull {
-                    it.toIngredient(language = language, subIngredients = emptyList())
-                },
+                subIngredients = keptNested.mapNotNull { it.toNestedIngredient(language) },
             )
         }.takeIf { it.isNotEmpty() }
+
+private fun ApiIngredient.toNestedIngredient(language: String?): Ingredient? =
+    toIngredient(
+        language = language,
+        subIngredients = ingredients
+            .orEmpty()
+            .filter { it.hasSameIdAs(this) }
+            .mapNotNull { it.toIngredient(language = language, subIngredients = emptyList()) },
+    )
+
+private fun ApiIngredient.hasSameIdAs(other: ApiIngredient): Boolean = id != null && id == other.id
 
 private fun ApiIngredient.toIngredient(
     language: String?,

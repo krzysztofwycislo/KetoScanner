@@ -33,11 +33,14 @@ incomplete data; the app says so instead of guessing.
 
 Kotlin and Jetpack Compose on Android, with CameraX and ML Kit for barcode scanning. The core is kept platform-independent
 for a future move to Kotlin Multiplatform. The repository also holds a Ktor server with its own copy of
-the product data, which the app doesn't use yet.
+the product data. The app asks this server first, and Open Food Facts directly when the server can't answer.
 
 ## Repository layout
 
-- `mobile/` - the Android app, its own Gradle build (`./gradlew -p mobile assembleDebug`).
+- `mobile/` - the Android app, its own Gradle build (`./gradlew -p mobile assembleDebug`). `mobile/carbpeekapi` is the
+  client for our server, `mobile/openfoodapi` the one for Open Food Facts. A debug build uses a local server when
+  `mobile/local.properties` has `carbpeek.debugServerUrl`: `http://10.0.2.2:8080` on the emulator, or
+  `http://localhost:8080` on a phone after `adb reverse tcp:8080 tcp:8080`.
 - `server/` - the backend, a separate Ktor build (`./gradlew -p server test`).
 - `shared/` - code used by both the app and the server, today the API contract (`./gradlew -p shared test`).
 - `web/` - the static landing page for carbpeek.app.

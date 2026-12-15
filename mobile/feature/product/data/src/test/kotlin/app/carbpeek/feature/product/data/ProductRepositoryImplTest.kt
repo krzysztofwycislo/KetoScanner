@@ -8,9 +8,9 @@ import app.carbpeek.core.model.Barcode
 import app.carbpeek.core.model.ProductCategory
 import app.carbpeek.core.testing.FakeClock
 import app.carbpeek.core.testing.TestAppDispatchers
+import app.carbpeek.feature.product.api.ProductNetworkSource
 import app.carbpeek.feature.product.api.model.Product
 import app.carbpeek.feature.product.api.model.ProductNutriments
-import app.carbpeek.openfoodapi.ProductNetworkSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow

@@ -1,4 +1,4 @@
-package app.carbpeek.openfoodapi
+package app.carbpeek.feature.product.api
 
 import app.carbpeek.core.common.Outcome
 import app.carbpeek.feature.product.api.model.Product

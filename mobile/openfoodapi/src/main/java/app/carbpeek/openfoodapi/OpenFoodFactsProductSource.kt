@@ -5,6 +5,7 @@ import app.carbpeek.core.common.AppError
 import app.carbpeek.core.common.Outcome
 import app.carbpeek.core.common.fold
 import app.carbpeek.core.common.outcomeOf
+import app.carbpeek.feature.product.api.ProductNetworkSource
 import app.carbpeek.feature.product.api.model.Product
 import app.carbpeek.openfoodapi.api.OpenFoodFactsApi
 import app.carbpeek.openfoodapi.data.GetProductResponse

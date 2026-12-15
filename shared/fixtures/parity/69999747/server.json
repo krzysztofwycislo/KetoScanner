@@ -1,0 +1,32 @@
+{
+  "barcode": "69999747",
+  "name": "Mayonnaise 5 ingrédients",
+  "brand": "Amora",
+  "imageUrl": "https://images.openfoodfacts.org/images/products/000/006/999/9747/front_fr.9.400.jpg",
+  "servingQuantity": "15",
+  "category": "OILS_AND_SAUCES",
+  "labelLanguage": "fr",
+  "nutriScore": "E",
+  "nutrients": {
+    "per100g": {
+      "energyKcal": 697.0,
+      "fat": 76.0,
+      "saturatedFat": 6.0,
+      "carbohydrates": 0.5,
+      "sugars": 0.5,
+      "fibre": 0.800000011920929,
+      "proteins": 1.5,
+      "salt": 3.00000011920929
+    },
+    "perServing": {
+      "energyKcal": 105.0,
+      "fat": 11.4,
+      "saturatedFat": 0.9,
+      "carbohydrates": 0.075,
+      "sugars": 0.075,
+      "fibre": 0.12,
+      "proteins": 0.225,
+      "salt": 0.45
+    }
+  }
+}

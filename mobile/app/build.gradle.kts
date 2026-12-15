@@ -1,7 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     id("carbpeek.app-version")
     id("carbpeek.compose")
+}
+
+val serverUrl: String = providers.gradleProperty("carbpeek.serverUrl").get()
+val localProperties = Properties().apply {
+    providers
+        .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .asText
+        .orNull
+        ?.let { load(it.reader()) }
 }
 
 android {
@@ -18,8 +29,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            val debugServerUrl = localProperties.getProperty("carbpeek.debugServerUrl", serverUrl)
+            buildConfigField(type = "String", name = "SERVER_URL", value = "\"$debugServerUrl\"")
+        }
         release {
             isMinifyEnabled = false
+            buildConfigField(type = "String", name = "SERVER_URL", value = "\"$serverUrl\"")
         }
     }
 
@@ -38,6 +54,7 @@ dependencies {
     implementation(project(":feature:analysis:api"))
     implementation(project(":feature:history:api"))
     implementation(project(":feature:analysis:domain"))
+    implementation(project(":carbpeekapi"))
     implementation(project(":openfoodapi"))
     implementation(project(":core:common"))
     implementation(project(":core:database"))

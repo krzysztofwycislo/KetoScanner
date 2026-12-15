@@ -20,6 +20,9 @@ kotlin {
     sourceSets.main {
         kotlin.srcDir("src/generated/jooq")
     }
+    sourceSets.test {
+        resources.srcDir("../shared/fixtures")
+    }
 }
 
 val jooqCodegen by sourceSets.creating

@@ -1,0 +1,80 @@
+{
+  "barcode": "20005726",
+  "name": "Nut & Fruit Mix Classic",
+  "brand": "Alesto",
+  "imageUrl": "https://images.openfoodfacts.org/images/products/000/002/000/5726/front_bg.121.400.jpg",
+  "servingQuantity": "30",
+  "category": "OTHER",
+  "labelLanguage": "bg",
+  "ingredientsText": "40% светли стафиди (светли стафиди, слънчо - гледово масло), 20% бланширани бадеми, 15% орехи, 10% лешници, 10% бразилски орехи, 5% кашу, Може да съдържа следи от други ядки, фъстъци,",
+  "ingredients": [
+    {
+      "id": "en:sultana",
+      "name": "sultana",
+      "labelName": "светли стафиди",
+      "declaredPercent": 40.0,
+      "subIngredients": [
+        { "id": "en:sultana", "name": "sultana", "labelName": "светли стафиди", "subIngredients": [] }
+      ]
+    },
+    {
+      "id": "en:blanches-almonds",
+      "name": "blanches almonds",
+      "labelName": "бланширани бадеми",
+      "declaredPercent": 20.0,
+      "subIngredients": []
+    },
+    {
+      "id": "en:walnut",
+      "name": "walnut",
+      "labelName": "орехи",
+      "declaredPercent": 15.0,
+      "subIngredients": []
+    },
+    {
+      "id": "en:hazelnut",
+      "name": "hazelnut",
+      "labelName": "лешници",
+      "declaredPercent": 10.0,
+      "subIngredients": []
+    },
+    {
+      "id": "en:brazil-nut",
+      "name": "brazil nut",
+      "labelName": "бразилски орехи",
+      "declaredPercent": 10.0,
+      "subIngredients": []
+    },
+    {
+      "id": "en:cashew-nuts",
+      "name": "cashew nuts",
+      "labelName": "кашу",
+      "declaredPercent": 5.0,
+      "subIngredients": []
+    }
+  ],
+  "nutriScore": "D",
+  "novaGroup": 1,
+  "nutrients": {
+    "per100g": {
+      "energyKcal": 531.0,
+      "fat": 36.5,
+      "saturatedFat": 4.5,
+      "carbohydrates": 33.9,
+      "sugars": 31.4,
+      "fibre": 7.0,
+      "proteins": 13.1,
+      "salt": 0.02
+    },
+    "perServing": {
+      "energyKcal": 159.0,
+      "fat": 10.9,
+      "saturatedFat": 1.35,
+      "carbohydrates": 10.2,
+      "sugars": 9.42,
+      "fibre": 2.1,
+      "proteins": 3.93,
+      "salt": 0.006
+    }
+  }
+}

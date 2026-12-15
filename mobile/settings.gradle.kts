@@ -21,8 +21,12 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "CarbPeek"
+
+includeBuild("../shared")
+
 include(
     ":app",
+    ":carbpeekapi",
     ":openfoodapi",
     ":barcodescanner",
     ":photocamera",

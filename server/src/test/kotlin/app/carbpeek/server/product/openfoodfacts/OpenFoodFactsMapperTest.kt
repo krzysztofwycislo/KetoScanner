@@ -27,6 +27,17 @@ class OpenFoodFactsMapperTest {
         ),
     )
 
+    private val sugar = ApiIngredient(id = "en:sugar", text = "sugar", isInTaxonomy = 1)
+
+    private val riboflavin = ApiIngredient(
+        id = "en:e101",
+        text = "Riboflavin",
+        isInTaxonomy = 1,
+        ingredients = listOf(ApiIngredient(id = "en:e101", text = "E101", isInTaxonomy = 1)),
+    )
+
+    private val riboflavinWithSugar = riboflavin.copy(ingredients = riboflavin.ingredients.orEmpty() + sugar)
+
     private val nutriments = ApiNutriments(
         energyPer100g = 512.0,
         energyPerServing = 206.0,
@@ -273,6 +284,46 @@ class OpenFoodFactsMapperTest {
     }
 
     @Test
+    fun `when a nested entry has the id of its parent then it is kept whether the nesting is trusted or not`() {
+        listOf(
+            "Farbstoff Riboflavin E101",
+            "colour: Riboflavin (E101)",
+        ).forEach { labelText ->
+            assertEquals(
+                expected = listOf("E101"),
+                actual = nestedNames(ingredient = riboflavin, labelText = labelText),
+                message = labelText,
+            )
+        }
+    }
+
+    @Test
+    fun `when a nested entry under an untrusted parent has another id then it is still dropped`() {
+        assertEquals(
+            expected = listOf("E101"),
+            actual = nestedNames(ingredient = riboflavinWithSugar, labelText = "Farbstoff Riboflavin E101 sugar"),
+        )
+    }
+
+    @Test
+    fun `when a second level entry has nested entries then only those with its own id are kept`() {
+        val icing = ApiIngredient(
+            id = "en:icing",
+            text = "icing",
+            isInTaxonomy = 1,
+            ingredients = listOf(riboflavinWithSugar, sugar),
+        )
+
+        val ingredient = assertNotNull(
+            listOf(icing).toIngredients(language = "en", labelText = "icing (Riboflavin (E101, sugar), sugar)"),
+        ).single()
+
+        assertEquals(expected = listOf("Riboflavin", "sugar"), actual = ingredient.subIngredients.map { it.name })
+        assertEquals(expected = listOf("E101"), actual = ingredient.subIngredients[0].subIngredients.map { it.name })
+        assertEquals(expected = emptyList(), actual = ingredient.subIngredients[1].subIngredients)
+    }
+
+    @Test
     fun `when a tag is English then its name has spaces and E-numbers are capitalised`() {
         assertEquals(expected = "soluble corn fiber", actual = englishIngredientNameOf("en:soluble-corn-fiber"))
         assertEquals(expected = "E150d", actual = englishIngredientNameOf("en:e150d"))
@@ -350,7 +401,7 @@ class OpenFoodFactsMapperTest {
         )
         assertEquals(
             expected = Nutrients(
-                energyKcal = 247.5,
+                energyKcal = 248.0,
                 fat = 11.5,
                 saturatedFat = 5.0,
                 carbohydrates = 31.5,
@@ -361,6 +412,27 @@ class OpenFoodFactsMapperTest {
             ),
             actual = product.nutrientsPerServing,
         )
+    }
+
+    @Test
+    fun `when the serving quantity is a whole number with a decimal zero then the zero is removed`() {
+        listOf("500.0" to "500", "37.5" to "37.5", "45" to "45").forEach { (servingQuantity, expected) ->
+            val product = ApiProduct(servingQuantity = servingQuantity).toProduct(barcode = "5410041066005")
+
+            assertEquals(expected = expected, actual = product.servingQuantity)
+        }
+    }
+
+    @Test
+    fun `when per serving values are calculated then they are rounded to 3 significant digits like in the API`() {
+        assertEquals(expected = 6.65, actual = energyPerServing(energyPer100g = 12.1, servingQuantity = "55"))
+        assertEquals(expected = 244.0, actual = energyPerServing(energyPer100g = 489.0, servingQuantity = "50"))
+        assertEquals(expected = 2070.0, actual = energyPerServing(energyPer100g = 414.7, servingQuantity = "500.0"))
+    }
+
+    @Test
+    fun `when the serving quantity is too large for a number then there are no per serving values`() {
+        assertNull(energyPerServing(energyPer100g = 489.0, servingQuantity = "1e999"))
     }
 
     @Test
@@ -561,6 +633,17 @@ class OpenFoodFactsMapperTest {
 
     private fun asSoldSet(nutrients: Map<String, ApiNutrient>): ApiNutrientSet =
         ApiNutrientSet(per = "100g", preparation = "as_sold", nutrients = nutrients)
+
+    private fun energyPerServing(
+        energyPer100g: Double,
+        servingQuantity: String,
+    ): Double? {
+        val energy = ApiNutrient(value = energyPer100g, unit = "kcal", source = "packaging")
+        return ApiProduct(
+            servingQuantity = servingQuantity,
+            nutrition = ApiNutrition(aggregatedSet = asSoldSet(mapOf("energy-kcal" to energy))),
+        ).toProduct(barcode = "5410041066005").nutrientsPerServing.energyKcal
+    }
 
     private fun selectedFrontImages(revisions: Map<String, String>): JsonObject =
         buildJsonObject {

@@ -1,0 +1,51 @@
+{
+  "barcode": "3017620422003",
+  "name": "Nutella",
+  "brand": "Ferrero, Nutella",
+  "imageUrl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.400.jpg",
+  "category": "SPREADS",
+  "labelLanguage": "en",
+  "ingredientsText": "sugar, palm oil, HAZELNUTS (13%), skimmed MILK powder (8.7%), low-fat cocoa (7.4%), emulsifiers: lecithins (SOYA), vanillin.",
+  "ingredients": [
+    { "id": "en:sugar", "name": "sugar", "labelName": "sugar", "subIngredients": [] },
+    { "id": "en:palm-oil", "name": "palm oil", "labelName": "palm oil", "subIngredients": [] },
+    {
+      "id": "en:hazelnut",
+      "name": "HAZELNUTS",
+      "labelName": "HAZELNUTS",
+      "declaredPercent": 13.0,
+      "subIngredients": []
+    },
+    {
+      "id": "en:skimmed-milk-powder",
+      "name": "skimmed MILK powder",
+      "labelName": "skimmed MILK powder",
+      "declaredPercent": 8.7,
+      "subIngredients": []
+    },
+    {
+      "id": "en:fat-reduced-cocoa",
+      "name": "low-fat cocoa",
+      "labelName": "low-fat cocoa",
+      "declaredPercent": 7.4,
+      "subIngredients": []
+    },
+    { "id": "en:e322", "name": "lecithins", "labelName": "lecithins", "subIngredients": [] },
+    { "id": "en:vanillin", "name": "vanillin", "labelName": "vanillin", "subIngredients": [] }
+  ],
+  "nutriScore": "E",
+  "novaGroup": 4,
+  "nutrients": {
+    "per100g": {
+      "energyKcal": 539.0,
+      "fat": 30.9,
+      "saturatedFat": 10.6,
+      "carbohydrates": 57.5,
+      "sugars": 56.3,
+      "fibre": 0.0,
+      "proteins": 6.3,
+      "salt": 0.107
+    },
+    "perServing": {}
+  }
+}

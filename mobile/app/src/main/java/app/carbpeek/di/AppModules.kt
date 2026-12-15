@@ -1,6 +1,8 @@
 package app.carbpeek.di
 
 import app.carbpeek.BuildConfig
+import app.carbpeek.carbpeekapi.CarbPeekProductSource
+import app.carbpeek.carbpeekapi.createCarbPeekHttpClient
 import app.carbpeek.core.common.APPLICATION_SCOPE
 import app.carbpeek.core.common.AppDispatchers
 import app.carbpeek.core.common.AppLogger
@@ -9,7 +11,6 @@ import app.carbpeek.core.common.ErrorReporter
 import app.carbpeek.core.common.LoggingErrorReporter
 import app.carbpeek.core.designsystem.event.AppEvents
 import app.carbpeek.openfoodapi.OpenFoodFactsProductSource
-import app.carbpeek.openfoodapi.ProductNetworkSource
 import app.carbpeek.openfoodapi.api.OpenFoodFactsApi
 import app.carbpeek.openfoodapi.api.createOpenFoodFactsHttpClient
 import app.carbpeek.openfoodapi.api.createOpenFoodFactsImageHttpClient
@@ -94,6 +95,17 @@ val appModules = module {
         )
     }
 
-    // repository
-    singleOf(::OpenFoodFactsProductSource) bind ProductNetworkSource::class
+    // product sources
+    single {
+        CarbPeekProductSource(
+            client = createCarbPeekHttpClient(
+                engine = get(),
+                baseUrl = BuildConfig.SERVER_URL,
+                userAgent = "CarbPeek/${BuildConfig.VERSION_NAME}",
+                appVersionCode = BuildConfig.VERSION_CODE,
+            ),
+            dispatchers = get(),
+        )
+    }
+    singleOf(::OpenFoodFactsProductSource)
 }

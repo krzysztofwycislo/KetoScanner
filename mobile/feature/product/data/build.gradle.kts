@@ -5,12 +5,19 @@ plugins {
 
 android {
     namespace = "app.carbpeek.feature.product.data"
+
+    sourceSets {
+        getByName("test") {
+            resources.directories.add("../../../../shared/fixtures")
+        }
+    }
 }
 
 dependencies {
     implementation(project(":feature:product:api"))
     implementation(project(":core:database"))
     implementation(project(":core:common"))
+    implementation(project(":carbpeekapi"))
     implementation(project(":openfoodapi"))
 
     implementation(platform(libs.koin.bom))
@@ -19,4 +26,5 @@ dependencies {
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.kotlin.test.junit)
+    testImplementation(libs.ktor.client.mock)
 }
