@@ -34,7 +34,11 @@ android {
             buildConfigField(type = "String", name = "SERVER_URL", value = "\"$debugServerUrl\"")
         }
         release {
-            isMinifyEnabled = false
+            optimization {
+                enable = true
+            }
+            proguardFiles("proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("debug")
             buildConfigField(type = "String", name = "SERVER_URL", value = "\"$serverUrl\"")
         }
     }

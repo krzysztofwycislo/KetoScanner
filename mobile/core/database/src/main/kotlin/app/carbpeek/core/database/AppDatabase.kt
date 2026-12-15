@@ -34,7 +34,6 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun provide(androidContext: Context) =
             Room.databaseBuilder(androidContext, AppDatabase::class.java, "ketos-db")
-                .fallbackToDestructiveMigration()
                 .build()
     }
 
