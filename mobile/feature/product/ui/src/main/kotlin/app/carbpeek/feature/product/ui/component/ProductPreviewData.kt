@@ -63,10 +63,19 @@ internal val FavouriteButtonState.Companion.exampleFavourite
 internal fun VerdictState.Companion.exampleRated() = VerdictState.Rated(
     rating = Rating.Neutral,
     summary = UiText.Res(R.string.product_verdict_neutral),
-    reasons = persistentListOf(
-        UiText.Res(R.string.product_reason_carb_energy_share, UiArg.Numeric.Percent(0.19)),
-        UiText.Res(R.string.product_reason_high_sugars, UiArg.Numeric.Grams(7.0)),
-    ),
+    reason = UiText.Res(R.string.product_reason_neutral_carbs_and_sugar),
+)
+
+internal fun VerdictState.Companion.exampleNotAdvised() = VerdictState.Rated(
+    rating = Rating.Negative,
+    summary = UiText.Res(R.string.product_verdict_not_advised_keto),
+    reason = UiText.Res(R.string.product_reason_not_advised_carbs_and_sugar),
+)
+
+internal fun VerdictState.Companion.exampleGood() = VerdictState.Rated(
+    rating = Rating.Positive,
+    summary = UiText.Res(R.string.product_verdict_good_keto),
+    reason = null,
 )
 
 internal fun VerdictState.Companion.exampleInsufficientData() = VerdictState.InsufficientData(

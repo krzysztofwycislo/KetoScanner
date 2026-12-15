@@ -12,11 +12,11 @@ import app.carbpeek.feature.analysis.api.model.DietRate
 import app.carbpeek.feature.analysis.api.model.IngredientKind
 import app.carbpeek.feature.analysis.api.model.IngredientName
 import app.carbpeek.feature.analysis.api.model.NutrientGroup
-import app.carbpeek.feature.analysis.api.model.RatingReason
 import app.carbpeek.feature.analysis.api.model.Vitamin
 import app.carbpeek.feature.preferences.api.model.DietMode
 import app.carbpeek.feature.product.api.model.NovaGroup
 import app.carbpeek.feature.product.api.model.NutriScoreGrade
+import app.carbpeek.feature.product.ui.state.VerdictReason
 
 internal class ProductResources {
 
@@ -47,21 +47,11 @@ internal class ProductResources {
         return UiText.Res(id)
     }
 
-    fun reason(reason: RatingReason): UiText = when (reason) {
-        is RatingReason.HighCarbs ->
-            UiText.Res(R.string.product_reason_high_carbs, UiArg.Numeric.Grams(reason.gramsPer100g))
-        is RatingReason.HighCarbEnergyShare ->
-            UiText.Res(R.string.product_reason_carb_energy_share, UiArg.Numeric.Percent(reason.share))
-        is RatingReason.HighSugars ->
-            UiText.Res(R.string.product_reason_high_sugars, UiArg.Numeric.Grams(reason.gramsPer100g))
-        is RatingReason.HighCarbsPerServing -> UiText.Res(
-            R.string.product_reason_high_carbs_per_serving,
-            UiArg.Numeric.Grams(reason.carbsGrams),
-            UiArg.Numeric.Grams(reason.servingGrams),
-        )
+    fun verdictReason(reason: VerdictReason, rate: DietRate): UiText? = when (rate) {
+        DietRate.GOOD -> null
+        DietRate.NEUTRAL -> neutralReason(reason)
+        DietRate.NOT_ADVISED -> notAdvisedReason(reason)
     }
-
-    fun carbsPer100g(grams: Double): UiText = UiText.Res(R.string.product_carbs_per_100g, UiArg.Numeric.Grams(grams))
 
     fun insufficientData(): UiText = UiText.Res(R.string.product_verdict_insufficient_data)
 
@@ -313,6 +303,28 @@ internal class ProductResources {
     fun removedFromFavourites(): UiText = UiText.Res(R.string.product_removed_from_favourites)
 
     fun error(error: AppError): UiText = error.toUiText()
+
+    private fun neutralReason(reason: VerdictReason): UiText {
+        val id = when (reason) {
+            VerdictReason.CARBS_AND_SUGAR -> R.string.product_reason_neutral_carbs_and_sugar
+            VerdictReason.SUGAR -> R.string.product_reason_neutral_sugar
+            VerdictReason.CARBS -> R.string.product_reason_neutral_carbs
+            VerdictReason.CARBS_PER_SERVING -> R.string.product_reason_neutral_carbs_per_serving
+            VerdictReason.CARB_ENERGY -> R.string.product_reason_neutral_carb_energy
+        }
+        return UiText.Res(id)
+    }
+
+    private fun notAdvisedReason(reason: VerdictReason): UiText {
+        val id = when (reason) {
+            VerdictReason.CARBS_AND_SUGAR -> R.string.product_reason_not_advised_carbs_and_sugar
+            VerdictReason.SUGAR -> R.string.product_reason_not_advised_sugar
+            VerdictReason.CARBS -> R.string.product_reason_not_advised_carbs
+            VerdictReason.CARBS_PER_SERVING -> R.string.product_reason_not_advised_carbs_per_serving
+            VerdictReason.CARB_ENERGY -> R.string.product_reason_not_advised_carb_energy
+        }
+        return UiText.Res(id)
+    }
 
     private fun missingValue(): UiText = UiText.Res(R.string.product_value_missing)
 

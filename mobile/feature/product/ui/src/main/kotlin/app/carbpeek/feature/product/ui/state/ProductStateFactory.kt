@@ -85,8 +85,7 @@ internal class ProductStateFactory(private val resources: ProductResources) {
             VerdictState.Rated(
                 rating = rate.toRating(),
                 summary = resources.ratingSummary(rate, dietMode),
-                reasons = reasons.take(MAX_REASONS).map(resources::reason).toPersistentList()
-                    .ifEmpty { persistentListOf(resources.carbsPer100g(carbsPer100g)) },
+                reason = verdictReason()?.let { resources.verdictReason(reason = it, rate = rate) },
             )
         }
 
@@ -153,8 +152,26 @@ internal class ProductStateFactory(private val resources: ProductResources) {
     private fun MacronutrientAnalysisResult.verdictCauses(): Set<VerdictCause> = if (rate == DietRate.GOOD) {
         setOf(VerdictCause.CARBS)
     } else {
-        reasons.filter { it.rate == rate }.map { it.cause() }.toSet()
+        decidingReasons().map { it.cause() }.toSet()
     }
+
+    private fun MacronutrientAnalysisResult.verdictReason(): VerdictReason? {
+        val (sugars, carbs) = decidingReasons().partition { it is RatingReason.HighSugars }
+        return when {
+            sugars.isEmpty() -> carbsReason(carbs)
+            carbs.isEmpty() -> VerdictReason.SUGAR
+            else -> VerdictReason.CARBS_AND_SUGAR
+        }
+    }
+
+    private fun carbsReason(reasons: List<RatingReason>): VerdictReason? = when {
+        reasons.any { it is RatingReason.HighCarbs } -> VerdictReason.CARBS
+        reasons.any { it is RatingReason.HighCarbsPerServing } -> VerdictReason.CARBS_PER_SERVING
+        reasons.any { it is RatingReason.HighCarbEnergyShare } -> VerdictReason.CARB_ENERGY
+        else -> null
+    }
+
+    private fun MacronutrientAnalysisResult.decidingReasons(): List<RatingReason> = reasons.filter { it.rate == rate }
 
     private fun RatingReason.cause(): VerdictCause = when (this) {
         is RatingReason.HighCarbs,
@@ -315,7 +332,6 @@ internal class ProductStateFactory(private val resources: ProductResources) {
     private companion object {
         const val COLLAPSED_NAME_LINES = 1
         const val EXPANDED_NAME_LINES = 10
-        const val MAX_REASONS = 2
         const val BASIS_GRAMS = 100.0
     }
 }

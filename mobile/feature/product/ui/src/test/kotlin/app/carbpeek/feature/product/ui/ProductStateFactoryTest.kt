@@ -123,60 +123,122 @@ class ProductStateFactoryTest {
     }
 
     @Test
-    fun `when there are more than two reasons then only the first two are shown`() {
-        val reasons = listOf(
-            RatingReason.HighCarbEnergyShare(1.0, DietRate.NOT_ADVISED),
-            RatingReason.HighSugars(gramsPer100g = 10.6, rate = DietRate.NOT_ADVISED),
-            RatingReason.HighCarbsPerServing(
-                servingGrams = 330.0,
-                carbsGrams = 34.98,
-                rate = DietRate.NOT_ADVISED,
-            ),
+    fun `when sugars and any carbs reason caused the verdict then the line names carbs and sugar`() {
+        val expected = mapOf(
+            DietRate.NEUTRAL to R.string.product_reason_neutral_carbs_and_sugar,
+            DietRate.NOT_ADVISED to R.string.product_reason_not_advised_carbs_and_sugar,
         )
 
-        val verdict = assertIs<VerdictState.Rated>(
-            show(Prototype(analysis = rated(DietRate.NOT_ADVISED, reasons = reasons))).verdict,
-        )
+        expected.forEach { (rate, text) ->
+            listOf(highCarbs(rate), highCarbsPerServing(rate), highCarbEnergyShare(rate)).forEach { carbsReason ->
+                assertReason(expected = text, rate = rate, reasons = listOf(carbsReason, highSugars(rate)))
+            }
+        }
+    }
 
-        assertEquals(
-            listOf<UiText>(
-                UiText.Res(R.string.product_reason_carb_energy_share, UiArg.Numeric.Percent(1.0)),
-                UiText.Res(R.string.product_reason_high_sugars, UiArg.Numeric.Grams(10.6)),
-            ),
-            verdict.reasons,
+    @Test
+    fun `when only sugars caused the verdict then the line names sugar`() {
+        assertReason(
+            expected = R.string.product_reason_neutral_sugar,
+            rate = DietRate.NEUTRAL,
+            reasons = listOf(highSugars(DietRate.NEUTRAL)),
+        )
+        assertReason(
+            expected = R.string.product_reason_not_advised_sugar,
+            rate = DietRate.NOT_ADVISED,
+            reasons = listOf(highSugars(DietRate.NOT_ADVISED)),
         )
     }
 
     @Test
-    fun `when reasons are mapped then each uses its string and arguments`() {
-        val resources = ProductResources()
+    fun `when carbs per 100 g caused the verdict then the line names carbs with or without serving and energy`() {
+        val expected = mapOf(
+            DietRate.NEUTRAL to R.string.product_reason_neutral_carbs,
+            DietRate.NOT_ADVISED to R.string.product_reason_not_advised_carbs,
+        )
 
-        assertEquals(
-            UiText.Res(R.string.product_reason_high_carbs, UiArg.Numeric.Grams(15.0)),
-            resources.reason(RatingReason.HighCarbs(15.0, DietRate.NEUTRAL)),
-        )
-        assertEquals(
-            UiText.Res(R.string.product_reason_high_sugars, UiArg.Numeric.Grams(7.0)),
-            resources.reason(RatingReason.HighSugars(7.0, DietRate.NEUTRAL)),
-        )
-        assertEquals(
-            UiText.Res(
-                R.string.product_reason_high_carbs_per_serving,
-                UiArg.Numeric.Grams(34.98),
-                UiArg.Numeric.Grams(330.0),
+        expected.forEach { (rate, text) ->
+            val carbs = highCarbs(rate)
+            val serving = highCarbsPerServing(rate)
+            val energy = highCarbEnergyShare(rate)
+            listOf(
+                listOf(carbs),
+                listOf(serving, carbs),
+                listOf(energy, carbs),
+                listOf(energy, serving, carbs),
+            ).forEach { reasons ->
+                assertReason(expected = text, rate = rate, reasons = reasons)
+            }
+        }
+    }
+
+    @Test
+    fun `when the serving is 100 g then the line names carbs once`() {
+        assertReason(
+            expected = R.string.product_reason_not_advised_carbs,
+            rate = DietRate.NOT_ADVISED,
+            reasons = listOf(
+                RatingReason.HighCarbsPerServing(servingGrams = 100.0, carbsGrams = 30.0, rate = DietRate.NOT_ADVISED),
+                RatingReason.HighCarbs(gramsPer100g = 30.0, rate = DietRate.NOT_ADVISED),
+                highCarbEnergyShare(DietRate.NOT_ADVISED),
             ),
-            resources.reason(RatingReason.HighCarbsPerServing(330.0, 34.98, DietRate.NOT_ADVISED)),
         )
     }
 
     @Test
-    fun `when there are no reasons then the carbs per 100 g line is shown`() {
-        val verdict = assertIs<VerdictState.Rated>(show(Prototype(analysis = rated(DietRate.GOOD))).verdict)
-
-        assertEquals(
-            listOf<UiText>(UiText.Res(R.string.product_carbs_per_100g, UiArg.Numeric.Grams(CARBS))),
-            verdict.reasons,
+    fun `when the serving caused the verdict without carbs per 100 g then the line names the serving`() {
+        val expected = mapOf(
+            DietRate.NEUTRAL to R.string.product_reason_neutral_carbs_per_serving,
+            DietRate.NOT_ADVISED to R.string.product_reason_not_advised_carbs_per_serving,
         )
+
+        expected.forEach { (rate, text) ->
+            val serving = highCarbsPerServing(rate)
+            assertReason(expected = text, rate = rate, reasons = listOf(serving))
+            assertReason(expected = text, rate = rate, reasons = listOf(highCarbEnergyShare(rate), serving))
+        }
+    }
+
+    @Test
+    fun `when only energy from carbs caused the verdict then the line names the energy`() {
+        assertReason(
+            expected = R.string.product_reason_neutral_carb_energy,
+            rate = DietRate.NEUTRAL,
+            reasons = listOf(highCarbEnergyShare(DietRate.NEUTRAL)),
+        )
+        assertReason(
+            expected = R.string.product_reason_not_advised_carb_energy,
+            rate = DietRate.NOT_ADVISED,
+            reasons = listOf(highCarbEnergyShare(DietRate.NOT_ADVISED)),
+        )
+    }
+
+    @Test
+    fun `when a reason is weaker than the verdict then it does not change the line`() {
+        assertReason(
+            expected = R.string.product_reason_not_advised_carbs,
+            rate = DietRate.NOT_ADVISED,
+            reasons = listOf(highCarbs(DietRate.NOT_ADVISED), highSugars(DietRate.NEUTRAL)),
+        )
+        assertReason(
+            expected = R.string.product_reason_not_advised_sugar,
+            rate = DietRate.NOT_ADVISED,
+            reasons = listOf(highSugars(DietRate.NOT_ADVISED), highCarbs(DietRate.NEUTRAL)),
+        )
+        assertReason(
+            expected = R.string.product_reason_not_advised_carbs_per_serving,
+            rate = DietRate.NOT_ADVISED,
+            reasons = listOf(highCarbsPerServing(DietRate.NOT_ADVISED), highCarbs(DietRate.NEUTRAL)),
+        )
+    }
+
+    @Test
+    fun `when the verdict is good then there is no line`() {
+        DietMode.entries.forEach { mode ->
+            val analysis = rated(dietRate = DietRate.GOOD, mode = mode)
+
+            assertNull(assertIs<VerdictState.Rated>(show(Prototype(analysis = analysis)).verdict).reason)
+        }
     }
 
     @Test
@@ -521,7 +583,7 @@ class ProductStateFactoryTest {
     }
 
     @Test
-    fun `when sugars caused the verdict but the reason is not shown then both are highlighted`() {
+    fun `when several carbs reasons and sugars caused the verdict then both are highlighted`() {
         val analysis = rated(
             dietRate = DietRate.NOT_ADVISED,
             reasons = listOf(
@@ -1686,6 +1748,16 @@ class ProductStateFactoryTest {
     private fun show(prototype: Prototype): ProductContentState.ShowProduct =
         assertIs<ProductContentState.ShowProduct>(factory.createFor(prototype).content)
 
+    private fun assertReason(expected: Int, rate: DietRate, reasons: List<RatingReason>) {
+        val content = show(Prototype(analysis = rated(dietRate = rate, reasons = reasons)))
+
+        assertEquals(
+            expected = UiText.Res(expected),
+            actual = assertIs<VerdictState.Rated>(content.verdict).reason,
+            message = reasons.toString(),
+        )
+    }
+
     private fun highlightsOf(analysis: ProductAnalysis): List<Rating?> =
         show(Prototype(analysis = analysis)).macros.values.map { it.highlight }
 
@@ -1751,6 +1823,15 @@ class ProductStateFactoryTest {
                 dailyCarbConsumption = DAILY_CARBS,
             ),
         )
+
+        fun highCarbs(rate: DietRate) = RatingReason.HighCarbs(gramsPer100g = 15.0, rate = rate)
+
+        fun highCarbEnergyShare(rate: DietRate) = RatingReason.HighCarbEnergyShare(share = 0.6, rate = rate)
+
+        fun highSugars(rate: DietRate) = RatingReason.HighSugars(gramsPer100g = 10.6, rate = rate)
+
+        fun highCarbsPerServing(rate: DietRate) =
+            RatingReason.HighCarbsPerServing(servingGrams = 330.0, carbsGrams = 34.98, rate = rate)
 
         fun ratedForCarbsAndSugars() = rated(
             dietRate = DietRate.NEUTRAL,

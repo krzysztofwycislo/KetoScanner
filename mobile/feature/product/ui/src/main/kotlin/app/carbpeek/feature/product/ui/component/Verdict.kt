@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import app.carbpeek.core.designsystem.component.PrimaryButton
 import app.carbpeek.core.designsystem.component.Rating
 import app.carbpeek.core.designsystem.component.Ui
@@ -23,7 +24,7 @@ internal fun Verdict(state: VerdictState, onAction: (ProductAction) -> Unit) {
         is VerdictState.Rated -> Ui.VerdictBanner(
             rating = state.rating,
             title = state.summary,
-            details = state.reasons,
+            details = listOfNotNull(state.reason),
             shape = RectangleShape,
         )
 
@@ -41,4 +42,46 @@ internal fun Verdict(state: VerdictState, onAction: (ProductAction) -> Unit) {
             )
         }
     }
+}
+
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun VerdictNotAdvisedPreview() {
+    AppTheme {
+        Verdict(state = VerdictState.exampleNotAdvised(), onAction = {})
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, fontScale = 1.5f)
+@Composable
+private fun VerdictNotAdvisedLargeFontPreview() {
+    VerdictNotAdvisedPreview()
+}
+
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun VerdictNeutralPreview() {
+    AppTheme {
+        Verdict(state = VerdictState.exampleRated(), onAction = {})
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, fontScale = 1.5f)
+@Composable
+private fun VerdictNeutralLargeFontPreview() {
+    VerdictNeutralPreview()
+}
+
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun VerdictGoodPreview() {
+    AppTheme {
+        Verdict(state = VerdictState.exampleGood(), onAction = {})
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, fontScale = 1.5f)
+@Composable
+private fun VerdictGoodLargeFontPreview() {
+    VerdictGoodPreview()
 }

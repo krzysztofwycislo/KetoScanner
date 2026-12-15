@@ -65,7 +65,7 @@ internal sealed interface VerdictState {
     data class Rated(
         val rating: Rating,
         val summary: UiText,
-        val reasons: PersistentList<UiText>,
+        val reason: UiText?,
     ) : VerdictState
 
     data class InsufficientData(
