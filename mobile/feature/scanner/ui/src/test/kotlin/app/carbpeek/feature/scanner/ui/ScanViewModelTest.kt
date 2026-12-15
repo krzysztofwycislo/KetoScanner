@@ -256,11 +256,11 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnQueryChanged("  590  "))
+            viewModel.onAction(ScanAction.OnQueryChanged("  $BARCODE  "))
             viewModel.onAction(ScanAction.OnSearchSubmitted)
 
             assertEquals(listOf<AppEvent>(AppEvent.HideKeyboard), appEvents)
-            assertEquals(listOf("590"), products.refreshedBarcodes)
+            assertEquals(listOf(BARCODE), products.refreshedBarcodes)
             assertEquals(listOf<ScanEvent>(FOUND_HAPTIC), screenEvents)
             assertEquals(ratedCard, viewModel.state.value.found)
             assertEquals(preview(isPaused = true, frame = ScanFrameMode.Found), viewModel.state.value.camera)
@@ -285,7 +285,7 @@ class ScanViewModelTest {
     @Test
     fun `when a search is pending then repeated submits and scans are ignored`() = runTest {
         val gate = products.gate()
-        val viewModel = createViewModel(initialQuery = "590")
+        val viewModel = createViewModel(initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
         viewModel.onAction(ScanAction.OnSearchSubmitted)
@@ -295,7 +295,7 @@ class ScanViewModelTest {
         gate.complete(Unit)
         analyzeProduct.emit(ratedAnalysis)
 
-        assertEquals(listOf("590"), products.refreshedBarcodes)
+        assertEquals(listOf(BARCODE), products.refreshedBarcodes)
         assertTrue(viewModel.state.value.isLookUpEnabled)
         assertEquals(ratedCard, viewModel.state.value.found)
         assertEquals(listOf<ScanEvent>(FOUND_HAPTIC), screenEvents)
@@ -304,7 +304,7 @@ class ScanViewModelTest {
     @Test
     fun `when a typed search is pending and the screen starts again then camera stays paused`() = runTest {
         val gate = products.gate()
-        val viewModel = createViewModel(initialQuery = "590")
+        val viewModel = createViewModel(initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnSearchSubmitted)
 
@@ -325,14 +325,14 @@ class ScanViewModelTest {
             val viewModel = createViewModel(handle)
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(listOf<AppEvent>(AppEvent.HideKeyboard), appEvents)
             assertEquals(AppError.NotFound, errorReporter.reports.single().error)
             assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, NOT_FOUND_HAPTIC), screenEvents)
             assertTrue(viewModel.state.value.isLookUpEnabled)
-            assertEquals(notFoundCard("590"), viewModel.state.value.notFound)
-            assertEquals("590", handle.get<String>(KEY_NOT_FOUND_BARCODE))
+            assertEquals(notFoundCard(BARCODE), viewModel.state.value.notFound)
+            assertEquals(BARCODE, handle.get<String>(KEY_NOT_FOUND_BARCODE))
             assertEquals(preview(isPaused = true, frame = ScanFrameMode.NotFound), viewModel.state.value.camera)
 
             advanceTimeBy(2_000)
@@ -351,7 +351,7 @@ class ScanViewModelTest {
         val handle = SavedStateHandle()
         val viewModel = createViewModel(handle)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnScanNextClicked)
 
@@ -359,9 +359,9 @@ class ScanViewModelTest {
         assertNull(handle.get<String>(KEY_NOT_FOUND_BARCODE))
         assertEquals(preview(isPaused = false), viewModel.state.value.camera)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("123"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(OTHER_BARCODE))
 
-        assertEquals(listOf("590", "123"), products.refreshedBarcodes)
+        assertEquals(listOf(BARCODE, OTHER_BARCODE), products.refreshedBarcodes)
     }
 
     @Test
@@ -370,16 +370,16 @@ class ScanViewModelTest {
         val handle = SavedStateHandle()
         val viewModel = createViewModel(handle)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnAddItClicked)
 
         assertEquals(
-            listOf<ScanEvent>(DETECTED_HAPTIC, NOT_FOUND_HAPTIC, NavigateToAddProduct("590")),
+            listOf<ScanEvent>(DETECTED_HAPTIC, NOT_FOUND_HAPTIC, NavigateToAddProduct(BARCODE)),
             screenEvents,
         )
-        assertEquals(notFoundCard("590"), viewModel.state.value.notFound)
-        assertEquals("590", handle.get<String>(KEY_NOT_FOUND_BARCODE))
+        assertEquals(notFoundCard(BARCODE), viewModel.state.value.notFound)
+        assertEquals(BARCODE, handle.get<String>(KEY_NOT_FOUND_BARCODE))
     }
 
     @Test
@@ -399,14 +399,14 @@ class ScanViewModelTest {
             val handle = SavedStateHandle()
             val viewModel = createViewModel(handle)
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             viewModel.onAction(ScanAction.OnTypeItClicked)
 
             assertNull(viewModel.state.value.notFound)
             assertNull(handle.get<String>(KEY_NOT_FOUND_BARCODE))
-            assertEquals("590", viewModel.state.value.query)
-            assertEquals("590", handle.get<String>(KEY_QUERY))
+            assertEquals(BARCODE, viewModel.state.value.query)
+            assertEquals(BARCODE, handle.get<String>(KEY_QUERY))
             assertEquals(true, handle.get<Boolean>(KEY_TYPE_SHEET_OPEN))
             assertEquals(
                 preview(isPaused = true, frame = ScanFrameMode.Idle, isTypeSheetOpen = true),
@@ -423,22 +423,22 @@ class ScanViewModelTest {
         products.result = Outcome.Failure(AppError.NotFound)
         val viewModel = createViewModel(initialQuery = "777")
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnBarcodeScanned("123"))
         viewModel.onAction(ScanAction.OnSearchSubmitted)
 
-        assertEquals(listOf("590"), products.refreshedBarcodes)
-        assertEquals(notFoundCard("590"), viewModel.state.value.notFound)
+        assertEquals(listOf(BARCODE), products.refreshedBarcodes)
+        assertEquals(notFoundCard(BARCODE), viewModel.state.value.notFound)
     }
 
     @Test
     fun `when restored with a not found barcode then the card shows and the camera stays paused`() = runTest {
-        val viewModel = createViewModel(SavedStateHandle(mapOf(KEY_NOT_FOUND_BARCODE to "590")))
+        val viewModel = createViewModel(SavedStateHandle(mapOf(KEY_NOT_FOUND_BARCODE to BARCODE)))
 
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        assertEquals(notFoundCard("590"), viewModel.state.value.notFound)
+        assertEquals(notFoundCard(BARCODE), viewModel.state.value.notFound)
         assertEquals(preview(isPaused = true, frame = ScanFrameMode.NotFound), viewModel.state.value.camera)
         assertTrue(products.refreshedBarcodes.isEmpty())
     }
@@ -446,7 +446,7 @@ class ScanViewModelTest {
     @Test
     fun `when search fails with parsing then the error shows under the field and is reported once`() = runTest {
         products.result = Outcome.Failure(AppError.Parsing)
-        val viewModel = createViewModel(initialQuery = "590")
+        val viewModel = createViewModel(initialQuery = BARCODE)
 
         viewModel.onAction(ScanAction.OnSearchSubmitted)
 
@@ -459,11 +459,11 @@ class ScanViewModelTest {
     fun `when a barcode is scanned while scanning is paused then it is ignored`() = runTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnBarcodeScanned("123"))
 
-        assertEquals(listOf("590"), products.refreshedBarcodes)
+        assertEquals(listOf(BARCODE), products.refreshedBarcodes)
         assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC), screenEvents)
     }
 
@@ -531,7 +531,7 @@ class ScanViewModelTest {
     fun `when a typed lookup succeeds then the sheet closes and the found card shows`() = runTest {
         analyzeProduct.emit(ratedAnalysis)
         val handle = SavedStateHandle()
-        val viewModel = createViewModel(handle, initialQuery = "590")
+        val viewModel = createViewModel(handle, initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnTypeItClicked)
 
@@ -547,7 +547,7 @@ class ScanViewModelTest {
     fun `when a typed lookup is not found then the sheet closes and the not found card shows`() = runTest {
         products.result = Outcome.Failure(AppError.NotFound)
         val handle = SavedStateHandle()
-        val viewModel = createViewModel(handle, initialQuery = "590")
+        val viewModel = createViewModel(handle, initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnTypeItClicked)
 
@@ -556,7 +556,7 @@ class ScanViewModelTest {
         runCurrent()
 
         assertEquals(listOf<AppEvent>(AppEvent.HideKeyboard), appEvents)
-        assertEquals(notFoundCard("590"), viewModel.state.value.notFound)
+        assertEquals(notFoundCard(BARCODE), viewModel.state.value.notFound)
         assertEquals(preview(isPaused = true, frame = ScanFrameMode.NotFound), viewModel.state.value.camera)
         assertEquals(false, handle.get<Boolean>(KEY_TYPE_SHEET_OPEN))
     }
@@ -566,7 +566,7 @@ class ScanViewModelTest {
         runTest {
             products.result = Outcome.Failure(AppError.Network)
             val handle = SavedStateHandle()
-            val viewModel = createViewModel(handle, initialQuery = "590")
+            val viewModel = createViewModel(handle, initialQuery = BARCODE)
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
             viewModel.onAction(ScanAction.OnTypeItClicked)
 
@@ -589,7 +589,7 @@ class ScanViewModelTest {
         runTest {
             products.result = Outcome.Failure(AppError.Timeout)
             val handle = SavedStateHandle()
-            val viewModel = createViewModel(handle = handle, initialQuery = "590")
+            val viewModel = createViewModel(handle = handle, initialQuery = BARCODE)
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
             viewModel.onAction(ScanAction.OnTypeItClicked)
 
@@ -661,7 +661,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(AppEvent.ShowMessage(AppError.Network.toUiText(), MessageTone.Error), appEvents.last())
             assertNull(viewModel.state.value.entryError)
@@ -672,7 +672,7 @@ class ScanViewModelTest {
         runTest {
             products.result = Outcome.Failure(AppError.Timeout)
             val gate = products.gate()
-            val viewModel = createViewModel(initialQuery = "590")
+            val viewModel = createViewModel(initialQuery = BARCODE)
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
             viewModel.onAction(ScanAction.OnTypeItClicked)
             viewModel.onAction(ScanAction.OnSearchSubmitted)
@@ -687,7 +687,7 @@ class ScanViewModelTest {
 
     private fun TestScope.createViewModelWithFailedTypedLookup(): ScanViewModel {
         products.result = Outcome.Failure(AppError.Network)
-        val viewModel = createViewModel(initialQuery = "590")
+        val viewModel = createViewModel(initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnTypeItClicked)
         viewModel.onAction(ScanAction.OnSearchSubmitted)
@@ -701,7 +701,7 @@ class ScanViewModelTest {
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnTypeItClicked)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertTrue(products.refreshedBarcodes.isEmpty())
         assertTrue(screenEvents.isEmpty())
@@ -714,9 +714,9 @@ class ScanViewModelTest {
             val viewModel = createViewModel(handle)
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
-            assertEquals("590", handle.get<String>(KEY_FOUND_BARCODE))
+            assertEquals(BARCODE, handle.get<String>(KEY_FOUND_BARCODE))
             assertFalse(viewModel.state.value.isLookUpEnabled)
             assertNull(viewModel.state.value.found)
             assertEquals(
@@ -743,19 +743,19 @@ class ScanViewModelTest {
         val handle = SavedStateHandle()
         val viewModel = createViewModel(handle)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnDetailsClicked)
 
-        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct("590")), screenEvents)
+        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct(BARCODE)), screenEvents)
         assertNull(viewModel.state.value.found)
         assertNull(handle.get<String>(KEY_FOUND_BARCODE))
         assertEquals(preview(isPaused = true, frame = ScanFrameMode.Idle), viewModel.state.value.camera)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(1, history.saved.size)
-        assertEquals(listOf("590"), products.refreshedBarcodes)
+        assertEquals(listOf(BARCODE), products.refreshedBarcodes)
 
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
@@ -768,7 +768,7 @@ class ScanViewModelTest {
         val handle = SavedStateHandle()
         val viewModel = createViewModel(handle)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnScanNextClicked)
 
@@ -777,16 +777,16 @@ class ScanViewModelTest {
         assertTrue(viewModel.state.value.isLookUpEnabled)
         assertEquals(preview(isPaused = false), viewModel.state.value.camera)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("123"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(OTHER_BARCODE))
 
-        assertEquals(listOf("590", "123"), products.refreshedBarcodes)
+        assertEquals(listOf(BARCODE, OTHER_BARCODE), products.refreshedBarcodes)
     }
 
     @Test
     fun `when restored with a found barcode then the card shows from the cache without a lookup or history entry`() =
         runTest {
             analyzeProduct.emit(ratedAnalysis)
-            val viewModel = createViewModel(SavedStateHandle(mapOf(KEY_FOUND_BARCODE to "590")))
+            val viewModel = createViewModel(SavedStateHandle(mapOf(KEY_FOUND_BARCODE to BARCODE)))
 
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
@@ -799,14 +799,14 @@ class ScanViewModelTest {
     @Test
     fun `when the card is shown then scans and submits are ignored`() = runTest {
         analyzeProduct.emit(ratedAnalysis)
-        val viewModel = createViewModel(initialQuery = "590")
+        val viewModel = createViewModel(initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnSearchSubmitted)
 
         viewModel.onAction(ScanAction.OnSearchSubmitted)
         viewModel.onAction(ScanAction.OnBarcodeScanned("123"))
 
-        assertEquals(listOf("590"), products.refreshedBarcodes)
+        assertEquals(listOf(BARCODE), products.refreshedBarcodes)
         assertEquals(ratedCard, viewModel.state.value.found)
         assertEquals(1, history.saved.size)
     }
@@ -819,7 +819,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel(handle)
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertNull(viewModel.state.value.found)
             assertNull(handle.get<String>(KEY_FOUND_BARCODE))
@@ -844,7 +844,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(ratedCard, viewModel.state.value.found)
         assertEquals(listOf<AppEvent>(AppEvent.HideKeyboard), appEvents)
@@ -858,7 +858,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(
                 FoundCardState(
@@ -939,16 +939,16 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
             assertTrue(viewModel.tripBarcodes().isEmpty())
 
             analyzeProduct.emit(ratedAnalysis)
-            history.entries.value = Outcome.Success(listOf(entry("590"), entry("1")))
+            history.entries.value = Outcome.Success(listOf(entry(BARCODE), entry("1")))
             assertEquals(ratedCard, viewModel.state.value.found)
             assertTrue(viewModel.tripBarcodes().isEmpty())
 
             viewModel.onAction(ScanAction.OnScanNextClicked)
-            assertEquals(listOf("590", "1"), viewModel.tripBarcodes())
+            assertEquals(listOf(BARCODE, "1"), viewModel.tripBarcodes())
         }
 
     @Test
@@ -994,7 +994,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC), screenEvents)
             assertEquals(
@@ -1007,7 +1007,7 @@ class ScanViewModelTest {
     @Test
     fun `when a typed search runs then no detected haptic is sent`() = runTest {
         val gate = products.gate()
-        val viewModel = createViewModel(initialQuery = "590")
+        val viewModel = createViewModel(initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
         viewModel.onAction(ScanAction.OnSearchSubmitted)
@@ -1025,7 +1025,7 @@ class ScanViewModelTest {
         val gate = products.gate()
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnBarcodeScanned("123"))
 
@@ -1038,7 +1038,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC), screenEvents)
 
         analyzeProduct.emit(ratedAnalysis)
@@ -1056,7 +1056,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, NOT_FOUND_HAPTIC), screenEvents)
             assertEquals(preview(isPaused = true, frame = ScanFrameMode.NotFound), viewModel.state.value.camera)
@@ -1069,7 +1069,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC), screenEvents)
             assertEquals(preview(isPaused = true, frame = ScanFrameMode.Idle), viewModel.state.value.camera)
@@ -1088,7 +1088,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(AppEvent.ShowMessage(AppError.Timeout.toUiText(), MessageTone.Error), appEvents.last())
 
@@ -1097,15 +1097,15 @@ class ScanViewModelTest {
 
             assertEquals(preview(isPaused = false), viewModel.state.value.camera)
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
-            assertEquals(listOf("590", "590"), products.refreshedBarcodes)
+            assertEquals(listOf(BARCODE, BARCODE), products.refreshedBarcodes)
         }
 
     @Test
     fun `when restored with a found barcode then no haptic is sent`() = runTest {
         analyzeProduct.emit(ratedAnalysis)
-        val viewModel = createViewModel(SavedStateHandle(mapOf(KEY_FOUND_BARCODE to "590")))
+        val viewModel = createViewModel(SavedStateHandle(mapOf(KEY_FOUND_BARCODE to BARCODE)))
 
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
@@ -1132,7 +1132,7 @@ class ScanViewModelTest {
 
         assertEquals(AIM_HINT, hint(viewModel))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals("Loading onboarding tips failed", errorReporter.reports.single().message)
         assertEquals(ratedCard, viewModel.state.value.found)
@@ -1147,13 +1147,13 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
             viewModel.onAction(ScanAction.OnScanNextClicked)
 
             assertEquals(listOf(OnboardingTip.FIRST_SCAN_HINT), onboarding.shownTips)
             assertEquals(AIM_HINT, hint(viewModel))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(listOf(OnboardingTip.FIRST_SCAN_HINT), onboarding.shownTips)
         }
@@ -1165,7 +1165,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         viewModel.onAction(ScanAction.OnScanNextClicked)
         products.result = Outcome.Failure(AppError.Network)
         viewModel.onAction(ScanAction.OnBarcodeScanned("591"))
@@ -1182,7 +1182,7 @@ class ScanViewModelTest {
         analyzeProduct.emit(ratedAnalysis)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(ratedCard.copy(showVerdictTip = true), viewModel.state.value.found)
 
@@ -1200,7 +1200,7 @@ class ScanViewModelTest {
         analyzeProduct.emit(ratedAnalysis)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnVerdictTipDismissed)
 
@@ -1213,10 +1213,10 @@ class ScanViewModelTest {
         analyzeProduct.emit(ratedAnalysis)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnScanNextClicked)
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(listOf(OnboardingTip.VERDICT_TIP), onboarding.shownTips)
         assertEquals(ratedCard, viewModel.state.value.found)
@@ -1228,7 +1228,7 @@ class ScanViewModelTest {
         analyzeProduct.emit(ratedAnalysis)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnDetailsClicked)
 
@@ -1241,13 +1241,13 @@ class ScanViewModelTest {
         analyzeProduct.emit(ProductAnalysis.InsufficientData(product))
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertFalse(assertIs<FoundCardState>(viewModel.state.value.found).showVerdictTip)
 
         viewModel.onAction(ScanAction.OnScanNextClicked)
         analyzeProduct.emit(ratedAnalysis)
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertTrue(onboarding.shownTips.isEmpty())
         assertEquals(ratedCard.copy(showVerdictTip = true), viewModel.state.value.found)
@@ -1260,7 +1260,7 @@ class ScanViewModelTest {
         analyzeProduct.emit(ratedAnalysis)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnVerdictTipDismissed)
 
@@ -1275,10 +1275,10 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         viewModel.onAction(ScanAction.OnVerdictTipDismissed)
         viewModel.onAction(ScanAction.OnScanNextClicked)
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         viewModel.onAction(ScanAction.OnDetailsClicked)
 
         assertTrue(onboarding.shownTips.isEmpty())
@@ -1294,14 +1294,14 @@ class ScanViewModelTest {
             val states = collectStates(viewModel)
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(searchingPreview, viewModel.state.value.camera)
             val statesBefore = states.size - 1
 
             analyzeProduct.emit(unratedAnalysis)
 
-            assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct("590")), screenEvents)
+            assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct(BARCODE)), screenEvents)
             assertEquals(listOf(product), history.saved)
             assertEquals(listOf(OnboardingTip.FIRST_SCAN_HINT), onboarding.shownTips)
             assertNull(handle.get<String>(KEY_FOUND_BARCODE))
@@ -1330,11 +1330,11 @@ class ScanViewModelTest {
         val states = collectStates(viewModel)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnTypeItClicked)
-        viewModel.onAction(ScanAction.OnQueryChanged("590"))
+        viewModel.onAction(ScanAction.OnQueryChanged(BARCODE))
 
         viewModel.onAction(ScanAction.OnSearchSubmitted)
 
-        assertEquals(listOf<ScanEvent>(FOUND_HAPTIC, NavigateToProduct("590")), screenEvents)
+        assertEquals(listOf<ScanEvent>(FOUND_HAPTIC, NavigateToProduct(BARCODE)), screenEvents)
         assertEquals(listOf(product), history.saved)
         assertNull(handle.get<String>(KEY_FOUND_BARCODE))
         assertEquals(false, handle.get<Boolean>(KEY_TYPE_SHEET_OPEN))
@@ -1350,9 +1350,9 @@ class ScanViewModelTest {
         val states = collectStates(viewModel)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
-        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct("590")), screenEvents)
+        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct(BARCODE)), screenEvents)
         assertEquals(listOf(product), history.saved)
         assertEquals(waitingPreview, viewModel.state.value.camera)
         assertTrue(states.all { it.found == null })
@@ -1366,10 +1366,10 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals("Saving history entry failed", errorReporter.reports.single().message)
-        assertEquals(NavigateToProduct("590"), screenEvents.last())
+        assertEquals(NavigateToProduct(BARCODE), screenEvents.last())
         assertEquals(listOf<AppEvent>(AppEvent.HideKeyboard), appEvents)
     }
 
@@ -1389,17 +1389,17 @@ class ScanViewModelTest {
         assertEquals(waitingPreview, viewModel.state.value.camera)
         advanceTimeBy(1_999)
         runCurrent()
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         assertEquals(waitingPreview, viewModel.state.value.camera)
-        assertEquals(listOf("590"), products.refreshedBarcodes)
+        assertEquals(listOf(BARCODE), products.refreshedBarcodes)
 
         advanceTimeBy(1)
         runCurrent()
 
         assertEquals(preview(isPaused = false), viewModel.state.value.camera)
         assertEquals(false, handle.get<Boolean>(KEY_RESUMING))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
-        assertEquals(listOf("590", "590"), products.refreshedBarcodes)
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
+        assertEquals(listOf(BARCODE, BARCODE), products.refreshedBarcodes)
         assertEquals(2, history.saved.size)
     }
 
@@ -1451,7 +1451,7 @@ class ScanViewModelTest {
         runCurrent()
         val gate = products.gate()
         viewModel.onAction(ScanAction.OnTypeItClicked)
-        viewModel.onAction(ScanAction.OnQueryChanged("590"))
+        viewModel.onAction(ScanAction.OnQueryChanged(BARCODE))
 
         viewModel.onAction(ScanAction.OnSearchSubmitted)
 
@@ -1460,7 +1460,7 @@ class ScanViewModelTest {
         runCurrent()
         gate.complete(Unit)
         runCurrent()
-        assertEquals(2, screenEvents.count { it == NavigateToProduct("590") })
+        assertEquals(2, screenEvents.count { it == NavigateToProduct(BARCODE) })
         assertEquals(waitingPreview, viewModel.state.value.camera)
         advanceTimeBy(1_999)
         runCurrent()
@@ -1477,14 +1477,14 @@ class ScanViewModelTest {
         val gate = products.gate()
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         viewModel.onAction(ScanAction.OnStop)
 
         gate.complete(Unit)
         advanceTimeBy(10_000)
         runCurrent()
 
-        assertEquals(NavigateToProduct("590"), screenEvents.last())
+        assertEquals(NavigateToProduct(BARCODE), screenEvents.last())
         assertEquals(waitingPreview, viewModel.state.value.camera)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnStop)
@@ -1516,7 +1516,7 @@ class ScanViewModelTest {
     @Test
     fun `when restored with a found barcode without a diet then nothing opens and scanning is free`() = runTest {
         analyzeProduct.emit(unratedAnalysis)
-        val handle = SavedStateHandle(mapOf(KEY_FOUND_BARCODE to "590"))
+        val handle = SavedStateHandle(mapOf(KEY_FOUND_BARCODE to BARCODE))
         val viewModel = createViewModel(handle)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         assertNull(viewModel.state.value.found)
@@ -1538,7 +1538,7 @@ class ScanViewModelTest {
             val handle = SavedStateHandle()
             val viewModel = createViewModel(handle)
             viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
             val sentBefore = screenEvents.toList()
             val states = collectStates(viewModel)
 
@@ -1557,8 +1557,8 @@ class ScanViewModelTest {
 
             assertEquals(2, states.size)
             assertEquals(1, history.saved.size)
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
-            assertEquals(NavigateToProduct("590"), screenEvents.last())
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
+            assertEquals(NavigateToProduct(BARCODE), screenEvents.last())
         }
 
     @Test
@@ -1567,12 +1567,12 @@ class ScanViewModelTest {
         val handle = SavedStateHandle()
         val viewModel = createViewModel(handle)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         preferences.emit(Outcome.Success(DietPreferences(maxDailyCarbsAmount = 100, dietMode = DietMode.LOW_CARB)))
 
         assertEquals(ratedCard, viewModel.state.value.found)
-        assertEquals("590", handle.get<String>(KEY_FOUND_BARCODE))
+        assertEquals(BARCODE, handle.get<String>(KEY_FOUND_BARCODE))
     }
 
     @Test
@@ -1580,11 +1580,11 @@ class ScanViewModelTest {
         products.result = Outcome.Failure(AppError.NotFound)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         preferences.emit(Outcome.Success(DietPreferences.NoDiet))
 
-        assertEquals(notFoundCard("590"), viewModel.state.value.notFound)
+        assertEquals(notFoundCard(BARCODE), viewModel.state.value.notFound)
         assertEquals(preview(isPaused = true, frame = ScanFrameMode.NotFound), viewModel.state.value.camera)
         assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, NOT_FOUND_HAPTIC), screenEvents)
         assertTrue(history.saved.isEmpty())
@@ -1597,7 +1597,7 @@ class ScanViewModelTest {
         preferences.emit(Outcome.Success(DietPreferences.NoDiet))
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(AppEvent.ShowMessage(AppError.Network.toUiText(), MessageTone.Error), appEvents.last())
         assertEquals(preview(isPaused = true, frame = ScanFrameMode.Idle), viewModel.state.value.camera)
@@ -1614,7 +1614,7 @@ class ScanViewModelTest {
         preferences.emit(Outcome.Success(DietPreferences.NoDiet))
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC), screenEvents)
         assertTrue(history.saved.isEmpty())
@@ -1640,7 +1640,7 @@ class ScanViewModelTest {
 
             analyzeProduct.emit(ratedAnalysis)
             preferences.emit(Outcome.Success(DietPreferences.Default))
-            viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
             assertEquals(ratedCard.copy(showVerdictTip = true), viewModel.state.value.found)
         }
@@ -1653,14 +1653,14 @@ class ScanViewModelTest {
         val states = collectStates(viewModel)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(searchingPreview, viewModel.state.value.camera)
         val statesBefore = states.size - 1
 
         analyzeProduct.emit(ratedAnalysis)
 
-        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct("590")), screenEvents)
+        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct(BARCODE)), screenEvents)
         assertEquals(listOf(product), history.saved)
         assertNull(handle.get<String>(KEY_FOUND_BARCODE))
         assertEquals(true, handle.get<Boolean>(KEY_RESUMING))
@@ -1688,11 +1688,11 @@ class ScanViewModelTest {
         val states = collectStates(viewModel)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnTypeItClicked)
-        viewModel.onAction(ScanAction.OnQueryChanged("590"))
+        viewModel.onAction(ScanAction.OnQueryChanged(BARCODE))
 
         viewModel.onAction(ScanAction.OnSearchSubmitted)
 
-        assertEquals(listOf<ScanEvent>(FOUND_HAPTIC, NavigateToProduct("590")), screenEvents)
+        assertEquals(listOf<ScanEvent>(FOUND_HAPTIC, NavigateToProduct(BARCODE)), screenEvents)
         assertEquals(listOf(product), history.saved)
         assertNull(handle.get<String>(KEY_FOUND_BARCODE))
         assertEquals(false, handle.get<Boolean>(KEY_TYPE_SHEET_OPEN))
@@ -1709,9 +1709,9 @@ class ScanViewModelTest {
         val states = collectStates(viewModel)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
-        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct("590")), screenEvents)
+        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct(BARCODE)), screenEvents)
         assertEquals(listOf(product), history.saved)
         assertTrue(states.all { it.found == null })
     }
@@ -1727,9 +1727,9 @@ class ScanViewModelTest {
 
         advanceTimeBy(1_999)
         runCurrent()
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         assertEquals(waitingPreview, viewModel.state.value.camera)
-        assertEquals(listOf("590"), products.refreshedBarcodes)
+        assertEquals(listOf(BARCODE), products.refreshedBarcodes)
 
         advanceTimeBy(1)
         runCurrent()
@@ -1743,9 +1743,9 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
-        assertEquals(notFoundCard("590"), viewModel.state.value.notFound)
+        assertEquals(notFoundCard(BARCODE), viewModel.state.value.notFound)
         assertEquals(preview(isPaused = true, frame = ScanFrameMode.NotFound), viewModel.state.value.camera)
         assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, NOT_FOUND_HAPTIC), screenEvents)
         assertTrue(history.saved.isEmpty())
@@ -1758,7 +1758,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(AppEvent.ShowMessage(AppError.Network.toUiText(), MessageTone.Error), appEvents.last())
         assertEquals(preview(isPaused = true, frame = ScanFrameMode.Idle), viewModel.state.value.camera)
@@ -1775,13 +1775,13 @@ class ScanViewModelTest {
         preferences.emit(detailsRightAway)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         assertEquals(listOf(OnboardingTip.FIRST_SCAN_HINT), onboarding.shownTips)
         assertEquals(searchingPreview, viewModel.state.value.camera)
 
         analyzeProduct.emit(ratedAnalysis)
 
-        assertEquals(NavigateToProduct("590"), screenEvents.last())
+        assertEquals(NavigateToProduct(BARCODE), screenEvents.last())
         assertEquals(listOf(product), history.saved)
     }
 
@@ -1792,7 +1792,7 @@ class ScanViewModelTest {
         val handle = SavedStateHandle()
         val viewModel = createViewModel(handle)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         val sentBefore = screenEvents.toList()
         val states = collectStates(viewModel)
 
@@ -1805,9 +1805,9 @@ class ScanViewModelTest {
         assertTrue(onboarding.shownTips.isEmpty())
         assertEquals(1, history.saved.size)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
-        assertEquals(NavigateToProduct("590"), screenEvents.last())
+        assertEquals(NavigateToProduct(BARCODE), screenEvents.last())
         assertEquals(2, history.saved.size)
     }
 
@@ -1816,7 +1816,7 @@ class ScanViewModelTest {
         analyzeProduct.emit(ratedAnalysis)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         preferences.emit(ProfileSettings.Default)
 
@@ -1834,7 +1834,7 @@ class ScanViewModelTest {
         assertTrue(onboarding.shownTips.isEmpty())
 
         preferences.emit(ProfileSettings.Default)
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(ratedCard.copy(showVerdictTip = true), viewModel.state.value.found)
     }
@@ -1849,7 +1849,7 @@ class ScanViewModelTest {
 
         analyzeProduct.emit(ratedAnalysis)
         preferences.emit(ProfileSettings.Default)
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         assertEquals(ratedCard, viewModel.state.value.found)
         viewModel.onAction(ScanAction.OnScanNextClicked)
 
@@ -1873,7 +1873,7 @@ class ScanViewModelTest {
         val states = collectStates(viewModel)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         viewModel.onAction(ScanAction.OnBarcodeScanned("123"))
 
         assertEquals(searchingPreview, viewModel.state.value.camera)
@@ -1882,8 +1882,8 @@ class ScanViewModelTest {
 
         preferences.emit(detailsRightAway)
 
-        assertEquals(listOf("590"), products.refreshedBarcodes)
-        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct("590")), screenEvents)
+        assertEquals(listOf(BARCODE), products.refreshedBarcodes)
+        assertEquals(listOf<ScanEvent>(DETECTED_HAPTIC, FOUND_HAPTIC, NavigateToProduct(BARCODE)), screenEvents)
         assertEquals(listOf(product), history.saved)
         assertTrue(states.all { it.found == null })
     }
@@ -1898,7 +1898,7 @@ class ScanViewModelTest {
         assertEquals("Loading diet preferences failed", errorReporter.reports.single().message)
         assertEquals(AppError.Storage, errorReporter.reports.single().error)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         assertEquals(ratedCard, viewModel.state.value.found)
 
         preferences.emit(ProfileSettings.Default)
@@ -1924,13 +1924,13 @@ class ScanViewModelTest {
 
         advanceTimeBy(4_999)
         runCurrent()
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         assertEquals(ratedCard, viewModel.state.value.found)
 
         advanceTimeBy(1)
         runCurrent()
         assertNull(viewModel.state.value.found)
-        assertFalse(NavigateToProduct("590") in screenEvents)
+        assertFalse(NavigateToProduct(BARCODE) in screenEvents)
         openDirectly(viewModel)
     }
 
@@ -1939,7 +1939,7 @@ class ScanViewModelTest {
         preferences.emit(detailsRightAway)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         preferences.fail(AppError.Storage)
         preferences.emit(detailsRightAway)
@@ -1950,7 +1950,7 @@ class ScanViewModelTest {
         analyzeProduct.emit(ratedAnalysis)
 
         assertEquals(1, errorReporter.reports.size)
-        assertEquals(NavigateToProduct("590"), screenEvents.last())
+        assertEquals(NavigateToProduct(BARCODE), screenEvents.last())
     }
 
     @Test
@@ -1959,7 +1959,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(listOf(Lookup.SUCCESS), reviewPrompt.lookups)
     }
@@ -1967,7 +1967,7 @@ class ScanViewModelTest {
     @Test
     fun `when a typed product is rated then a successful lookup is recorded`() = runTest {
         analyzeProduct.emit(ratedAnalysis)
-        val viewModel = createViewModel(initialQuery = "590")
+        val viewModel = createViewModel(initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnTypeItClicked)
 
@@ -1983,7 +1983,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(listOf(Lookup.SUCCESS), reviewPrompt.lookups)
     }
@@ -1994,9 +1994,9 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         viewModel.onAction(ScanAction.OnScanNextClicked)
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(listOf(Lookup.SUCCESS, Lookup.SUCCESS), reviewPrompt.lookups)
     }
@@ -2007,7 +2007,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
     }
@@ -2018,7 +2018,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
     }
@@ -2026,7 +2026,7 @@ class ScanViewModelTest {
     @Test
     fun `when a typed product is not found then a failed lookup is recorded`() = runTest {
         products.result = Outcome.Failure(AppError.NotFound)
-        val viewModel = createViewModel(initialQuery = "590")
+        val viewModel = createViewModel(initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnTypeItClicked)
 
@@ -2041,7 +2041,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
     }
@@ -2049,7 +2049,7 @@ class ScanViewModelTest {
     @Test
     fun `when a typed lookup fails with a network error then a failed lookup is recorded`() = runTest {
         products.result = Outcome.Failure(AppError.Network)
-        val viewModel = createViewModel(initialQuery = "590")
+        val viewModel = createViewModel(initialQuery = BARCODE)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         viewModel.onAction(ScanAction.OnTypeItClicked)
 
@@ -2064,7 +2064,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(listOf(Lookup.FAILURE), reviewPrompt.lookups)
     }
@@ -2076,7 +2076,7 @@ class ScanViewModelTest {
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         assertEquals(ratedCard, viewModel.state.value.found)
         assertEquals("Recording lookup failed", errorReporter.reports.single().message)
@@ -2087,7 +2087,7 @@ class ScanViewModelTest {
         analyzeProduct.emit(ratedAnalysis)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         reviewPrompt.claimResult = Outcome.Success(true)
 
         viewModel.onAction(ScanAction.OnScanNextClicked)
@@ -2100,7 +2100,7 @@ class ScanViewModelTest {
         analyzeProduct.emit(ratedAnalysis)
         val viewModel = createViewModel()
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
         viewModel.onAction(ScanAction.OnScanNextClicked)
 
@@ -2115,7 +2115,7 @@ class ScanViewModelTest {
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         reviewPrompt.claimResult = Outcome.Success(true)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         viewModel.onAction(ScanAction.OnStop)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
@@ -2130,7 +2130,7 @@ class ScanViewModelTest {
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         reviewPrompt.claimResult = Outcome.Success(true)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         viewModel.onAction(ScanAction.OnStop)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
@@ -2145,7 +2145,7 @@ class ScanViewModelTest {
         products.gate()
         reviewPrompt.claimResult = Outcome.Success(true)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
         viewModel.onAction(ScanAction.OnStop)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
 
@@ -2173,9 +2173,9 @@ class ScanViewModelTest {
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
         reviewPrompt.claimResult = Outcome.Success(true)
 
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
 
-        assertEquals(NavigateToProduct("590"), screenEvents.last())
+        assertEquals(NavigateToProduct(BARCODE), screenEvents.last())
         assertEquals(1, reviewPrompt.claims)
         assertFalse(AppEvent.RequestStoreReview in appEvents)
 
@@ -2196,6 +2196,77 @@ class ScanViewModelTest {
         assertFalse(AppEvent.RequestStoreReview in appEvents)
     }
 
+    @Test
+    fun `when a barcode is typed with 12 to 14 digits or spaces then the 13 digit product shows and is saved once`() =
+        runTest {
+            analyzeProduct.emit(upcAnalysis)
+            val viewModel = createViewModel()
+            viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+            listOf(UPC_12_DIGITS, UPC_13_DIGITS, UPC_14_DIGITS, UPC_WITH_SPACES).forEach { typed ->
+                products.refreshedBarcodes.clear()
+                history.saved.clear()
+                viewModel.onAction(ScanAction.OnTypeItClicked)
+                viewModel.onAction(ScanAction.OnQueryChanged(typed))
+                viewModel.onAction(ScanAction.OnSearchSubmitted)
+
+                assertEquals(expected = listOf(UPC_13_DIGITS), actual = products.refreshedBarcodes, message = typed)
+                assertEquals(expected = ratedCard, actual = viewModel.state.value.found, message = typed)
+                assertEquals(expected = listOf(upcAnalysis.product), actual = history.saved, message = typed)
+                assertEquals(expected = typed, actual = viewModel.state.value.query)
+
+                viewModel.onAction(ScanAction.OnScanNextClicked)
+            }
+        }
+
+    @Test
+    fun `when a 12 digit barcode is scanned then its product shows is saved once and the next one can be scanned`() =
+        runTest {
+            analyzeProduct.emit(upcAnalysis)
+            analyzeProduct.emit(ratedAnalysis)
+            val viewModel = createViewModel()
+            viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+            viewModel.onAction(ScanAction.OnBarcodeScanned(UPC_12_DIGITS))
+
+            assertEquals(expected = ratedCard, actual = viewModel.state.value.found)
+            assertEquals(expected = listOf(upcAnalysis.product), actual = history.saved)
+
+            viewModel.onAction(ScanAction.OnDetailsClicked)
+            assertEquals(expected = NavigateToProduct(UPC_13_DIGITS), actual = screenEvents.last())
+
+            viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+            viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
+
+            assertEquals(expected = listOf(UPC_13_DIGITS, BARCODE), actual = products.refreshedBarcodes)
+            assertEquals(expected = listOf(upcAnalysis.product, product), actual = history.saved)
+        }
+
+    @Test
+    fun `when a 12 digit barcode is not found then the card and the report get 13 digits`() = runTest {
+        products.result = Outcome.Failure(AppError.NotFound)
+        val viewModel = createViewModel()
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnBarcodeScanned(UPC_12_DIGITS))
+        viewModel.onAction(ScanAction.OnAddItClicked)
+
+        assertEquals(expected = notFoundCard(UPC_13_DIGITS), actual = viewModel.state.value.notFound)
+        assertEquals(expected = NavigateToAddProduct(UPC_13_DIGITS), actual = screenEvents.last())
+    }
+
+    @Test
+    fun `when the typed text has no digits then it is looked up unchanged`() = runTest {
+        products.result = Outcome.Failure(AppError.NotFound)
+        val viewModel = createViewModel(initialQuery = "butter")
+        viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
+
+        viewModel.onAction(ScanAction.OnSearchSubmitted)
+
+        assertEquals(expected = listOf("butter"), actual = products.refreshedBarcodes)
+        assertEquals(expected = notFoundCard("butter"), actual = viewModel.state.value.notFound)
+    }
+
     private fun TestScope.resumeScanning(viewModel: ScanViewModel) {
         viewModel.onAction(ScanAction.OnStop)
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
@@ -2205,8 +2276,8 @@ class ScanViewModelTest {
 
     private fun openDirectly(viewModel: ScanViewModel) {
         viewModel.onAction(ScanAction.OnStart(GRANTED, hasTorch = false))
-        viewModel.onAction(ScanAction.OnBarcodeScanned("590"))
-        assertEquals(NavigateToProduct("590"), screenEvents.last())
+        viewModel.onAction(ScanAction.OnBarcodeScanned(BARCODE))
+        assertEquals(NavigateToProduct(BARCODE), screenEvents.last())
     }
 
     private fun TestScope.collectStates(viewModel: ScanViewModel): List<ScanState> {
@@ -2421,6 +2492,12 @@ class ScanViewModelTest {
         const val KEY_RESUMING = "resuming"
         const val KEY_FOUND_BARCODE = "foundBarcode"
         const val KEY_NOT_FOUND_BARCODE = "notFoundBarcode"
+        const val BARCODE = "3017620422003"
+        const val OTHER_BARCODE = "04963406"
+        const val UPC_12_DIGITS = "049000028911"
+        const val UPC_13_DIGITS = "0049000028911"
+        const val UPC_14_DIGITS = "00049000028911"
+        const val UPC_WITH_SPACES = "0 49000 02891 1"
         val NOW = Instant.parse("2026-10-30T12:00:00Z")
         val SEARCHING_HINT = UiText.Res(R.string.scan_searching_hint)
         val AIM_HINT = CameraHintState(text = UiText.Res(R.string.scan_aim_hint), supportingText = null)
@@ -2436,7 +2513,7 @@ class ScanViewModelTest {
 
         val product = Product(
             name = "Nutella",
-            barcode = "590",
+            barcode = BARCODE,
             brand = "Ferrero",
             nutriments = ProductNutriments(null, null, null, null, null, null, null, 57.5, null, null),
             imageUrl = null,
@@ -2453,6 +2530,7 @@ class ScanViewModelTest {
                 dailyCarbConsumption = 40,
             ),
         )
+        val upcAnalysis = ratedAnalysis.copy(product = product.copy(barcode = UPC_13_DIGITS))
         val detailsRightAway =
             ProfileSettings(dietPreferences = DietPreferences.Default, opensDetailsRightAway = true)
         val unratedAnalysis = ProductAnalysis.Unrated(product)

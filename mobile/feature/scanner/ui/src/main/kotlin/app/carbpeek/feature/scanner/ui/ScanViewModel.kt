@@ -15,6 +15,8 @@ import app.carbpeek.core.designsystem.event.AppEvent.HideKeyboard
 import app.carbpeek.core.designsystem.event.AppEvent.RequestStoreReview
 import app.carbpeek.core.designsystem.event.AppEvent.ShowMessage
 import app.carbpeek.core.designsystem.event.AppEvents
+import app.carbpeek.core.model.Barcode
+import app.carbpeek.core.model.normalized
 import app.carbpeek.feature.analysis.api.AnalyzeProduct
 import app.carbpeek.feature.analysis.api.model.ProductAnalysis
 import app.carbpeek.feature.history.api.AnalysisHistoryRepository
@@ -398,7 +400,8 @@ internal class ScanViewModel(
         screenEvents send NavigateToAddProduct(barcode)
     }
 
-    private fun search(barcode: String, fromCamera: Boolean) {
+    private fun search(enteredBarcode: String, fromCamera: Boolean) {
+        val barcode = Barcode(enteredBarcode).normalized().value
         val prototype = statePrototype.value
         if (barcode.isBlank() || progress.inProgress.value) return
         if (prototype.foundBarcode != null || prototype.notFoundBarcode != null) return
