@@ -8,3 +8,5 @@ sealed interface ProductEvent {
         data class NavigateToAddProduct(val barcode: String) : ProductNavigation
     }
 }
+
+internal data object PerformHapticFeedback : ProductEvent

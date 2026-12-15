@@ -10,12 +10,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.carbpeek.core.designsystem.component.CircleIconButton
 import app.carbpeek.core.designsystem.component.InfoChip
 import app.carbpeek.core.designsystem.component.RetryingImageState
 import app.carbpeek.core.designsystem.component.Ui
+import app.carbpeek.core.designsystem.component.rememberBounceScale
 import app.carbpeek.core.designsystem.component.rememberRetryingImageState
 import app.carbpeek.core.designsystem.icon.AppIcons
 import app.carbpeek.core.designsystem.icon.imageVector
@@ -47,15 +49,28 @@ internal fun Header(
             onClick = { onAction(OnBackClicked) },
         )
         if (favourite != null) {
-            Ui.CircleIconButton(
-                icon = favourite.icon.imageVector,
-                contentDescription = favourite.description,
+            FavouriteButton(
+                state = favourite,
                 onClick = { onAction(OnFavouriteClicked) },
-                enabled = favourite.isEnabled,
-                contentColor = if (favourite.isFavourite) AppTheme.colors.favourite else AppTheme.colors.text.default,
             )
         }
     }
+}
+
+@Composable
+private fun FavouriteButton(state: FavouriteButtonState, onClick: () -> Unit) {
+    val scale = rememberBounceScale(active = state.isFavourite)
+    Ui.CircleIconButton(
+        icon = state.icon.imageVector,
+        contentDescription = state.description,
+        onClick = onClick,
+        iconModifier = Modifier.graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+        },
+        enabled = state.isEnabled,
+        contentColor = if (state.isFavourite) AppTheme.colors.favourite else AppTheme.colors.text.default,
+    )
 }
 
 @Composable

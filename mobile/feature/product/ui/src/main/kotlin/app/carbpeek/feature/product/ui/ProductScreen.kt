@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,6 +48,7 @@ import app.carbpeek.feature.product.ui.component.exampleFavourite
 import app.carbpeek.feature.product.ui.component.exampleInsufficientData
 import app.carbpeek.feature.product.ui.component.exampleNoDiet
 import app.carbpeek.feature.product.ui.component.exampleShowProduct
+import app.carbpeek.feature.product.ui.event.PerformHapticFeedback
 import app.carbpeek.feature.product.ui.event.ProductAction
 import app.carbpeek.feature.product.ui.event.ProductAction.OnRetryClicked
 import app.carbpeek.feature.product.ui.event.ProductEvent.ProductNavigation
@@ -64,10 +67,13 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun ProductScreen(onNavigation: (ProductNavigation) -> Unit) {
     val viewModel: ProductViewModel = koinViewModel()
 
+    val haptics = LocalHapticFeedback.current
+
     val state by viewModel.state.collectAsStateWithLifecycle()
     ObserveEvents(viewModel.events) { event ->
         when (event) {
             is ProductNavigation -> onNavigation(event)
+            PerformHapticFeedback -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
         }
     }
 

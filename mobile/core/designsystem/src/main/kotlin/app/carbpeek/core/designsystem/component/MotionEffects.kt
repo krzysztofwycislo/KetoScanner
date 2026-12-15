@@ -19,7 +19,9 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -30,6 +32,8 @@ import app.carbpeek.core.designsystem.text.UiText
 import app.carbpeek.core.designsystem.text.resolve
 import app.carbpeek.core.designsystem.theme.AppTheme
 import app.carbpeek.core.designsystem.theme.spec
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 
 private val ShakePattern = listOf(1f, -1f, 1f, -1f)
 
@@ -55,13 +59,14 @@ fun <T : Any> Ui.FadeVisibility(
 fun <T> Ui.FadeSwap(
     targetState: T,
     modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.Center,
     content: @Composable (T) -> Unit,
 ) {
     val motion = AppTheme.motion
     AnimatedContent(
         targetState = targetState,
         modifier = modifier,
-        contentAlignment = Alignment.Center,
+        contentAlignment = contentAlignment,
         transitionSpec = {
             val fade = fadeIn(tween(motion.durationShort)) togetherWith fadeOut(tween(motion.durationShort))
             fade using SizeTransform(clip = false)
@@ -87,6 +92,24 @@ fun Ui.PopIn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     ) {
         content()
     }
+}
+
+@Composable
+fun rememberBounceScale(active: Boolean): State<Float> {
+    val motion = AppTheme.motion
+    val currentActive by rememberUpdatedState(active)
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { currentActive }.drop(1).collectLatest { isActive ->
+            if (isActive) {
+                scale.snapTo(motion.popFromScale)
+                scale.animateTo(1f, motion.springPop.spec())
+            } else {
+                scale.snapTo(1f)
+            }
+        }
+    }
+    return scale.asState()
 }
 
 @Composable

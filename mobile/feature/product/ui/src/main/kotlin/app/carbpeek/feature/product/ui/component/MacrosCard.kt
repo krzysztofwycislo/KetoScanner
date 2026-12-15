@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import app.carbpeek.core.designsystem.component.FadeSwap
 import app.carbpeek.core.designsystem.component.NoteCard
 import app.carbpeek.core.designsystem.component.Rating
 import app.carbpeek.core.designsystem.component.SegmentedToggle
@@ -147,11 +148,16 @@ private fun MacroValue(state: MacroValueState, modifier: Modifier = Modifier) {
             style = AppTheme.typography.label,
             color = highlight?.color() ?: AppTheme.colors.text.muted,
         )
-        Text(
-            text = state.value.resolve(),
-            style = AppTheme.typography.title,
-            color = highlight?.color() ?: AppTheme.colors.text.default,
-        )
+        Ui.FadeSwap(
+            targetState = state.value,
+            contentAlignment = Alignment.CenterStart,
+        ) { value ->
+            Text(
+                text = value.resolve(),
+                style = AppTheme.typography.title,
+                color = highlight?.color() ?: AppTheme.colors.text.default,
+            )
+        }
     }
 }
 

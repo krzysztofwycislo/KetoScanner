@@ -16,6 +16,7 @@ import app.carbpeek.feature.analysis.api.AnalyzeProduct
 import app.carbpeek.feature.analysis.api.model.ProductAnalysis
 import app.carbpeek.feature.favourites.api.FavouriteProductsRepository
 import app.carbpeek.feature.product.api.ProductRepository
+import app.carbpeek.feature.product.ui.event.PerformHapticFeedback
 import app.carbpeek.feature.product.ui.event.ProductAction
 import app.carbpeek.feature.product.ui.event.ProductAction.OnAddPhotosClicked
 import app.carbpeek.feature.product.ui.event.ProductAction.OnBackClicked
@@ -192,6 +193,7 @@ internal class ProductViewModel(
             outcome
                 .onSuccess {
                     statePrototype.update { it.copy(isFavourite = !isFavourite, isFavouriteUpdating = false) }
+                    if (!isFavourite) screenEvents send PerformHapticFeedback
                     val message = if (isFavourite) resources.removedFromFavourites() else resources.addedToFavourites()
                     appEvents send ShowMessage(message, MessageTone.Success)
                 }

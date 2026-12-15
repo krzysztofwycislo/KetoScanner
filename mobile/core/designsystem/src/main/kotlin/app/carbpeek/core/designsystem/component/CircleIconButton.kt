@@ -25,6 +25,7 @@ fun Ui.CircleIconButton(
     contentDescription: UiText,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    iconModifier: Modifier = Modifier,
     enabled: Boolean = true,
     contentColor: Color = AppTheme.colors.text.default,
 ) {
@@ -41,7 +42,7 @@ fun Ui.CircleIconButton(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription.resolve(),
-                modifier = Modifier.size(AppTheme.sizes.icon.m),
+                modifier = iconModifier.size(AppTheme.sizes.icon.m),
             )
         }
     }

@@ -26,7 +26,9 @@ import app.carbpeek.feature.preferences.api.model.DietMode
 import app.carbpeek.feature.product.api.ProductRepository
 import app.carbpeek.feature.product.api.model.Product
 import app.carbpeek.feature.product.api.model.ProductNutriments
+import app.carbpeek.feature.product.ui.event.PerformHapticFeedback
 import app.carbpeek.feature.product.ui.event.ProductAction
+import app.carbpeek.feature.product.ui.event.ProductEvent
 import app.carbpeek.feature.product.ui.event.ProductEvent.ProductNavigation.NavigateBack
 import app.carbpeek.feature.product.ui.event.ProductEvent.ProductNavigation.NavigateToAddProduct
 import app.carbpeek.feature.product.ui.event.ProductEvent.ProductNavigation.NavigateToReport
@@ -407,6 +409,41 @@ class ProductViewModelTest {
     }
 
     @Test
+    fun `when a product is added to favourites then the phone vibrates once`() = runTest {
+        val viewModel = createViewModel()
+        val events = collectEvents(viewModel)
+
+        viewModel.onAction(ProductAction.OnFavouriteClicked)
+
+        assertEquals(1, favourites.added.size)
+        assertEquals(listOf<ProductEvent>(PerformHapticFeedback), events)
+    }
+
+    @Test
+    fun `when a product is already a favourite and is removed then the phone does not vibrate`() = runTest {
+        favourites.isFavouriteResult = Outcome.Success(true)
+        val viewModel = createViewModel()
+        val events = collectEvents(viewModel)
+
+        viewModel.onAction(ProductAction.OnFavouriteClicked)
+
+        assertEquals(1, favourites.removed.size)
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun `when adding to favourites fails then the phone does not vibrate`() = runTest {
+        favourites.updateResult = Outcome.Failure(AppError.Storage)
+        val viewModel = createViewModel()
+        val events = collectEvents(viewModel)
+
+        viewModel.onAction(ProductAction.OnFavouriteClicked)
+
+        assertEquals(AppError.Storage, errorReporter.reports.single().error)
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
     fun `when back is clicked then navigate back is emitted`() = runTest {
         val viewModel = createViewModel()
 
@@ -680,6 +717,12 @@ class ProductViewModelTest {
 
     private fun TestScope.collectMessages() {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { appEvents().events.toList(messages) }
+    }
+
+    private fun TestScope.collectEvents(viewModel: ProductViewModel): List<ProductEvent> {
+        val events = mutableListOf<ProductEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.events.toList(events) }
+        return events
     }
 
     private fun showProduct(viewModel: ProductViewModel): ProductContentState.ShowProduct =
