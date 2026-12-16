@@ -39,6 +39,7 @@ import app.carbpeek.feature.report.ui.event.ReportEvent
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateBack
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateToHome
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateToScan
+import app.carbpeek.feature.report.ui.state.DraftReportId
 import app.carbpeek.feature.report.ui.state.IssueReportState
 import app.carbpeek.feature.report.ui.state.IssueReportStateFactory
 import app.carbpeek.feature.report.ui.state.MAX_REPORT_PHOTOS
@@ -67,6 +68,8 @@ internal class IssueReportViewModel(
     private val errorReporter: ErrorReporter,
     private val applicationScope: CoroutineScope,
 ) : ViewModel() {
+
+    private val draftReportId = DraftReportId(savedStateHandle)
 
     private val statePrototype = MutableStateFlow(
         Prototype(
@@ -185,13 +188,15 @@ internal class IssueReportViewModel(
     private fun selectReason(reason: IssueReason) {
         if (!isEditing()) return
         val selected = reason.takeUnless { it == statePrototype.value.reason }
+        draftReportId.clear()
         savedStateHandle[KEY_REASON] = selected?.name
         statePrototype.update { it.copy(reason = selected) }
     }
 
     private fun changeDetails(details: String) {
-        if (!isEditing()) return
         val capped = details.take(MAX_DETAILS_LENGTH)
+        if (!isEditing() || capped == statePrototype.value.details) return
+        draftReportId.clear()
         savedStateHandle[KEY_DETAILS] = capped
         statePrototype.update { it.copy(details = capped) }
     }
@@ -199,12 +204,13 @@ internal class IssueReportViewModel(
     private fun selectExpectedRate(rate: DietRate) {
         if (!isEditing()) return
         val selected = rate.takeUnless { it == statePrototype.value.expectedRate }
+        draftReportId.clear()
         savedStateHandle[KEY_EXPECTED_RATE] = selected?.name
         statePrototype.update { it.copy(expectedRate = selected) }
     }
 
     private fun onSendClicked() {
-        if (!isEditing() || statePrototype.value.toReport() == null) return
+        if (!isEditing()) return
         appEvents send HideKeyboard
         send()
     }
@@ -228,6 +234,7 @@ internal class IssueReportViewModel(
     private fun attachPhoto(photo: ReportPhoto) {
         val photos = statePrototype.value.photos
         if (isEditing() && photos.size < MAX_REPORT_PHOTOS) {
+            draftReportId.clear()
             setPhotos(photos + photo)
         } else {
             deletePhotos(listOf(photo))
@@ -237,6 +244,7 @@ internal class IssueReportViewModel(
     private fun removePhoto(uri: String) {
         if (!isEditing()) return
         val photo = statePrototype.value.photos.find { it.uri == uri } ?: return
+        draftReportId.clear()
         setPhotos(statePrototype.value.photos - photo)
         deletePhotos(listOf(photo))
     }
@@ -256,7 +264,7 @@ internal class IssueReportViewModel(
     }
 
     private fun send() {
-        val report = statePrototype.value.toReport() ?: return
+        val report = statePrototype.value.toReport(id = draftReportId.getOrCreate()) ?: return
         setStatus(ReportStatus.SENDING)
         viewModelScope.launch {
             reports.submitIssue(report)

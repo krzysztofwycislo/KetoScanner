@@ -11,6 +11,7 @@ import app.carbpeek.feature.report.api.model.IssueReport
 import app.carbpeek.feature.report.api.model.ReportPhoto
 import app.carbpeek.feature.report.ui.capture.state.PhotoCaptureRequest
 import app.carbpeek.feature.report.ui.capture.state.PhotoSubject
+import kotlin.uuid.Uuid
 
 @Immutable
 internal data class IssueReportStatePrototype(
@@ -41,15 +42,16 @@ internal data class IssueReportStatePrototype(
         subject = if (effectiveReason == IssueReason.NUTRITION) PhotoSubject.NUTRITION_TABLE else PhotoSubject.LABEL,
     )
 
-    fun toReport(): IssueReport? {
+    fun toReport(id: Uuid): IssueReport? {
         if (dietPreferences == null) return null
         val reason = effectiveReason ?: return null
         return IssueReport(
+            id = id,
             barcode = barcode,
             reason = reason,
             details = details.trim(),
             expectedRate = expectedRate.takeIf { reason == IssueReason.RATING },
-            dietMode = dietMode,
+            dietMode = dietMode.takeIf { reason == IssueReason.RATING },
             photos = photos.takeIf { reason != IssueReason.RATING } ?: emptyList(),
         )
     }

@@ -27,6 +27,7 @@ import app.carbpeek.feature.report.api.model.IssueReport
 import app.carbpeek.feature.report.api.model.ReportPhoto
 import app.carbpeek.feature.report.ui.capture.PhotoCaptureResources
 import app.carbpeek.feature.report.ui.capture.event.PhotoCaptureAction.OnCameraChecked
+import app.carbpeek.feature.report.ui.capture.event.PhotoCaptureAction.OnCancelClicked
 import app.carbpeek.feature.report.ui.capture.event.PhotoCaptureAction.OnPictureSaved
 import app.carbpeek.feature.report.ui.capture.event.PhotoCaptureAction.OnShutterClicked
 import app.carbpeek.feature.report.ui.capture.event.PhotoCaptureAction.OnUsePhotoClicked
@@ -63,9 +64,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 class IssueReportViewModelTest {
 
@@ -197,14 +200,15 @@ class IssueReportViewModelTest {
         }
 
     @Test
-    fun `when send is clicked without a reason then nothing is sent`() = runTest {
-        val viewModel = createViewModel()
-        collectAppEvents()
+    fun `when send is clicked without a reason then nothing is sent and the status stays`() = runTest {
+        val handle = handle()
+        val viewModel = createViewModel(handle)
 
         viewModel.onAction(IssueReportAction.OnSendClicked)
 
         assertTrue(reports.submittedIssues.isEmpty())
-        assertTrue(appEventLog.isEmpty())
+        assertTrue(form(viewModel).isEditable)
+        assertNull(handle.get<String>(KEY_STATUS))
     }
 
     @Test
@@ -223,6 +227,7 @@ class IssueReportViewModelTest {
             assertEquals("SENT", handle.get<String>(KEY_STATUS))
             assertEquals(
                 IssueReport(
+                    id = savedReportId(handle),
                     barcode = Barcode(BARCODE),
                     reason = IssueReason.RATING,
                     details = "Plain milk",
@@ -237,12 +242,11 @@ class IssueReportViewModelTest {
     @Test
     fun `when there is no diet then the report has no diet mode and no expected rate`() = runTest {
         dietPreferences.preferences.value = DietPreferences.NoDiet
-        val viewModel = createViewModel(
-            handle(
-                KEY_REASON to IssueReason.RATING.name,
-                KEY_EXPECTED_RATE to DietRate.GOOD.name,
-            ),
+        val handle = handle(
+            KEY_REASON to IssueReason.RATING.name,
+            KEY_EXPECTED_RATE to DietRate.GOOD.name,
         )
+        val viewModel = createViewModel(handle)
 
         viewModel.onAction(IssueReportAction.OnSendClicked)
         assertTrue(reports.submittedIssues.isEmpty())
@@ -254,6 +258,7 @@ class IssueReportViewModelTest {
 
         assertEquals(
             IssueReport(
+                id = savedReportId(handle),
                 barcode = Barcode(BARCODE),
                 reason = IssueReason.NUTRITION,
                 details = "",
@@ -277,6 +282,7 @@ class IssueReportViewModelTest {
 
             dietPreferences.preferences.value = DietPreferences.NoDiet
 
+            assertTrue(form(viewModel).isEditable)
             assertTrue(form(viewModel).reasons.none { it.reason == IssueReason.RATING })
             assertEquals(IssueReason.NUTRITION, form(viewModel).reasons.single { it.isSelected }.reason)
         }
@@ -292,7 +298,7 @@ class IssueReportViewModelTest {
     }
 
     @Test
-    fun `when the reason changes away from rating then the expected rate is not sent`() = runTest {
+    fun `when the reason changes away from rating then the expected rate and the diet mode are not sent`() = runTest {
         val viewModel = createViewModel()
 
         viewModel.onAction(IssueReportAction.OnReasonClicked(IssueReason.RATING))
@@ -303,7 +309,96 @@ class IssueReportViewModelTest {
         val report = reports.submittedIssues.single()
         assertEquals(IssueReason.NUTRITION, report.reason)
         assertNull(report.expectedRate)
-        assertEquals(DietMode.KETO, report.dietMode)
+        assertNull(report.dietMode)
+    }
+
+    @Test
+    fun `when the reason is sent then only the rating reason has a diet mode`() = runTest {
+        IssueReason.entries.forEach { reason ->
+            createViewModel(handle(KEY_REASON to reason.name)).onAction(IssueReportAction.OnSendClicked)
+        }
+
+        assertEquals(
+            mapOf(
+                IssueReason.RATING to DietMode.KETO,
+                IssueReason.NUTRITION to null,
+                IssueReason.PRODUCT to null,
+                IssueReason.OTHER to null,
+            ),
+            reports.submittedIssues.associate { it.reason to it.dietMode },
+        )
+    }
+
+    @Test
+    fun `when a failed draft is restored after process death then it is sent with the same id`() = runTest {
+        reports.result = Outcome.Failure(AppError.Network)
+        val handle = handle(KEY_REASON to IssueReason.PRODUCT.name, KEY_PHOTOS to uris(PHOTO_1))
+        createViewModel(handle).onAction(IssueReportAction.OnSendClicked)
+
+        createViewModel(restored(handle)).onAction(IssueReportAction.OnTryAgainClicked)
+
+        assertEquals(2, reports.submittedIssues.size)
+        assertEquals(reports.submittedIssues[0], reports.submittedIssues[1])
+    }
+
+    @Test
+    fun `when the system closes the app while sending then the draft is sent with the same id`() = runTest {
+        reports.gate()
+        val handle = handle(KEY_REASON to IssueReason.PRODUCT.name)
+        createViewModel(handle).onAction(IssueReportAction.OnSendClicked)
+
+        createViewModel(restored(handle)).onAction(IssueReportAction.OnSendClicked)
+
+        assertEquals(2, reports.submittedIssues.size)
+        assertEquals(reports.submittedIssues[0].id, reports.submittedIssues[1].id)
+    }
+
+    @Test
+    fun `when a photo is missing after a restore then the report keeps its id`() = runTest {
+        reports.result = Outcome.Failure(AppError.Network)
+        val handle = handle(KEY_REASON to IssueReason.PRODUCT.name, KEY_PHOTOS to uris(PHOTO_1, PHOTO_2))
+        createViewModel(handle).onAction(IssueReportAction.OnSendClicked)
+        photoStore.existing = setOf(ReportPhoto(PHOTO_2))
+
+        createViewModel(restored(handle)).onAction(IssueReportAction.OnTryAgainClicked)
+
+        assertEquals(listOf(ReportPhoto(PHOTO_2)), reports.submittedIssues[1].photos)
+        assertEquals(reports.submittedIssues[0].id, reports.submittedIssues[1].id)
+    }
+
+    @Test
+    fun `when the user changes a failed report then it is sent with a new id`() = runTest {
+        val changes = listOf<(IssueReportViewModel) -> Unit>(
+            { it.onAction(IssueReportAction.OnReasonClicked(IssueReason.OTHER)) },
+            { it.onAction(IssueReportAction.OnDetailsChanged("Changed")) },
+            { it.onAction(IssueReportAction.OnRemovePhotoClicked(PHOTO_1)) },
+            { attachPhoto(it) },
+        )
+
+        changes.forEach { change ->
+            assertNewIdAfter(reason = IssueReason.PRODUCT, change = change)
+        }
+        assertNewIdAfter(reason = IssueReason.RATING) {
+            it.onAction(IssueReportAction.OnExpectedRateClicked(DietRate.GOOD))
+        }
+    }
+
+    @Test
+    fun `when nothing changes after a failure then sending from the form keeps the id`() = runTest {
+        reports.result = Outcome.Failure(AppError.Network)
+        val viewModel = createViewModel(
+            handle(KEY_REASON to IssueReason.OTHER.name, KEY_DETAILS to "a".repeat(1_000)),
+        )
+        viewModel.onAction(IssueReportAction.OnSendClicked)
+        viewModel.onAction(IssueReportAction.OnBackToReportClicked)
+
+        viewModel.onAction(IssueReportAction.OnDetailsChanged("a".repeat(1_001)))
+        viewModel.onAction(IssueReportAction.OnAddPhotoClicked)
+        viewModel.onAction(OnCapture(OnCancelClicked))
+        viewModel.onAction(IssueReportAction.OnSendClicked)
+
+        assertEquals(2, reports.submittedIssues.size)
+        assertEquals(reports.submittedIssues[0], reports.submittedIssues[1])
     }
 
     @Test
@@ -454,14 +549,10 @@ class IssueReportViewModelTest {
     fun `when a taken picture is used then it is attached and written to the handle`() = runTest {
         val handle = handle(KEY_PHOTOS to uris(PHOTO_1))
         val viewModel = createViewModel(handle)
-        viewModel.onAction(IssueReportAction.OnAddPhotoClicked)
-        viewModel.onAction(OnCapture(OnCameraChecked(check = GRANTED, hasTorch = false)))
-        viewModel.onAction(OnCapture(OnShutterClicked))
-        runCurrent()
-        val taken = photoStore.created.single()
 
-        viewModel.onAction(OnCapture(OnPictureSaved(taken.uri)))
-        viewModel.onAction(OnCapture(OnUsePhotoClicked))
+        attachPhoto(viewModel)
+
+        val taken = photoStore.created.single()
 
         assertEquals(listOf(PHOTO_1, taken.uri), form(viewModel).photos?.items?.map { it.uri })
         assertEquals(uris(PHOTO_1, taken.uri), handle.get<ArrayList<String>>(KEY_PHOTOS))
@@ -594,6 +685,35 @@ class IssueReportViewModelTest {
         assertEquals(listOf(ReportPhoto(PHOTO_1), ReportPhoto(PHOTO_2)), photoStore.deleted)
     }
 
+    private fun TestScope.assertNewIdAfter(reason: IssueReason, change: (IssueReportViewModel) -> Unit) {
+        reports.result = Outcome.Failure(AppError.Network)
+        val viewModel = createViewModel(handle(KEY_REASON to reason.name, KEY_PHOTOS to uris(PHOTO_1)))
+        viewModel.onAction(IssueReportAction.OnSendClicked)
+        viewModel.onAction(IssueReportAction.OnBackToReportClicked)
+
+        change(viewModel)
+        viewModel.onAction(IssueReportAction.OnSendClicked)
+
+        val (first, second) = reports.submittedIssues.takeLast(2)
+        assertNotEquals(first.copy(id = second.id), second)
+        assertNotEquals(first.id, second.id)
+    }
+
+    private fun TestScope.attachPhoto(viewModel: IssueReportViewModel) {
+        viewModel.onAction(IssueReportAction.OnAddPhotoClicked)
+        viewModel.onAction(OnCapture(OnCameraChecked(check = GRANTED, hasTorch = false)))
+        viewModel.onAction(OnCapture(OnShutterClicked))
+        runCurrent()
+        viewModel.onAction(OnCapture(OnPictureSaved(photoStore.created.last().uri)))
+        viewModel.onAction(OnCapture(OnUsePhotoClicked))
+    }
+
+    private fun savedReportId(handle: SavedStateHandle): Uuid =
+        Uuid.parse(assertNotNull(handle.get<String>(KEY_REPORT_ID)))
+
+    private fun restored(handle: SavedStateHandle): SavedStateHandle =
+        SavedStateHandle(handle.keys().associateWith { key -> handle.get<Any?>(key) })
+
     private fun TestScope.assertAddPhotoIgnored(viewModel: IssueReportViewModel) {
         collectAppEvents()
         val screenEvents = collectScreenEvents(viewModel)
@@ -672,6 +792,7 @@ class IssueReportViewModelTest {
         const val KEY_EXPECTED_RATE = "expectedRate"
         const val KEY_STATUS = "status"
         const val KEY_PHOTOS = "photos"
+        const val KEY_REPORT_ID = "reportId"
         const val KEY_CAPTURE_OPEN = "captureOpen"
         const val KEY_PREVIEW_PHOTO = "previewPhoto"
         const val PHOTO_1 = "file:///photos/1"

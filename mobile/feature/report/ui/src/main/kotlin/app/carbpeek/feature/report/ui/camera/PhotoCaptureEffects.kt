@@ -53,9 +53,7 @@ internal fun PhotoCaptureEffects(
             is TakePicture -> camera.takePicture(
                 file = event.uri.toUri().toFile(),
                 onSaved = { currentOnAction(OnPictureSaved(event.uri)) },
-                onFailed = { error ->
-                    currentOnAction(OnPictureFailed(uri = event.uri, error = AppError.Unknown(error)))
-                },
+                onFailed = { currentOnAction(OnPictureFailed(uri = event.uri, error = AppError.Storage)) },
             )
         }
     }

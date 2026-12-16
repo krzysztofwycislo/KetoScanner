@@ -34,6 +34,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 import app.carbpeek.feature.report.ui.state.IssueReportStatePrototype as Prototype
 
 class IssueReportStateFactoryTest {
@@ -233,7 +234,7 @@ class IssueReportStateFactoryTest {
             form.sendButton,
         )
         assertEquals(1, form.photos?.items?.size)
-        assertNull(prototype.toReport())
+        assertNull(prototype.toReport(id = Uuid.NIL))
     }
 
     @Test
@@ -242,7 +243,7 @@ class IssueReportStateFactoryTest {
             val prototype = prototype(reason = IssueReason.RATING, status = status).copy(dietPreferences = null)
 
             assertEquals(IssueReportContentState.InitialLoad, state(prototype).content)
-            assertNull(prototype.toReport())
+            assertNull(prototype.toReport(id = Uuid.NIL))
         }
         assertEquals(
             IssueReportContentState.Failed,

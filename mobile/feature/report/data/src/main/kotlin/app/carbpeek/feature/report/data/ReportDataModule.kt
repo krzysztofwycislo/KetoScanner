@@ -10,7 +10,15 @@ import org.koin.dsl.module
 import java.io.File
 
 val reportDataModule = module {
-    singleOf(::MockReportRepository) bind ReportRepository::class
+    singleOf(::InstallIdPersistenceImpl) bind InstallIdPersistence::class
+    singleOf(::ReportRepositoryImpl) bind ReportRepository::class
+    single<PhotoEncoder> {
+        CoilPhotoEncoder(
+            context = androidContext(),
+            imageLoader = get(),
+            dispatchers = get(),
+        )
+    }
     single<ReportPhotoStore> {
         val context = androidContext()
         ReportPhotoStoreImpl(

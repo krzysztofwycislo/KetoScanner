@@ -46,9 +46,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 class MissingProductViewModelTest {
 
@@ -193,6 +195,7 @@ class MissingProductViewModelTest {
             assertEquals(MissingProductContentState.Sent, viewModel.state.value.content)
             assertEquals(
                 MissingProductReport(
+                    id = Uuid.parse(assertNotNull(handle.get<String>(KEY_REPORT_ID))),
                     barcode = Barcode(BARCODE),
                     front = ReportPhoto(PHOTO_1),
                     nutritionTable = ReportPhoto(PHOTO_2),
@@ -243,6 +246,75 @@ class MissingProductViewModelTest {
         assertEquals(2, reports.submittedMissingProducts.size)
         assertEquals(reports.submittedMissingProducts[0], reports.submittedMissingProducts[1])
         assertEquals(MissingProductContentState.Sent, viewModel.state.value.content)
+    }
+
+    @Test
+    fun `when a failed draft is restored after process death then it is sent with the same id`() = runTest {
+        reports.result = Outcome.Failure(AppError.Network)
+        val handle = handle(*readyPhotos())
+        createViewModel(handle).onAction(MissingProductAction.OnSendClicked)
+
+        createViewModel(restored(handle)).onAction(MissingProductAction.OnTryAgainClicked)
+
+        assertEquals(2, reports.submittedMissingProducts.size)
+        assertEquals(reports.submittedMissingProducts[0], reports.submittedMissingProducts[1])
+    }
+
+    @Test
+    fun `when the system closes the app while sending then the draft is sent with the same id`() = runTest {
+        reports.gate()
+        val handle = handle(*readyPhotos())
+        createViewModel(handle).onAction(MissingProductAction.OnSendClicked)
+
+        createViewModel(restored(handle)).onAction(MissingProductAction.OnSendClicked)
+
+        assertEquals(2, reports.submittedMissingProducts.size)
+        assertEquals(reports.submittedMissingProducts[0], reports.submittedMissingProducts[1])
+    }
+
+    @Test
+    fun `when a photo is missing after a restore then the report keeps its id`() = runTest {
+        reports.result = Outcome.Failure(AppError.Network)
+        val handle = handle(*readyPhotos(), KEY_PHOTO_INGREDIENTS to PHOTO_3)
+        createViewModel(handle).onAction(MissingProductAction.OnSendClicked)
+        photoStore.existing = setOf(ReportPhoto(PHOTO_1), ReportPhoto(PHOTO_2))
+
+        createViewModel(restored(handle)).onAction(MissingProductAction.OnTryAgainClicked)
+
+        assertNull(reports.submittedMissingProducts[1].ingredients)
+        assertEquals(reports.submittedMissingProducts[0].id, reports.submittedMissingProducts[1].id)
+    }
+
+    @Test
+    fun `when a photo is taken again or added after a failure then the report has a new id`() = runTest {
+        listOf(PhotoSlot.FRONT, PhotoSlot.INGREDIENTS).forEach { slot ->
+            reports.result = Outcome.Failure(AppError.Network)
+            val viewModel = createViewModel(handle(*readyPhotos()))
+            viewModel.onAction(MissingProductAction.OnSendClicked)
+            viewModel.onAction(MissingProductAction.OnBackToReportClicked)
+
+            takePhoto(viewModel, slot)
+            viewModel.onAction(MissingProductAction.OnSendClicked)
+
+            val (first, second) = reports.submittedMissingProducts.takeLast(2)
+            assertNotEquals(first.copy(id = second.id), second)
+            assertNotEquals(first.id, second.id)
+        }
+    }
+
+    @Test
+    fun `when the capture is cancelled after a failure then the report keeps its id`() = runTest {
+        reports.result = Outcome.Failure(AppError.Network)
+        val viewModel = createViewModel(handle(*readyPhotos()))
+        viewModel.onAction(MissingProductAction.OnSendClicked)
+        viewModel.onAction(MissingProductAction.OnBackToReportClicked)
+
+        viewModel.onAction(OnSlotClicked(PhotoSlot.FRONT))
+        viewModel.onAction(OnCapture(OnCancelClicked))
+        viewModel.onAction(MissingProductAction.OnSendClicked)
+
+        assertEquals(2, reports.submittedMissingProducts.size)
+        assertEquals(reports.submittedMissingProducts[0], reports.submittedMissingProducts[1])
     }
 
     @Test
@@ -397,6 +469,9 @@ class MissingProductViewModelTest {
         return taken.uri
     }
 
+    private fun restored(handle: SavedStateHandle): SavedStateHandle =
+        SavedStateHandle(handle.keys().associateWith { key -> handle.get<Any?>(key) })
+
     private fun TestScope.createViewModel(handle: SavedStateHandle = handle()): MissingProductViewModel =
         MissingProductViewModel(
             route = ReportRoute(barcode = BARCODE, kind = ReportKind.MISSING_PRODUCT),
@@ -426,6 +501,7 @@ class MissingProductViewModelTest {
         const val KEY_PHOTO_INGREDIENTS = "photo_INGREDIENTS"
         const val KEY_CAPTURE_SLOT = "captureSlot"
         const val KEY_STATUS = "status"
+        const val KEY_REPORT_ID = "reportId"
         const val KEY_CAPTURE_OPEN = "captureOpen"
         const val KEY_PREVIEW_PHOTO = "previewPhoto"
         const val PHOTO_1 = "file:///photos/1"

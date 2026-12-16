@@ -2,6 +2,8 @@ package app.carbpeek.di
 
 import app.carbpeek.BuildConfig
 import app.carbpeek.carbpeekapi.CarbPeekProductSource
+import app.carbpeek.carbpeekapi.CarbPeekReportApi
+import app.carbpeek.carbpeekapi.CarbPeekReportApiImpl
 import app.carbpeek.carbpeekapi.createCarbPeekHttpClient
 import app.carbpeek.core.common.APPLICATION_SCOPE
 import app.carbpeek.core.common.AppDispatchers
@@ -38,6 +40,7 @@ import kotlin.time.Clock
 private const val OPEN_FOOD_FACTS_APP_NAME = "CarbPeek"
 private const val OPEN_FOOD_FACTS_CONTACT = "support@carbpeek.app"
 private const val IMAGE_HTTP_CLIENT = "imageHttpClient"
+private const val CARBPEEK_HTTP_CLIENT = "carbPeekHttpClient"
 
 val appModules = module {
     // coroutines
@@ -95,15 +98,26 @@ val appModules = module {
         )
     }
 
+    // our server
+    single(named(CARBPEEK_HTTP_CLIENT)) {
+        createCarbPeekHttpClient(
+            engine = get(),
+            baseUrl = BuildConfig.SERVER_URL,
+            userAgent = "CarbPeek/${BuildConfig.VERSION_NAME}",
+            appVersionCode = BuildConfig.VERSION_CODE,
+        )
+    }
+    single<CarbPeekReportApi> {
+        CarbPeekReportApiImpl(
+            client = get(named(CARBPEEK_HTTP_CLIENT)),
+            dispatchers = get(),
+        )
+    }
+
     // product sources
     single {
         CarbPeekProductSource(
-            client = createCarbPeekHttpClient(
-                engine = get(),
-                baseUrl = BuildConfig.SERVER_URL,
-                userAgent = "CarbPeek/${BuildConfig.VERSION_NAME}",
-                appVersionCode = BuildConfig.VERSION_CODE,
-            ),
+            client = get(named(CARBPEEK_HTTP_CLIENT)),
             dispatchers = get(),
         )
     }

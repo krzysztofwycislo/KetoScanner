@@ -28,6 +28,7 @@ import app.carbpeek.feature.report.ui.event.ReportEvent
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateBack
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateToHome
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateToScan
+import app.carbpeek.feature.report.ui.state.DraftReportId
 import app.carbpeek.feature.report.ui.state.MissingProductState
 import app.carbpeek.feature.report.ui.state.MissingProductStateFactory
 import app.carbpeek.feature.report.ui.state.PhotoSlot
@@ -54,6 +55,8 @@ internal class MissingProductViewModel(
     private val errorReporter: ErrorReporter,
     private val applicationScope: CoroutineScope,
 ) : ViewModel() {
+
+    private val draftReportId = DraftReportId(savedStateHandle)
 
     private val statePrototype = MutableStateFlow(
         Prototype(
@@ -142,6 +145,7 @@ internal class MissingProductViewModel(
         }
         val prototype = statePrototype.value
         val replaced = prototype.slotPhotos[prototype.captureSlot]
+        draftReportId.clear()
         setSlotPhotos(prototype.slotPhotos + (prototype.captureSlot to photo))
         if (replaced != null && replaced != photo) {
             deletePhotos(listOf(replaced))
@@ -149,7 +153,7 @@ internal class MissingProductViewModel(
     }
 
     private fun onSendClicked() {
-        if (!isEditing() || statePrototype.value.toReport() == null) return
+        if (!isEditing() || !statePrototype.value.canSend) return
         send()
     }
 
@@ -164,7 +168,7 @@ internal class MissingProductViewModel(
     }
 
     private fun send() {
-        val report = statePrototype.value.toReport() ?: return
+        val report = statePrototype.value.toReport(id = draftReportId.getOrCreate()) ?: return
         setStatus(ReportStatus.SENDING)
         viewModelScope.launch {
             reports.submitMissingProduct(report)
