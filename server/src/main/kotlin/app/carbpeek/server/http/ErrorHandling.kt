@@ -2,10 +2,8 @@ package app.carbpeek.server.http
 
 import app.carbpeek.server.common.ServerError
 import app.carbpeek.shared.contract.ApiError
-import app.carbpeek.shared.contract.ApiJson
 import app.carbpeek.shared.contract.ErrorCode
 import app.carbpeek.shared.contract.ErrorEnvelope
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
@@ -18,7 +16,6 @@ import io.ktor.server.plugins.UnsupportedMediaTypeException
 import io.ktor.server.plugins.callid.callId
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.header
-import io.ktor.server.response.respondText
 import kotlin.math.ceil
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
@@ -42,8 +39,9 @@ internal fun Application.installErrorHandling() {
     val logger = log
     install(StatusPages) {
         status(HttpStatusCode.NotFound) { call, status ->
-            call.respondError(
-                ErrorReply(
+            respondError(
+                call = call,
+                reply = ErrorReply(
                     status = status,
                     code = ErrorCode.NOT_FOUND,
                     message = "Not found",
@@ -55,8 +53,9 @@ internal fun Application.installErrorHandling() {
             HttpStatusCode.NotAcceptable,
             HttpStatusCode.UnsupportedMediaType,
         ) { call, status ->
-            call.respondError(
-                ErrorReply(
+            respondError(
+                call = call,
+                reply = ErrorReply(
                     status = status,
                     code = ErrorCode.INVALID_REQUEST,
                     message = "Invalid request",
@@ -64,8 +63,9 @@ internal fun Application.installErrorHandling() {
             )
         }
         status(HttpStatusCode.TooManyRequests) { call, status ->
-            call.respondError(
-                ErrorReply(
+            respondError(
+                call = call,
+                reply = ErrorReply(
                     status = status,
                     code = ErrorCode.RATE_LIMITED,
                     message = "Too many requests",
@@ -73,11 +73,12 @@ internal fun Application.installErrorHandling() {
             )
         }
         exception<ErrorResponseException> { call, cause ->
-            call.respondError(cause)
+            respondError(call = call, cause = cause)
         }
         exception<BadRequestException> { call, _ ->
-            call.respondError(
-                ErrorReply(
+            respondError(
+                call = call,
+                reply = ErrorReply(
                     status = HttpStatusCode.BadRequest,
                     code = ErrorCode.INVALID_REQUEST,
                     message = "Invalid request",
@@ -85,8 +86,9 @@ internal fun Application.installErrorHandling() {
             )
         }
         exception<UnsupportedMediaTypeException> { call, _ ->
-            call.respondError(
-                ErrorReply(
+            respondError(
+                call = call,
+                reply = ErrorReply(
                     status = HttpStatusCode.UnsupportedMediaType,
                     code = ErrorCode.INVALID_REQUEST,
                     message = "Invalid request",
@@ -94,8 +96,9 @@ internal fun Application.installErrorHandling() {
             )
         }
         exception<PayloadTooLargeException> { call, _ ->
-            call.respondError(
-                ErrorReply(
+            respondError(
+                call = call,
+                reply = ErrorReply(
                     status = HttpStatusCode.PayloadTooLarge,
                     code = ErrorCode.PAYLOAD_TOO_LARGE,
                     message = "Payload too large",
@@ -103,8 +106,9 @@ internal fun Application.installErrorHandling() {
             )
         }
         exception<UpgradeRequiredException> { call, _ ->
-            call.respondError(
-                ErrorReply(
+            respondError(
+                call = call,
+                reply = ErrorReply(
                     status = HttpStatusCode.UpgradeRequired,
                     code = ErrorCode.UPGRADE_REQUIRED,
                     message = "Upgrade required",
@@ -113,8 +117,9 @@ internal fun Application.installErrorHandling() {
         }
         exception<Throwable> { call, cause ->
             logger.error("Unhandled exception", cause)
-            call.respondError(
-                ErrorReply(
+            respondError(
+                call = call,
+                reply = ErrorReply(
                     status = HttpStatusCode.InternalServerError,
                     code = ErrorCode.INTERNAL,
                     message = "Internal error",
@@ -124,18 +129,25 @@ internal fun Application.installErrorHandling() {
     }
 }
 
-internal fun ApplicationCall.setRetryAfter(wait: Duration) {
+internal fun setRetryAfter(
+    call: ApplicationCall,
+    wait: Duration,
+) {
     val seconds = ceil(wait.toDouble(DurationUnit.SECONDS)).toLong().coerceAtLeast(1)
-    response.header(name = HttpHeaders.RetryAfter, value = seconds)
+    call.response.header(name = HttpHeaders.RetryAfter, value = seconds)
 }
 
-private suspend fun ApplicationCall.respondError(cause: ErrorResponseException) {
+private suspend fun respondError(
+    call: ApplicationCall,
+    cause: ErrorResponseException,
+) {
     val error = cause.error
     if (error is ServerError.Unavailable) {
-        setRetryAfter(error.retryAfter)
+        setRetryAfter(call = call, wait = error.retryAfter)
     }
     respondError(
-        ErrorReply(
+        call = call,
+        reply = ErrorReply(
             status = when (error) {
                 ServerError.NotFound -> HttpStatusCode.NotFound
                 ServerError.InvalidRequest -> HttpStatusCode.BadRequest
@@ -154,18 +166,22 @@ private suspend fun ApplicationCall.respondError(cause: ErrorResponseException) 
     )
 }
 
-private suspend fun ApplicationCall.respondError(reply: ErrorReply) {
+private suspend fun respondError(
+    call: ApplicationCall,
+    reply: ErrorReply,
+) {
     val envelope = ErrorEnvelope(
         error = ApiError(
             code = reply.code,
             message = reply.message,
-            requestId = callId,
+            requestId = call.callId,
         ),
     )
-    response.header(name = HttpHeaders.CacheControl, value = reply.cacheControl)
-    respondText(
-        text = ApiJson.encodeToString(serializer = ErrorEnvelope.serializer(), value = envelope),
-        contentType = ContentType.Application.Json,
+    respondJson(
+        call = call,
+        serializer = ErrorEnvelope.serializer(),
+        value = envelope,
         status = reply.status,
+        cacheControl = reply.cacheControl,
     )
 }

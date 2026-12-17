@@ -9,6 +9,7 @@ private const val DEV_PHOTOS_ENDPOINT = "http://localhost:9090"
 private const val DEV_PHOTOS_BUCKET = "dev-report-photos"
 private const val DEV_PHOTOS_CREDENTIAL = "dev"
 private val REPORT_UPLOAD_TIME_LIMIT = 120.seconds
+private const val BYTES_PER_GB = 1_000_000_000L
 private const val OFF_FULL_EXPORT_URL = "https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz"
 private const val OFF_DAILY_INDEX_URL = "https://static.openfoodfacts.org/data/delta/index.txt"
 
@@ -47,7 +48,7 @@ internal class EnvironmentReader(
         DatabaseConfig(
             url = connection(name = "DB_URL", devDefault = DEV_DB_URL, isDev = isDev),
             user = connection(name = "DB_USER", devDefault = DEV_DB_CREDENTIAL, isDev = isDev),
-            password = connection(name = "DB_PASSWORD", devDefault = DEV_DB_CREDENTIAL, isDev = isDev),
+            password = Secret(connection(name = "DB_PASSWORD", devDefault = DEV_DB_CREDENTIAL, isDev = isDev)),
             poolSize = int(name = "DB_POOL_SIZE", default = 10),
         )
 
@@ -80,18 +81,15 @@ internal class EnvironmentReader(
         ReportConfig(
             endpoint = connection(name = "REPORT_PHOTOS_ENDPOINT", devDefault = DEV_PHOTOS_ENDPOINT, isDev = isDev),
             bucket = connection(name = "REPORT_PHOTOS_BUCKET", devDefault = DEV_PHOTOS_BUCKET, isDev = isDev),
-            accessKey = connection(
-                name = "REPORT_PHOTOS_ACCESS_KEY",
-                devDefault = DEV_PHOTOS_CREDENTIAL,
-                isDev = isDev,
+            accessKey = Secret(
+                connection(name = "REPORT_PHOTOS_ACCESS_KEY", devDefault = DEV_PHOTOS_CREDENTIAL, isDev = isDev),
             ),
-            secretKey = connection(
-                name = "REPORT_PHOTOS_SECRET_KEY",
-                devDefault = DEV_PHOTOS_CREDENTIAL,
-                isDev = isDev,
+            secretKey = Secret(
+                connection(name = "REPORT_PHOTOS_SECRET_KEY", devDefault = DEV_PHOTOS_CREDENTIAL, isDev = isDev),
             ),
-            perHourPerIp = positiveInt(name = "REPORTS_PER_HOUR_PER_IP", default = 20),
-            perHour = positiveInt(name = "REPORTS_PER_HOUR", default = 200),
+            perHourPerIp = positiveInt(name = "REPORTS_PER_HOUR_PER_IP", default = 10),
+            perHour = positiveInt(name = "REPORTS_PER_HOUR", default = 50),
+            maxStoredPhotoBytes = positiveInt(name = "REPORT_PHOTOS_MAX_GB", default = 50) * BYTES_PER_GB,
             uploadTimeLimit = REPORT_UPLOAD_TIME_LIMIT,
         )
 

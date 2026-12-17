@@ -9,6 +9,7 @@ import app.carbpeek.server.config.HttpConfig
 import app.carbpeek.server.config.MetaConfig
 import app.carbpeek.server.config.ProductConfig
 import app.carbpeek.server.config.ProductImportConfig
+import app.carbpeek.server.config.Secret
 import app.carbpeek.server.config.configModule
 import app.carbpeek.server.db.DatabaseHealthCheck
 import app.carbpeek.server.product.LookedUpProduct
@@ -51,7 +52,7 @@ class ApplicationTest {
         database = DatabaseConfig(
             url = "jdbc:postgresql://127.0.0.1:1/none",
             user = "none",
-            password = "none",
+            password = Secret("none"),
             poolSize = 1,
         ),
         meta = MetaConfig(serverVersion = "1.4.0", minSupportedVersionCode = 42),

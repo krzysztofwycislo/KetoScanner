@@ -10,6 +10,7 @@ import app.carbpeek.server.module
 import app.carbpeek.server.product.LookedUpProduct
 import app.carbpeek.server.product.ProductLookup
 import app.carbpeek.server.report.FakeReportService
+import app.carbpeek.server.report.ReportPhoto
 import app.carbpeek.server.report.ReportService
 import app.carbpeek.server.report.TEST_JPEG
 import app.carbpeek.server.report.createJpeg
@@ -56,6 +57,9 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
@@ -64,6 +68,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -111,7 +116,9 @@ class ReportRoutesTest {
 
             val report = service.reports.single()
             assertEquals(expected = HttpStatusCode.Created, actual = response.status)
-            assertEquals(expected = ReportResponse(id = id), actual = decodeReport(response))
+            assertEquals(expected = """{"id":"$id"}""", actual = response.bodyAsText())
+            assertEquals(expected = "application/json", actual = response.headers[HttpHeaders.ContentType])
+            assertNull(response.headers[HttpHeaders.CacheControl])
             assertEquals(expected = id, actual = report.id)
             assertEquals(expected = "ISSUE", actual = report.kind)
             assertEquals(expected = "3017620422003", actual = report.barcode)
@@ -258,6 +265,30 @@ class ReportRoutesTest {
         }
 
     @Test
+    fun `when two reports are read at the same time then each keeps its own fields and photos`() =
+        testServer {
+            val other = minimalIssue.copy(id = Uuid.random())
+            val started = MutableStateFlow(0)
+
+            coroutineScope {
+                listOf(
+                    slowForm(request = issue, photo = ReportParts.PHOTO_1, started = started),
+                    slowForm(request = other, photo = ReportParts.PHOTO_2, started = started),
+                ).map { form -> async { sendBody(form) } }
+                    .awaitAll()
+                    .forEach { assertEquals(expected = HttpStatusCode.Created, actual = it.status) }
+            }
+
+            assertEquals(
+                expected = mapOf(
+                    id to listOf("3017620422003", ReportParts.PHOTO_1),
+                    other.id to listOf("04963406", ReportParts.PHOTO_2),
+                ),
+                actual = service.reports.associate { it.id to listOf(it.barcode) + it.photos.map(ReportPhoto::name) },
+            )
+        }
+
+    @Test
     fun `when reports were refused or not stored then their places are free again`() =
         testServer {
             repeat(PARALLEL_UPLOADS + 1) {
@@ -294,7 +325,7 @@ class ReportRoutesTest {
                     coroutineScope {
                         val reading = launch {
                             try {
-                                call.receiveReportForm(timeLimit = 120.seconds)
+                                ReportFormReader(timeLimit = 120.seconds).read(call)
                             } catch (e: Throwable) {
                                 failure.complete(e)
                                 throw e
@@ -496,6 +527,28 @@ class ReportRoutesTest {
         }
     }
 
+    private fun slowForm(
+        request: ReportRequest,
+        photo: String,
+        started: MutableStateFlow<Int>,
+    ): OutgoingContent {
+        val report = rawForm(encode(request)).removeSuffix("--\r\n")
+        val start = "$report\r\nContent-Disposition: form-data; name=$photo; filename=a.jpg\r\n\r\n".toByteArray()
+        val end = TEST_JPEG + "\r\n--cut--\r\n".toByteArray()
+        return ChannelWriterContent(
+            body = {
+                writeFully(start)
+                flush()
+                started.update { it + 1 }
+                started.first { it == 2 }
+                delay(200.milliseconds)
+                writeFully(end)
+            },
+            contentType = formType,
+            contentLength = (start.size + end.size).toLong(),
+        )
+    }
+
     private fun stalledForm(): OutgoingContent =
         ChannelWriterContent(
             body = {
@@ -614,6 +667,7 @@ class ReportRoutesTest {
     ) {
         assertEquals(expected = status, actual = this.status, message = case)
         assertEquals(expected = code, actual = decodeError(this).code, message = case)
+        assertEquals(expected = "application/json", actual = headers[HttpHeaders.ContentType], message = case)
         assertEquals(expected = listOf("no-store"), actual = headers.getAll(HttpHeaders.CacheControl), message = case)
         assertEquals(expected = emptyList(), actual = service.reports, message = case)
     }

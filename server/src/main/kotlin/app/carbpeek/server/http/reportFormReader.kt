@@ -12,6 +12,7 @@ import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.ContentTransformationException
 import io.ktor.server.plugins.PayloadTooLargeException
 import io.ktor.server.plugins.UnsupportedMediaTypeException
+import io.ktor.server.request.ApplicationRequest
 import io.ktor.server.request.contentLength
 import io.ktor.server.request.contentType
 import io.ktor.server.request.receiveMultipart
@@ -30,37 +31,41 @@ internal class ReportForm(
     val photos: Map<String, ByteArray>,
 )
 
-internal suspend fun ApplicationCall.receiveReportForm(timeLimit: Duration): ReportForm =
-    catching(onFailure = { e -> throw e.withoutContent() }) {
-        requireForm()
-        requireAllowedLength()
-        val form = withTimeoutOrNull(timeLimit) {
-            ReportFormReader(receiveMultipart(formFieldLimit = MAX_BODY_BYTES)).read()
+internal class ReportFormReader(
+    private val timeLimit: Duration,
+) {
+    suspend fun read(call: ApplicationCall): ReportForm =
+        catching(onFailure = { e -> throw withoutContent(e) }) {
+            requireForm(call.request)
+            requireAllowedLength(call.request)
+            val form = withTimeoutOrNull(timeLimit) {
+                FormPartsReader(call.receiveMultipart(formFieldLimit = MAX_BODY_BYTES)).read()
+            }
+            requireNotNull(form)
         }
-        requireNotNull(form)
+
+    private fun withoutContent(error: Exception): Exception =
+        when (error) {
+            is ContentTransformationException -> error
+            else -> BadRequestException("Invalid report")
+        }
+
+    private fun requireForm(request: ApplicationRequest) {
+        val contentType = request.contentType()
+        if (!contentType.match(ContentType.MultiPart.FormData)) {
+            throw UnsupportedMediaTypeException(contentType)
+        }
     }
 
-private fun Exception.withoutContent(): Exception =
-    when (this) {
-        is ContentTransformationException -> this
-        else -> BadRequestException("Invalid report")
-    }
-
-private fun ApplicationCall.requireForm() {
-    val contentType = request.contentType()
-    if (!contentType.match(ContentType.MultiPart.FormData)) {
-        throw UnsupportedMediaTypeException(contentType)
+    private fun requireAllowedLength(request: ApplicationRequest) {
+        val length = requireNotNull(request.contentLength())
+        if (length > MAX_BODY_BYTES) {
+            throw PayloadTooLargeException(MAX_BODY_BYTES)
+        }
     }
 }
 
-private fun ApplicationCall.requireAllowedLength() {
-    val length = requireNotNull(request.contentLength())
-    if (length > MAX_BODY_BYTES) {
-        throw PayloadTooLargeException(MAX_BODY_BYTES)
-    }
-}
-
-private class ReportFormReader(
+private class FormPartsReader(
     private val multipart: MultiPartData,
 ) {
     private var request: ReportRequest? = null

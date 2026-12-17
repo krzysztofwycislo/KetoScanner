@@ -19,18 +19,18 @@ class ReportCleanerTest {
     private val cleaner = ReportCleaner(repository = repository, clock = clock)
 
     @Test
-    fun `when the server runs then reports older than 300 days are deleted at start and every day`() =
+    fun `when the server runs then reports older than 60 days are deleted at start and every day`() =
         runTest {
             backgroundScope.launch { cleaner.run() }
             runCurrent()
-            assertEquals(expected = listOf(start - 300.days), actual = repository.deleteLimits)
+            assertEquals(expected = listOf(start - 60.days), actual = repository.deleteLimits)
 
             clock.now = start + 1.days
             advanceTimeBy(23.hours)
             assertEquals(expected = 1, actual = repository.deleteLimits.size)
             advanceTimeBy(2.hours)
 
-            assertEquals(expected = listOf(start - 300.days, start - 299.days), actual = repository.deleteLimits)
+            assertEquals(expected = listOf(start - 60.days, start - 59.days), actual = repository.deleteLimits)
         }
 
     @Test

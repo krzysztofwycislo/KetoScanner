@@ -13,6 +13,8 @@ internal class FakeReportRepository : ReportRepository {
 
     override suspend fun exists(id: Uuid): Outcome<Boolean> = answer { saved.any { it.id == id } }
 
+    override suspend fun storedPhotoBytes(): Outcome<Long> = answer { saved.sumOf { it.photoBytes } }
+
     override suspend fun save(report: Report): Outcome<Unit> = answer { saved += report }
 
     override suspend fun deleteOlderThan(limit: Instant): Outcome<Int> {

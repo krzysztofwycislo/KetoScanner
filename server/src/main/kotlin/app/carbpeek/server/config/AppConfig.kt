@@ -26,11 +26,9 @@ enum class Environment {
 data class DatabaseConfig(
     val url: String,
     val user: String,
-    val password: String,
+    val password: Secret,
     val poolSize: Int,
-) {
-    override fun toString(): String = "DatabaseConfig(url=$url, user=$user, password=***, poolSize=$poolSize)"
-}
+)
 
 data class MetaConfig(
     val serverVersion: String,
@@ -51,16 +49,13 @@ data class ProductImportConfig(
 data class ReportConfig(
     val endpoint: String,
     val bucket: String,
-    val accessKey: String,
-    val secretKey: String,
+    val accessKey: Secret,
+    val secretKey: Secret,
     val perHourPerIp: Int,
     val perHour: Int,
+    val maxStoredPhotoBytes: Long,
     val uploadTimeLimit: Duration,
-) {
-    override fun toString(): String =
-        "ReportConfig(endpoint=$endpoint, bucket=$bucket, accessKey=***, secretKey=***, " +
-            "perHourPerIp=$perHourPerIp, perHour=$perHour, uploadTimeLimit=$uploadTimeLimit)"
-}
+)
 
 data class HttpConfig(
     val productRequestsPerMinutePerIp: Int,

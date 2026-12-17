@@ -4,16 +4,11 @@ import app.carbpeek.server.common.Outcome
 import app.carbpeek.server.common.ServerError
 import app.carbpeek.server.product.LookedUpProduct
 import app.carbpeek.server.product.ProductLookup
-import app.carbpeek.shared.contract.ApiJson
 import app.carbpeek.shared.contract.ApiPaths
 import app.carbpeek.shared.contract.ProductResponse
 import app.carbpeek.shared.contract.normalizeBarcode
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.plugins.ratelimit.rateLimit
-import io.ktor.server.response.header
-import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 
@@ -28,25 +23,28 @@ internal fun Route.productRoutes(lookup: ProductLookup) {
             val barcode = call.parameters[BARCODE]?.let(::normalizeBarcode)
                 ?: throw ServerError.InvalidRequest.toException()
             when (val outcome = lookup.find(barcode)) {
-                is Outcome.Success -> call.respondProduct(outcome.value)
+                is Outcome.Success -> respondProduct(call = call, found = outcome.value)
                 is Outcome.Failure -> throw outcome.error.toException()
             }
         }
     }
 }
 
-private suspend fun ApplicationCall.respondProduct(found: LookedUpProduct) {
-    val json = ApiJson.encodeToString(
-        serializer = ProductResponse.serializer(),
-        value = found.product.toResponse(),
-    )
+private suspend fun respondProduct(
+    call: ApplicationCall,
+    found: LookedUpProduct,
+) {
     val cacheControl = if (found.isStale) {
         STALE_CACHE
     } else {
         FRESH_CACHE
     }
-    response.header(name = HttpHeaders.CacheControl, value = cacheControl)
-    respondText(text = json, contentType = ContentType.Application.Json)
+    respondJson(
+        call = call,
+        serializer = ProductResponse.serializer(),
+        value = found.product.toResponse(),
+        cacheControl = cacheControl,
+    )
 }
 
 private fun ServerError.toException(): ErrorResponseException =

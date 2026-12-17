@@ -13,4 +13,7 @@ internal data class Report(
     val photos: List<ReportPhoto>,
     val installId: Uuid,
     val appVersionCode: Int?,
-)
+) {
+    val photoBytes: Long
+        get() = photos.sumOf { it.jpeg.size.toLong() }
+}

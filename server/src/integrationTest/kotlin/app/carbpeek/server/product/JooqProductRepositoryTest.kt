@@ -3,6 +3,7 @@ package app.carbpeek.server.product
 import app.carbpeek.server.common.Outcome
 import app.carbpeek.server.common.ServerError
 import app.carbpeek.server.config.DatabaseConfig
+import app.carbpeek.server.config.Secret
 import app.carbpeek.server.db.Database
 import app.carbpeek.server.db.PostgresTestDatabase
 import app.carbpeek.server.db.createDataSource
@@ -268,7 +269,7 @@ class JooqProductRepositoryTest {
         val config = DatabaseConfig(
             url = "jdbc:postgresql://127.0.0.1:1/none",
             user = "none",
-            password = "none",
+            password = Secret("none"),
             poolSize = 1,
         )
         createDataSource(config).use { dataSource ->

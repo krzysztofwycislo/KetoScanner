@@ -22,7 +22,7 @@ class AppConfigTest {
                 database = DatabaseConfig(
                     url = "jdbc:postgresql://localhost:5432/carbpeek",
                     user = "carbpeek",
-                    password = "carbpeek",
+                    password = Secret("carbpeek"),
                     poolSize = 10,
                 ),
                 meta = MetaConfig(serverVersion = "dev", minSupportedVersionCode = 0),
@@ -39,10 +39,11 @@ class AppConfigTest {
                 report = ReportConfig(
                     endpoint = "http://localhost:9090",
                     bucket = "dev-report-photos",
-                    accessKey = "dev",
-                    secretKey = "dev",
-                    perHourPerIp = 20,
-                    perHour = 200,
+                    accessKey = Secret("dev"),
+                    secretKey = Secret("dev"),
+                    perHourPerIp = 10,
+                    perHour = 50,
+                    maxStoredPhotoBytes = 50_000_000_000,
                     uploadTimeLimit = 120.seconds,
                 ),
             ),
@@ -74,6 +75,7 @@ class AppConfigTest {
             "REPORT_PHOTOS_SECRET_KEY" to "s3cret",
             "REPORTS_PER_HOUR_PER_IP" to "3",
             "REPORTS_PER_HOUR" to "40",
+            "REPORT_PHOTOS_MAX_GB" to "7",
         )
 
         val config = AppConfig.fromEnvironment(env)
@@ -85,7 +87,7 @@ class AppConfigTest {
                 database = DatabaseConfig(
                     url = "jdbc:postgresql://db:5432/prod",
                     user = "server",
-                    password = "s3cret",
+                    password = Secret("s3cret"),
                     poolSize = 4,
                 ),
                 meta = MetaConfig(serverVersion = "1.2.3", minSupportedVersionCode = 12),
@@ -102,10 +104,11 @@ class AppConfigTest {
                 report = ReportConfig(
                     endpoint = "https://storage.example.org",
                     bucket = "photos",
-                    accessKey = "acc3ss",
-                    secretKey = "s3cret",
+                    accessKey = Secret("acc3ss"),
+                    secretKey = Secret("s3cret"),
                     perHourPerIp = 3,
                     perHour = 40,
+                    maxStoredPhotoBytes = 7_000_000_000,
                     uploadTimeLimit = 120.seconds,
                 ),
             ),
@@ -167,6 +170,7 @@ class AppConfigTest {
             "PRODUCT_REQUESTS_PER_MINUTE_PER_IP",
             "REPORTS_PER_HOUR_PER_IP",
             "REPORTS_PER_HOUR",
+            "REPORT_PHOTOS_MAX_GB",
         )
 
         names.forEach { name ->
@@ -192,30 +196,18 @@ class AppConfigTest {
     }
 
     @Test
-    fun `when the database config is printed then the password is hidden`() {
-        val config = DatabaseConfig(
-            url = "jdbc:postgresql://db:5432/prod",
-            user = "server",
-            password = "s3cret",
-            poolSize = 4,
+    fun `when the config is printed then the password and both keys are hidden`() {
+        val secrets = mapOf(
+            "DB_PASSWORD" to "passw0rd",
+            "REPORT_PHOTOS_ACCESS_KEY" to "acc3ss",
+            "REPORT_PHOTOS_SECRET_KEY" to "s3cret",
         )
 
-        assertFalse("s3cret" in config.toString())
-    }
+        val text = AppConfig.fromEnvironment(secrets).toString()
 
-    @Test
-    fun `when the report config is printed then both keys are hidden`() {
-        val config = ReportConfig(
-            endpoint = "https://storage.example.org",
-            bucket = "photos",
-            accessKey = "acc3ss",
-            secretKey = "s3cret",
-            perHourPerIp = 20,
-            perHour = 200,
-            uploadTimeLimit = 120.seconds,
-        )
-
-        assertFalse("acc3ss" in config.toString())
-        assertFalse("s3cret" in config.toString())
+        secrets.values.forEach { assertFalse(actual = it in text, message = text) }
+        listOf("password=***", "accessKey=***", "secretKey=***").forEach {
+            assertTrue(actual = it in text, message = text)
+        }
     }
 }

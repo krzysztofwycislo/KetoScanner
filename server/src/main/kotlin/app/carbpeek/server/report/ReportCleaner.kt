@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
-private val KEEP_FOR = 300.days
+private val KEEP_FOR = 60.days
 private val INTERVAL = 1.days
 
 internal class ReportCleaner(

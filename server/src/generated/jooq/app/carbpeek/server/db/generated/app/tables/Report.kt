@@ -127,6 +127,11 @@ open class Report(
      */
     val CREATED_AT: TableField<ReportRecord, OffsetDateTime?> = createField(DSL.name("created_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false).defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.TIMESTAMPWITHTIMEZONE)), this, "")
 
+    /**
+     * The column <code>app.report.photo_bytes</code>.
+     */
+    val PHOTO_BYTES: TableField<ReportRecord, Long?> = createField(DSL.name("photo_bytes"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.BIGINT)), this, "")
+
     private constructor(alias: Name, aliased: Table<ReportRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<ReportRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<ReportRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)

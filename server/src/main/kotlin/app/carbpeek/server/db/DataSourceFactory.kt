@@ -8,7 +8,7 @@ internal fun createDataSource(config: DatabaseConfig): HikariDataSource {
     val hikariConfig = HikariConfig().apply {
         jdbcUrl = config.url
         username = config.user
-        password = config.password
+        password = config.password.value
         maximumPoolSize = config.poolSize
         connectionTimeout = 2_000
         validationTimeout = 1_000
@@ -23,7 +23,7 @@ internal fun createImportDataSource(config: DatabaseConfig): HikariDataSource {
     val hikariConfig = HikariConfig().apply {
         jdbcUrl = config.url
         username = config.user
-        password = config.password
+        password = config.password.value
         maximumPoolSize = 3
         connectionTimeout = 30_000
         addDataSourceProperty("options", "-c statement_timeout=0")

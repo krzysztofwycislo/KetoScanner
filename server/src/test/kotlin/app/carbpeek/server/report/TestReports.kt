@@ -2,6 +2,7 @@ package app.carbpeek.server.report
 
 import app.carbpeek.server.common.Outcome
 import app.carbpeek.server.config.ReportConfig
+import app.carbpeek.server.config.Secret
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import java.awt.image.BufferedImage
@@ -28,17 +29,19 @@ internal fun createJpeg(size: Int): ByteArray =
 
 internal fun createReportConfig(
     endpoint: String = "http://127.0.0.1:1",
-    perHourPerIp: Int = 20,
-    perHour: Int = 200,
+    perHourPerIp: Int = 10,
+    perHour: Int = 50,
+    maxStoredPhotoBytes: Long = 50_000_000_000,
     uploadTimeLimit: Duration = 120.seconds,
 ): ReportConfig =
     ReportConfig(
         endpoint = endpoint,
         bucket = "test-bucket",
-        accessKey = "test",
-        secretKey = "test",
+        accessKey = Secret("test"),
+        secretKey = Secret("test"),
         perHourPerIp = perHourPerIp,
         perHour = perHour,
+        maxStoredPhotoBytes = maxStoredPhotoBytes,
         uploadTimeLimit = uploadTimeLimit,
     )
 

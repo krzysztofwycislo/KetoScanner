@@ -3,6 +3,7 @@ package app.carbpeek.server.report
 import app.carbpeek.server.common.Outcome
 import app.carbpeek.server.common.ServerError
 import app.carbpeek.server.config.DatabaseConfig
+import app.carbpeek.server.config.Secret
 import app.carbpeek.server.db.Database
 import app.carbpeek.server.db.PostgresTestDatabase
 import app.carbpeek.server.db.createDataSource
@@ -34,7 +35,7 @@ class JooqReportRepositoryTest {
         details = "Na etykiecie są 4 g węglowodanów 🥑",
         expectedRating = "GOOD",
         dietMode = "KETO",
-        photos = listOf("photo-1", "photo-3").map { ReportPhoto(name = it, jpeg = ByteArray(0)) },
+        photos = listOf("photo-1", "photo-3").map { ReportPhoto(name = it, jpeg = ByteArray(100)) },
         installId = Uuid.random(),
         appVersionCode = 12,
     )
@@ -70,6 +71,7 @@ class JooqReportRepositoryTest {
                 assertEquals(expected = report.expectedRating, actual = record.expectedRating)
                 assertEquals(expected = report.dietMode, actual = record.dietMode)
                 assertEquals(expected = report.photos.map { it.name }, actual = record.photos?.toList())
+                assertEquals(expected = report.photoBytes, actual = record.photoBytes)
                 assertEquals(expected = report.installId.toJavaUuid(), actual = record.installId)
                 assertEquals(expected = report.appVersionCode, actual = record.appVersionCode)
                 assertNotNull(record.createdAt)
@@ -121,11 +123,26 @@ class JooqReportRepositoryTest {
         }
 
     @Test
+    fun `when reports are saved and deleted then the stored photo bytes follow`() =
+        runBlocking {
+            val limit = Instant.parse("2026-12-15T12:00:00Z")
+            val newer = full.copy(id = Uuid.random(), photos = full.photos.take(1))
+            assertEquals(expected = Outcome.Success(0L), actual = repository.storedPhotoBytes())
+
+            saveAt(report = full, createdAt = limit - 1.seconds)
+            saveAt(report = newer, createdAt = limit)
+            assertEquals(expected = Outcome.Success(300L), actual = repository.storedPhotoBytes())
+
+            repository.deleteOlderThan(limit)
+            assertEquals(expected = Outcome.Success(100L), actual = repository.storedPhotoBytes())
+        }
+
+    @Test
     fun `when the database is unreachable then every call is unavailable`() {
         val config = DatabaseConfig(
             url = "jdbc:postgresql://127.0.0.1:1/none",
             user = "none",
-            password = "none",
+            password = Secret("none"),
             poolSize = 1,
         )
         createDataSource(config).use { dataSource ->
@@ -134,6 +151,7 @@ class JooqReportRepositoryTest {
             runBlocking {
                 listOf(
                     unreachable.exists(full.id),
+                    unreachable.storedPhotoBytes(),
                     unreachable.save(full),
                     unreachable.deleteOlderThan(Instant.parse("2026-12-15T12:00:00Z")),
                 ).forEach { outcome ->

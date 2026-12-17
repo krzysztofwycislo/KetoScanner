@@ -18,17 +18,20 @@ private val exemptPaths = setOf(ApiPaths.HEALTH, ApiPaths.META)
 internal fun Application.installAppVersionGate(meta: MetaConfig) {
     val gate = createApplicationPlugin(name = "AppVersionGate") {
         onCall { call ->
-            call.checkAppVersion(minSupportedVersionCode = meta.minSupportedVersionCode)
+            checkAppVersion(call = call, minSupportedVersionCode = meta.minSupportedVersionCode)
         }
     }
     install(gate)
 }
 
-private fun ApplicationCall.checkAppVersion(minSupportedVersionCode: Int) {
-    if (request.path() in exemptPaths) {
+private fun checkAppVersion(
+    call: ApplicationCall,
+    minSupportedVersionCode: Int,
+) {
+    if (call.request.path() in exemptPaths) {
         return
     }
-    val versionCode = request.header(ApiHeaders.APP_VERSION_CODE)?.let(::parseVersionCode) ?: return
+    val versionCode = call.request.header(ApiHeaders.APP_VERSION_CODE)?.let(::parseVersionCode) ?: return
     if (versionCode < minSupportedVersionCode) {
         throw UpgradeRequiredException()
     }

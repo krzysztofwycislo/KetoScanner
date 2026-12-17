@@ -26,6 +26,12 @@ internal inline fun <T, R> Outcome<T>.map(transform: (T) -> R): Outcome<R> =
         is Outcome.Failure -> this
     }
 
+internal inline fun <T, R> Outcome<T>.flatMap(transform: (T) -> Outcome<R>): Outcome<R> =
+    when (this) {
+        is Outcome.Success -> transform(value)
+        is Outcome.Failure -> this
+    }
+
 internal inline fun <T, R> Outcome<T>.fold(
     onSuccess: (T) -> R,
     onFailure: (ServerError) -> R,

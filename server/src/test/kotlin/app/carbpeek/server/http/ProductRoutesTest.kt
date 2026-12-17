@@ -35,7 +35,6 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.KSerializer
@@ -158,10 +157,7 @@ class ProductRoutesTest {
 
             assertEquals(expected = HttpStatusCode.OK, actual = response.status)
             assertEquals(expected = productResponse, actual = response.decode(ProductResponse.serializer()))
-            assertEquals(
-                expected = ContentType.Application.Json,
-                actual = response.contentType()?.withoutParameters(),
-            )
+            assertEquals(expected = "application/json", actual = response.headers[HttpHeaders.ContentType])
             assertEquals(
                 expected = listOf("public, max-age=3600, s-maxage=86400"),
                 actual = response.headers.getAll(HttpHeaders.CacheControl),
@@ -409,6 +405,7 @@ class ProductRoutesTest {
         code: ErrorCode,
         message: String,
     ) {
+        assertEquals(expected = "application/json", actual = headers[HttpHeaders.ContentType])
         assertEquals(
             expected = ErrorEnvelope(
                 error = ApiError(

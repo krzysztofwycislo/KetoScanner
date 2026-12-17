@@ -28,12 +28,12 @@ internal fun Application.installRateLimiting(
     install(RateLimit) {
         register(PRODUCT_RATE_LIMIT) {
             rateLimiter(limit = http.productRequestsPerMinutePerIp, refillPeriod = 1.minutes)
-            requestKey { call -> call.clientIp(http) }
+            requestKey { call -> clientIp(call = call, config = http) }
             answerRetryAfter()
         }
         register(REPORT_IP_RATE_LIMIT) {
             rateLimiter(limit = report.perHourPerIp, refillPeriod = 1.hours)
-            requestKey { call -> call.clientIp(http) }
+            requestKey { call -> clientIp(call = call, config = http) }
             answerRetryAfter()
         }
         register(REPORT_TOTAL_RATE_LIMIT) {
@@ -46,13 +46,16 @@ internal fun Application.installRateLimiting(
 private fun RateLimitProviderConfig.answerRetryAfter() {
     modifyResponse { call, state ->
         if (state is RateLimiter.State.Exhausted) {
-            call.setRetryAfter(state.toWait)
+            setRetryAfter(call = call, wait = state.toWait)
         }
     }
 }
 
-private fun ApplicationCall.clientIp(config: HttpConfig): String =
-    request
+private fun clientIp(
+    call: ApplicationCall,
+    config: HttpConfig,
+): String =
+    call.request
         .header(CLOUDFLARE_CLIENT_IP)
         ?.takeIf { config.behindCloudflare && it.isNotBlank() }
-        ?: request.origin.remoteAddress
+        ?: call.request.origin.remoteAddress

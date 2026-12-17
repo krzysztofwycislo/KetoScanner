@@ -63,6 +63,10 @@ open class ReportRecord() : UpdatableRecordImpl<ReportRecord>(Report.REPORT) {
         set(value): Unit = set(10, value)
         get(): OffsetDateTime? = get(10) as OffsetDateTime?
 
+    open var photoBytes: Long?
+        set(value): Unit = set(11, value)
+        get(): Long? = get(11) as Long?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -72,7 +76,7 @@ open class ReportRecord() : UpdatableRecordImpl<ReportRecord>(Report.REPORT) {
     /**
      * Create a detached, initialised ReportRecord
      */
-    constructor(id: UUID? = null, kind: String? = null, barcode: String? = null, reason: String? = null, details: String? = null, expectedRating: String? = null, dietMode: String? = null, photos: Array<String?>? = null, installId: UUID? = null, appVersionCode: Int? = null, createdAt: OffsetDateTime? = null): this() {
+    constructor(id: UUID? = null, kind: String? = null, barcode: String? = null, reason: String? = null, details: String? = null, expectedRating: String? = null, dietMode: String? = null, photos: Array<String?>? = null, installId: UUID? = null, appVersionCode: Int? = null, createdAt: OffsetDateTime? = null, photoBytes: Long? = null): this() {
         this.id = id
         this.kind = kind
         this.barcode = barcode
@@ -84,6 +88,7 @@ open class ReportRecord() : UpdatableRecordImpl<ReportRecord>(Report.REPORT) {
         this.installId = installId
         this.appVersionCode = appVersionCode
         this.createdAt = createdAt
+        this.photoBytes = photoBytes
         resetTouchedOnNotNull()
     }
 }

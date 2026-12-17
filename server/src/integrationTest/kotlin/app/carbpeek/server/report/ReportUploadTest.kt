@@ -34,12 +34,8 @@ class ReportUploadTest {
     private val id = Uuid.random()
     private val front = createJpeg()
     private val nutrition = createJpeg()
-    private val start = textPart("""{"type":"MISSING_PRODUCT","id":"$id","barcode":"3017620422003"}""") +
-        photoPart(name = "front", bytes = front) +
-        photoPart(name = "nutrition", bytes = nutrition)
-    private val form = start +
-        photoPart(name = "ingredients", bytes = front) +
-        "--cut--\r\n".toByteArray()
+    private val start = formStart(id)
+    private val form = form(id)
 
     @BeforeTest
     fun setUp() =
@@ -96,6 +92,38 @@ class ReportUploadTest {
             stalled.forEach(Socket::close)
         }
     }
+
+    @Test
+    fun `when the space is used up then only a known report succeeds until an old one is deleted`() {
+        val newId = Uuid.random()
+        val newForm = form(newId)
+        assertEquals(expected = CREATED, actual = send(body = form))
+        useAllSpace()
+
+        assertEquals(expected = UNAVAILABLE, actual = send(body = newForm).take(UNAVAILABLE.length))
+        assertEquals(expected = 1, actual = storedPhotoNames().size)
+        assertEquals(expected = emptyList(), actual = S3MockTestStorage.keys("reports/$newId/"))
+        assertEquals(expected = CREATED, actual = send(body = form))
+
+        runBlocking { PostgresTestDatabase.clean() }
+        assertEquals(expected = CREATED, actual = send(body = newForm))
+    }
+
+    private fun useAllSpace() {
+        runBlocking {
+            PostgresTestDatabase.database.transaction {
+                update(REPORT).set(REPORT.PHOTO_BYTES, S3MockTestStorage.config.maxStoredPhotoBytes).execute()
+            }
+        }
+    }
+
+    private fun form(id: Uuid): ByteArray =
+        formStart(id) + photoPart(name = "ingredients", bytes = front) + "--cut--\r\n".toByteArray()
+
+    private fun formStart(id: Uuid): ByteArray =
+        textPart("""{"type":"MISSING_PRODUCT","id":"$id","barcode":"3017620422003"}""") +
+            photoPart(name = "front", bytes = front) +
+            photoPart(name = "nutrition", bytes = nutrition)
 
     private fun send(
         body: ByteArray,

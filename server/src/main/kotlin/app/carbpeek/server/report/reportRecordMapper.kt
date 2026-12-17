@@ -13,6 +13,7 @@ internal fun Report.toRecord(): ReportRecord =
         expectedRating = expectedRating,
         dietMode = dietMode,
         photos = photos.map(ReportPhoto::name).toTypedArray(),
+        photoBytes = photoBytes,
         installId = installId.toJavaUuid(),
         appVersionCode = appVersionCode,
     )

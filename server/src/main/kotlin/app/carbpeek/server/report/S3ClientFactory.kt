@@ -22,7 +22,9 @@ internal fun createS3Client(config: ReportConfig): S3Client =
         .endpointOverride(URI.create(config.endpoint))
         .region(Region.of(REGION))
         .credentialsProvider(
-            StaticCredentialsProvider.create(AwsBasicCredentials.create(config.accessKey, config.secretKey)),
+            StaticCredentialsProvider.create(
+                AwsBasicCredentials.create(config.accessKey.value, config.secretKey.value),
+            ),
         ).serviceConfiguration(
             S3Configuration
                 .builder()

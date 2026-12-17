@@ -1,6 +1,7 @@
 package app.carbpeek.server.report
 
 import app.carbpeek.server.config.ReportConfig
+import app.carbpeek.server.config.Secret
 import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
@@ -16,10 +17,11 @@ internal object S3MockTestStorage {
         ReportConfig(
             endpoint = "http://${container.host}:${container.getMappedPort(PORT)}",
             bucket = BUCKET,
-            accessKey = "test",
-            secretKey = "test",
+            accessKey = Secret("test"),
+            secretKey = Secret("test"),
             perHourPerIp = 1000,
             perHour = 1000,
+            maxStoredPhotoBytes = 50_000_000_000,
             uploadTimeLimit = 3.seconds,
         )
     }

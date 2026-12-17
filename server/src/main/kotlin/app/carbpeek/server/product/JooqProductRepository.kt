@@ -1,20 +1,14 @@
 package app.carbpeek.server.product
 
 import app.carbpeek.server.common.Outcome
-import app.carbpeek.server.common.ServerError
-import app.carbpeek.server.common.outcomeOf
 import app.carbpeek.server.db.Database
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT
 import app.carbpeek.server.db.generated.products.tables.references.PRODUCT_MISSING
-import app.carbpeek.server.db.sqlStateOrNull
 import app.carbpeek.server.db.toOffsetDateTime
 import org.jooq.DSLContext
 import org.slf4j.LoggerFactory
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.toKotlinInstant
-
-private val RETRY_AFTER = 30.seconds
 
 internal class JooqProductRepository(
     private val database: Database,
@@ -22,7 +16,7 @@ internal class JooqProductRepository(
     private val logger = LoggerFactory.getLogger(JooqProductRepository::class.java)
 
     override suspend fun find(barcode: String): Outcome<StoredLookup?> =
-        transaction {
+        database.transactionOutcome(logger) {
             findProduct(barcode) ?: findMissing(barcode)
         }
 
@@ -30,7 +24,7 @@ internal class JooqProductRepository(
         product: Product,
         fetchedAt: Instant,
     ): Outcome<Unit> =
-        transaction {
+        database.transactionOutcome(logger) {
             val record = product.toRecord(fetchedAt)
             insertInto(PRODUCT)
                 .set(record)
@@ -47,7 +41,7 @@ internal class JooqProductRepository(
         barcode: String,
         checkedAt: Instant,
     ): Outcome<Unit> =
-        transaction {
+        database.transactionOutcome(logger) {
             insertInto(PRODUCT_MISSING)
                 .set(PRODUCT_MISSING.BARCODE, barcode)
                 .set(PRODUCT_MISSING.CHECKED_AT, checkedAt.toOffsetDateTime())
@@ -58,20 +52,6 @@ internal class JooqProductRepository(
             deleteFrom(PRODUCT)
                 .where(PRODUCT.BARCODE.eq(barcode))
                 .execute()
-        }
-
-    private suspend fun <T> transaction(block: DSLContext.() -> T): Outcome<T> =
-        outcomeOf(
-            mapError = { e ->
-                logger.warn(
-                    "Product query failed: {}, SQL state {}",
-                    e::class.java.name,
-                    e.sqlStateOrNull(),
-                )
-                ServerError.Unavailable(retryAfter = RETRY_AFTER)
-            },
-        ) {
-            database.transaction(block)
         }
 }
 

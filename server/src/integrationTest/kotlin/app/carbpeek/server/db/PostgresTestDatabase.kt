@@ -1,6 +1,7 @@
 package app.carbpeek.server.db
 
 import app.carbpeek.server.config.DatabaseConfig
+import app.carbpeek.server.config.Secret
 import com.zaxxer.hikari.HikariDataSource
 import org.testcontainers.postgresql.PostgreSQLContainer
 import org.testcontainers.utility.DockerImageName
@@ -14,7 +15,7 @@ internal fun PostgreSQLContainer.databaseConfig(): DatabaseConfig =
     DatabaseConfig(
         url = jdbcUrl,
         user = username,
-        password = password,
+        password = Secret(password),
         poolSize = 2,
     )
 

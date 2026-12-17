@@ -11,7 +11,7 @@ internal class Migrations(
     fun migrate(): MigrateResult =
         Flyway
             .configure()
-            .dataSource(config.url, config.user, config.password)
+            .dataSource(config.url, config.user, config.password.value)
             .locations(location)
             .load()
             .migrate()
