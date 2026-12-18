@@ -47,7 +47,6 @@ object AppIcons {
     val Leaf = AppIcon(R.drawable.ic_leaf)
     val Meat = AppIcon(R.drawable.ic_meat)
     val Close = AppIcon(R.drawable.ic_close)
-    val WifiOff = AppIcon(R.drawable.ic_wifi_off)
     val Plus = AppIcon(R.drawable.ic_plus)
     val Camera = AppIcon(R.drawable.ic_camera)
     val Barcode = AppIcon(R.drawable.ic_barcode)

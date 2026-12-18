@@ -1,4 +1,4 @@
-package app.carbpeek.feature.report.data
+package app.carbpeek.feature.report.data.photo
 
 import android.content.Context
 import android.graphics.Bitmap

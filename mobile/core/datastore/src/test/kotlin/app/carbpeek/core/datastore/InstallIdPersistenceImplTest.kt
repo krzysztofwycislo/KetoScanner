@@ -1,4 +1,4 @@
-package app.carbpeek.feature.report.data
+package app.carbpeek.core.datastore
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.okio.OkioStorage

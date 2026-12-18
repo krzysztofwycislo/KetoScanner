@@ -94,7 +94,7 @@ internal fun FailedContent(
     modifier: Modifier = Modifier,
 ) {
     ReportResult(
-        icon = AppIcons.WifiOff,
+        icon = AppIcons.Cross,
         tone = Rating.Negative,
         title = stringResource(R.string.report_failed_title),
         body = stringResource(R.string.report_failed_body),

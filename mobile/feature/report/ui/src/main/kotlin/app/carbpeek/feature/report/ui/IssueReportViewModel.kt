@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.carbpeek.core.common.ErrorReporter
 import app.carbpeek.core.common.EventQueue
+import app.carbpeek.core.common.Outcome
 import app.carbpeek.core.common.catchAppError
 import app.carbpeek.core.common.onFailure
 import app.carbpeek.core.common.onSuccess
@@ -18,6 +19,7 @@ import app.carbpeek.feature.preferences.api.model.DietPreferences
 import app.carbpeek.feature.report.api.ReportPhotoStore
 import app.carbpeek.feature.report.api.ReportRepository
 import app.carbpeek.feature.report.api.model.IssueReason
+import app.carbpeek.feature.report.api.model.IssueReport
 import app.carbpeek.feature.report.api.model.ReportPhoto
 import app.carbpeek.feature.report.ui.capture.PhotoCaptureDelegate
 import app.carbpeek.feature.report.ui.capture.PhotoCaptureResources
@@ -39,12 +41,12 @@ import app.carbpeek.feature.report.ui.event.ReportEvent
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateBack
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateToHome
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateToScan
-import app.carbpeek.feature.report.ui.state.DraftReportId
 import app.carbpeek.feature.report.ui.state.IssueReportState
 import app.carbpeek.feature.report.ui.state.IssueReportStateFactory
 import app.carbpeek.feature.report.ui.state.MAX_REPORT_PHOTOS
 import app.carbpeek.feature.report.ui.state.ReportStatus
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -68,8 +70,6 @@ internal class IssueReportViewModel(
     private val errorReporter: ErrorReporter,
     private val applicationScope: CoroutineScope,
 ) : ViewModel() {
-
-    private val draftReportId = DraftReportId(savedStateHandle)
 
     private val statePrototype = MutableStateFlow(
         Prototype(
@@ -130,7 +130,9 @@ internal class IssueReportViewModel(
     }
 
     override fun onCleared() {
-        deletePhotos(statePrototype.value.photos)
+        if (statePrototype.value.status != ReportStatus.SENDING) {
+            deletePhotos(statePrototype.value.photos)
+        }
         capture.discard()
     }
 
@@ -188,7 +190,6 @@ internal class IssueReportViewModel(
     private fun selectReason(reason: IssueReason) {
         if (!isEditing()) return
         val selected = reason.takeUnless { it == statePrototype.value.reason }
-        draftReportId.clear()
         savedStateHandle[KEY_REASON] = selected?.name
         statePrototype.update { it.copy(reason = selected) }
     }
@@ -196,7 +197,6 @@ internal class IssueReportViewModel(
     private fun changeDetails(details: String) {
         val capped = details.take(MAX_DETAILS_LENGTH)
         if (!isEditing() || capped == statePrototype.value.details) return
-        draftReportId.clear()
         savedStateHandle[KEY_DETAILS] = capped
         statePrototype.update { it.copy(details = capped) }
     }
@@ -204,7 +204,6 @@ internal class IssueReportViewModel(
     private fun selectExpectedRate(rate: DietRate) {
         if (!isEditing()) return
         val selected = rate.takeUnless { it == statePrototype.value.expectedRate }
-        draftReportId.clear()
         savedStateHandle[KEY_EXPECTED_RATE] = selected?.name
         statePrototype.update { it.copy(expectedRate = selected) }
     }
@@ -234,7 +233,6 @@ internal class IssueReportViewModel(
     private fun attachPhoto(photo: ReportPhoto) {
         val photos = statePrototype.value.photos
         if (isEditing() && photos.size < MAX_REPORT_PHOTOS) {
-            draftReportId.clear()
             setPhotos(photos + photo)
         } else {
             deletePhotos(listOf(photo))
@@ -244,7 +242,6 @@ internal class IssueReportViewModel(
     private fun removePhoto(uri: String) {
         if (!isEditing()) return
         val photo = statePrototype.value.photos.find { it.uri == uri } ?: return
-        draftReportId.clear()
         setPhotos(statePrototype.value.photos - photo)
         deletePhotos(listOf(photo))
     }
@@ -264,21 +261,27 @@ internal class IssueReportViewModel(
     }
 
     private fun send() {
-        val report = statePrototype.value.toReport(id = draftReportId.getOrCreate()) ?: return
+        val report = statePrototype.value.toReport() ?: return
+        val draftPhotos = statePrototype.value.photos
         setStatus(ReportStatus.SENDING)
-        viewModelScope.launch {
-            reports.submitIssue(report)
-                .onSuccess {
-                    setStatus(ReportStatus.SENT)
-                    val draftPhotos = statePrototype.value.photos
-                    setPhotos(emptyList())
-                    deletePhotos(draftPhotos)
-                }
-                .onFailure { error ->
-                    setStatus(ReportStatus.FAILED)
-                    errorReporter.report(tag = TAG, message = "Sending report failed", error = error)
-                }
-        }
+        val submission = applicationScope.async { submit(report = report, draftPhotos = draftPhotos) }
+        viewModelScope.launch { showResult(submission.await()) }
+    }
+
+    private suspend fun submit(report: IssueReport, draftPhotos: List<ReportPhoto>): Outcome<Unit> =
+        reports.submitIssue(report)
+            .onSuccess { deletePhotos(draftPhotos) }
+            .onFailure { error ->
+                errorReporter.report(tag = TAG, message = "Saving report failed", error = error)
+            }
+
+    private fun showResult(result: Outcome<Unit>) {
+        result
+            .onSuccess {
+                setStatus(ReportStatus.SENT)
+                setPhotos(emptyList())
+            }
+            .onFailure { setStatus(ReportStatus.FAILED) }
     }
 
     private fun isEditing(): Boolean = statePrototype.value.status == ReportStatus.EDITING

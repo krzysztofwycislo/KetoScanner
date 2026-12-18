@@ -1,4 +1,4 @@
-package app.carbpeek.feature.report.data
+package app.carbpeek.core.datastore
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlin.uuid.Uuid
 
-internal interface InstallIdPersistence {
+interface InstallIdPersistence {
     suspend fun getOrCreate(): Uuid
 }
 

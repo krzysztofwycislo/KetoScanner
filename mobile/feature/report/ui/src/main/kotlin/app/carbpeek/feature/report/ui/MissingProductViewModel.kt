@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.carbpeek.core.common.ErrorReporter
 import app.carbpeek.core.common.EventQueue
+import app.carbpeek.core.common.Outcome
 import app.carbpeek.core.common.onFailure
 import app.carbpeek.core.common.onSuccess
 import app.carbpeek.core.designsystem.event.AppEvents
 import app.carbpeek.core.model.Barcode
 import app.carbpeek.feature.report.api.ReportPhotoStore
 import app.carbpeek.feature.report.api.ReportRepository
+import app.carbpeek.feature.report.api.model.MissingProductReport
 import app.carbpeek.feature.report.api.model.ReportPhoto
 import app.carbpeek.feature.report.ui.capture.PhotoCaptureDelegate
 import app.carbpeek.feature.report.ui.capture.PhotoCaptureResources
@@ -28,12 +30,12 @@ import app.carbpeek.feature.report.ui.event.ReportEvent
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateBack
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateToHome
 import app.carbpeek.feature.report.ui.event.ReportEvent.ReportNavigation.NavigateToScan
-import app.carbpeek.feature.report.ui.state.DraftReportId
 import app.carbpeek.feature.report.ui.state.MissingProductState
 import app.carbpeek.feature.report.ui.state.MissingProductStateFactory
 import app.carbpeek.feature.report.ui.state.PhotoSlot
 import app.carbpeek.feature.report.ui.state.ReportStatus
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -55,8 +57,6 @@ internal class MissingProductViewModel(
     private val errorReporter: ErrorReporter,
     private val applicationScope: CoroutineScope,
 ) : ViewModel() {
-
-    private val draftReportId = DraftReportId(savedStateHandle)
 
     private val statePrototype = MutableStateFlow(
         Prototype(
@@ -111,7 +111,9 @@ internal class MissingProductViewModel(
     }
 
     override fun onCleared() {
-        deletePhotos(statePrototype.value.photos)
+        if (statePrototype.value.status != ReportStatus.SENDING) {
+            deletePhotos(statePrototype.value.photos)
+        }
         capture.discard()
     }
 
@@ -145,7 +147,6 @@ internal class MissingProductViewModel(
         }
         val prototype = statePrototype.value
         val replaced = prototype.slotPhotos[prototype.captureSlot]
-        draftReportId.clear()
         setSlotPhotos(prototype.slotPhotos + (prototype.captureSlot to photo))
         if (replaced != null && replaced != photo) {
             deletePhotos(listOf(replaced))
@@ -168,21 +169,27 @@ internal class MissingProductViewModel(
     }
 
     private fun send() {
-        val report = statePrototype.value.toReport(id = draftReportId.getOrCreate()) ?: return
+        val report = statePrototype.value.toReport() ?: return
+        val draftPhotos = statePrototype.value.photos
         setStatus(ReportStatus.SENDING)
-        viewModelScope.launch {
-            reports.submitMissingProduct(report)
-                .onSuccess {
-                    setStatus(ReportStatus.SENT)
-                    val sentPhotos = statePrototype.value.photos
-                    setSlotPhotos(emptyMap())
-                    deletePhotos(sentPhotos)
-                }
-                .onFailure { error ->
-                    setStatus(ReportStatus.FAILED)
-                    errorReporter.report(tag = TAG, message = "Sending missing product failed", error = error)
-                }
-        }
+        val submission = applicationScope.async { submit(report = report, draftPhotos = draftPhotos) }
+        viewModelScope.launch { showResult(submission.await()) }
+    }
+
+    private suspend fun submit(report: MissingProductReport, draftPhotos: List<ReportPhoto>): Outcome<Unit> =
+        reports.submitMissingProduct(report)
+            .onSuccess { deletePhotos(draftPhotos) }
+            .onFailure { error ->
+                errorReporter.report(tag = TAG, message = "Saving missing product report failed", error = error)
+            }
+
+    private fun showResult(result: Outcome<Unit>) {
+        result
+            .onSuccess {
+                setStatus(ReportStatus.SENT)
+                setSlotPhotos(emptyMap())
+            }
+            .onFailure { setStatus(ReportStatus.FAILED) }
     }
 
     private fun deletePhotos(photos: List<ReportPhoto>) {

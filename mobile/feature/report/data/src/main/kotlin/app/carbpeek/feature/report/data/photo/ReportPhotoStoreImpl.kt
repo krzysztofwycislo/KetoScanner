@@ -1,4 +1,4 @@
-package app.carbpeek.feature.report.data
+package app.carbpeek.feature.report.data.photo
 
 import app.carbpeek.core.common.AppDispatchers
 import app.carbpeek.core.common.AppError
@@ -71,15 +71,6 @@ internal class ReportPhotoStoreImpl(
             }
         }
 
-    private fun File.toPhoto(): ReportPhoto = ReportPhoto(FILE_SCHEME + absolutePath)
-
-    private fun ReportPhoto.toStoredFile(): File? {
-        if (!uri.startsWith(FILE_SCHEME)) return null
-        val file = File(uri.removePrefix(FILE_SCHEME))
-        return file.takeIf { it.parentFile?.absolutePath == directory.absolutePath }
-    }
-
-    private companion object {
-        const val FILE_SCHEME = "file://"
-    }
+    private fun ReportPhoto.toStoredFile(): File? =
+        toFile()?.takeIf { it.parentFile?.absolutePath == directory.absolutePath }
 }

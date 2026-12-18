@@ -52,6 +52,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -64,11 +65,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.uuid.Uuid
 
 class IssueReportViewModelTest {
 
@@ -227,7 +226,6 @@ class IssueReportViewModelTest {
             assertEquals("SENT", handle.get<String>(KEY_STATUS))
             assertEquals(
                 IssueReport(
-                    id = savedReportId(handle),
                     barcode = Barcode(BARCODE),
                     reason = IssueReason.RATING,
                     details = "Plain milk",
@@ -258,7 +256,6 @@ class IssueReportViewModelTest {
 
         assertEquals(
             IssueReport(
-                id = savedReportId(handle),
                 barcode = Barcode(BARCODE),
                 reason = IssueReason.NUTRITION,
                 details = "",
@@ -330,7 +327,7 @@ class IssueReportViewModelTest {
     }
 
     @Test
-    fun `when a failed draft is restored after process death then it is sent with the same id`() = runTest {
+    fun `when a failed draft is restored after process death then try again sends the same report`() = runTest {
         reports.result = Outcome.Failure(AppError.Network)
         val handle = handle(KEY_REASON to IssueReason.PRODUCT.name, KEY_PHOTOS to uris(PHOTO_1))
         createViewModel(handle).onAction(IssueReportAction.OnSendClicked)
@@ -342,7 +339,7 @@ class IssueReportViewModelTest {
     }
 
     @Test
-    fun `when the system closes the app while sending then the draft is sent with the same id`() = runTest {
+    fun `when the system closes the app while sending then the draft can be sent again`() = runTest {
         reports.gate()
         val handle = handle(KEY_REASON to IssueReason.PRODUCT.name)
         createViewModel(handle).onAction(IssueReportAction.OnSendClicked)
@@ -350,11 +347,11 @@ class IssueReportViewModelTest {
         createViewModel(restored(handle)).onAction(IssueReportAction.OnSendClicked)
 
         assertEquals(2, reports.submittedIssues.size)
-        assertEquals(reports.submittedIssues[0].id, reports.submittedIssues[1].id)
+        assertEquals(reports.submittedIssues[0], reports.submittedIssues[1])
     }
 
     @Test
-    fun `when a photo is missing after a restore then the report keeps its id`() = runTest {
+    fun `when a photo is missing after a restore then the report is sent without it`() = runTest {
         reports.result = Outcome.Failure(AppError.Network)
         val handle = handle(KEY_REASON to IssueReason.PRODUCT.name, KEY_PHOTOS to uris(PHOTO_1, PHOTO_2))
         createViewModel(handle).onAction(IssueReportAction.OnSendClicked)
@@ -363,28 +360,10 @@ class IssueReportViewModelTest {
         createViewModel(restored(handle)).onAction(IssueReportAction.OnTryAgainClicked)
 
         assertEquals(listOf(ReportPhoto(PHOTO_2)), reports.submittedIssues[1].photos)
-        assertEquals(reports.submittedIssues[0].id, reports.submittedIssues[1].id)
     }
 
     @Test
-    fun `when the user changes a failed report then it is sent with a new id`() = runTest {
-        val changes = listOf<(IssueReportViewModel) -> Unit>(
-            { it.onAction(IssueReportAction.OnReasonClicked(IssueReason.OTHER)) },
-            { it.onAction(IssueReportAction.OnDetailsChanged("Changed")) },
-            { it.onAction(IssueReportAction.OnRemovePhotoClicked(PHOTO_1)) },
-            { attachPhoto(it) },
-        )
-
-        changes.forEach { change ->
-            assertNewIdAfter(reason = IssueReason.PRODUCT, change = change)
-        }
-        assertNewIdAfter(reason = IssueReason.RATING) {
-            it.onAction(IssueReportAction.OnExpectedRateClicked(DietRate.GOOD))
-        }
-    }
-
-    @Test
-    fun `when nothing changes after a failure then sending from the form keeps the id`() = runTest {
+    fun `when nothing changes after a failure then sending from the form sends the same report`() = runTest {
         reports.result = Outcome.Failure(AppError.Network)
         val viewModel = createViewModel(
             handle(KEY_REASON to IssueReason.OTHER.name, KEY_DETAILS to "a".repeat(1_000)),
@@ -403,7 +382,7 @@ class IssueReportViewModelTest {
 
     @Test
     fun `when sending fails then failed is shown and the error is reported`() = runTest {
-        reports.result = Outcome.Failure(AppError.Parsing)
+        reports.result = Outcome.Failure(AppError.Storage)
         val handle = handle()
         val viewModel = createViewModel(handle)
 
@@ -412,19 +391,8 @@ class IssueReportViewModelTest {
 
         assertEquals(IssueReportContentState.Failed, viewModel.state.value.content)
         assertEquals("FAILED", handle.get<String>(KEY_STATUS))
-        assertEquals(AppError.Parsing, errorReporter.reports.single().error)
-    }
-
-    @Test
-    fun `when sending fails without network then failed is shown and the error is passed to the reporter`() = runTest {
-        reports.result = Outcome.Failure(AppError.Network)
-        val viewModel = createViewModel()
-
-        viewModel.onAction(IssueReportAction.OnReasonClicked(IssueReason.OTHER))
-        viewModel.onAction(IssueReportAction.OnSendClicked)
-
-        assertEquals(IssueReportContentState.Failed, viewModel.state.value.content)
-        assertEquals(AppError.Network, errorReporter.reports.single().error)
+        assertEquals(AppError.Storage, errorReporter.reports.single().error)
+        assertEquals("Saving report failed", errorReporter.reports.single().message)
     }
 
     @Test
@@ -671,13 +639,9 @@ class IssueReportViewModelTest {
 
     @Test
     fun `when the view model is cleared then the remaining photos and the preview are deleted`() = runTest {
-        val testScope = this
         val handle = handle(KEY_PHOTOS to uris(PHOTO_1), KEY_CAPTURE_OPEN to true, KEY_PREVIEW_PHOTO to PHOTO_2)
         val store = ViewModelStore()
-        ViewModelProvider.create(
-            store = store,
-            factory = viewModelFactory { initializer { testScope.createViewModel(handle) } },
-        )[IssueReportViewModel::class]
+        createViewModelIn(store = store, handle = handle)
 
         store.clear()
         runCurrent()
@@ -685,18 +649,61 @@ class IssueReportViewModelTest {
         assertEquals(listOf(ReportPhoto(PHOTO_1), ReportPhoto(PHOTO_2)), photoStore.deleted)
     }
 
-    private fun TestScope.assertNewIdAfter(reason: IssueReason, change: (IssueReportViewModel) -> Unit) {
-        reports.result = Outcome.Failure(AppError.Network)
-        val viewModel = createViewModel(handle(KEY_REASON to reason.name, KEY_PHOTOS to uris(PHOTO_1)))
-        viewModel.onAction(IssueReportAction.OnSendClicked)
-        viewModel.onAction(IssueReportAction.OnBackToReportClicked)
+    @Test
+    fun `when the form is closed while sending then the report is submitted and the photos are deleted after that`() =
+        runTest {
+            val gate = reports.gate()
+            val store = ViewModelStore()
+            sendAndClose(store)
 
-        change(viewModel)
-        viewModel.onAction(IssueReportAction.OnSendClicked)
+            assertEquals(1, reports.submittedIssues.size)
+            assertTrue(photoStore.deleted.isEmpty())
 
-        val (first, second) = reports.submittedIssues.takeLast(2)
-        assertNotEquals(first.copy(id = second.id), second)
-        assertNotEquals(first.id, second.id)
+            gate.complete(Unit)
+            runCurrent()
+
+            assertEquals(listOf(ReportPhoto(PHOTO_1), ReportPhoto(PHOTO_2)), photoStore.deleted)
+            assertTrue(errorReporter.reports.isEmpty())
+        }
+
+    @Test
+    fun `when sending fails after the form is closed then the error is reported once and no photo is deleted`() =
+        runTest {
+            reports.result = Outcome.Failure(AppError.Storage)
+            val gate = reports.gate()
+            val store = ViewModelStore()
+            sendAndClose(store)
+            assertTrue(errorReporter.reports.isEmpty())
+
+            gate.complete(Unit)
+            runCurrent()
+
+            assertEquals("Saving report failed", errorReporter.reports.single().message)
+            assertTrue(photoStore.deleted.isEmpty())
+        }
+
+    @Test
+    fun `when the form is closed after sending then the photos are deleted only once`() = runTest {
+        val store = ViewModelStore()
+        sendAndClose(store)
+
+        assertEquals(listOf(ReportPhoto(PHOTO_1), ReportPhoto(PHOTO_2)), photoStore.deleted)
+    }
+
+    private fun TestScope.sendAndClose(store: ViewModelStore) {
+        val handle = handle(KEY_REASON to IssueReason.PRODUCT.name, KEY_PHOTOS to uris(PHOTO_1, PHOTO_2))
+        createViewModelIn(store = store, handle = handle).onAction(IssueReportAction.OnSendClicked)
+        runCurrent()
+        store.clear()
+        runCurrent()
+    }
+
+    private fun TestScope.createViewModelIn(store: ViewModelStore, handle: SavedStateHandle): IssueReportViewModel {
+        val testScope = this
+        return ViewModelProvider.create(
+            store = store,
+            factory = viewModelFactory { initializer { testScope.createViewModel(handle) } },
+        )[IssueReportViewModel::class]
     }
 
     private fun TestScope.attachPhoto(viewModel: IssueReportViewModel) {
@@ -707,9 +714,6 @@ class IssueReportViewModelTest {
         viewModel.onAction(OnCapture(OnPictureSaved(photoStore.created.last().uri)))
         viewModel.onAction(OnCapture(OnUsePhotoClicked))
     }
-
-    private fun savedReportId(handle: SavedStateHandle): Uuid =
-        Uuid.parse(assertNotNull(handle.get<String>(KEY_REPORT_ID)))
 
     private fun restored(handle: SavedStateHandle): SavedStateHandle =
         SavedStateHandle(handle.keys().associateWith { key -> handle.get<Any?>(key) })
@@ -742,7 +746,7 @@ class IssueReportViewModelTest {
             ),
             captureResources = PhotoCaptureResources(),
             errorReporter = errorReporter,
-            applicationScope = this,
+            applicationScope = backgroundScope + UnconfinedTestDispatcher(testScheduler),
         )
 
     private fun TestScope.collectScreenEvents(viewModel: IssueReportViewModel): List<ReportEvent> {
@@ -792,7 +796,6 @@ class IssueReportViewModelTest {
         const val KEY_EXPECTED_RATE = "expectedRate"
         const val KEY_STATUS = "status"
         const val KEY_PHOTOS = "photos"
-        const val KEY_REPORT_ID = "reportId"
         const val KEY_CAPTURE_OPEN = "captureOpen"
         const val KEY_PREVIEW_PHOTO = "previewPhoto"
         const val PHOTO_1 = "file:///photos/1"

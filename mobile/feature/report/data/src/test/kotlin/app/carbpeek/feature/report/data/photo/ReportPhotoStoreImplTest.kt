@@ -1,4 +1,4 @@
-package app.carbpeek.feature.report.data
+package app.carbpeek.feature.report.data.photo
 
 import app.carbpeek.core.common.AppError
 import app.carbpeek.core.common.Outcome

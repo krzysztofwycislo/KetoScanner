@@ -34,6 +34,7 @@ import app.carbpeek.feature.report.ui.state.MissingProductStateFactory
 import app.carbpeek.feature.report.ui.state.PhotoSlot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -46,11 +47,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.uuid.Uuid
 
 class MissingProductViewModelTest {
 
@@ -195,7 +194,6 @@ class MissingProductViewModelTest {
             assertEquals(MissingProductContentState.Sent, viewModel.state.value.content)
             assertEquals(
                 MissingProductReport(
-                    id = Uuid.parse(assertNotNull(handle.get<String>(KEY_REPORT_ID))),
                     barcode = Barcode(BARCODE),
                     front = ReportPhoto(PHOTO_1),
                     nutritionTable = ReportPhoto(PHOTO_2),
@@ -220,7 +218,7 @@ class MissingProductViewModelTest {
 
     @Test
     fun `when sending fails then failed is shown, the photos are kept and the error is reported`() = runTest {
-        reports.result = Outcome.Failure(AppError.Network)
+        reports.result = Outcome.Failure(AppError.Storage)
         val handle = handle(*readyPhotos())
         val viewModel = createViewModel(handle)
 
@@ -230,7 +228,8 @@ class MissingProductViewModelTest {
         assertEquals(MissingProductContentState.Failed, viewModel.state.value.content)
         assertEquals(PHOTO_1, handle.get<String>(KEY_PHOTO_FRONT))
         assertTrue(photoStore.deleted.isEmpty())
-        assertEquals(AppError.Network, errorReporter.reports.single().error)
+        assertEquals(AppError.Storage, errorReporter.reports.single().error)
+        assertEquals("Saving missing product report failed", errorReporter.reports.single().message)
         assertEquals("MissingProductViewModel", errorReporter.reports.single().tag)
     }
 
@@ -249,7 +248,7 @@ class MissingProductViewModelTest {
     }
 
     @Test
-    fun `when a failed draft is restored after process death then it is sent with the same id`() = runTest {
+    fun `when a failed draft is restored after process death then try again sends the same report`() = runTest {
         reports.result = Outcome.Failure(AppError.Network)
         val handle = handle(*readyPhotos())
         createViewModel(handle).onAction(MissingProductAction.OnSendClicked)
@@ -261,7 +260,7 @@ class MissingProductViewModelTest {
     }
 
     @Test
-    fun `when the system closes the app while sending then the draft is sent with the same id`() = runTest {
+    fun `when the system closes the app while sending then the draft can be sent again`() = runTest {
         reports.gate()
         val handle = handle(*readyPhotos())
         createViewModel(handle).onAction(MissingProductAction.OnSendClicked)
@@ -273,7 +272,7 @@ class MissingProductViewModelTest {
     }
 
     @Test
-    fun `when a photo is missing after a restore then the report keeps its id`() = runTest {
+    fun `when a photo is missing after a restore then the report is sent without it`() = runTest {
         reports.result = Outcome.Failure(AppError.Network)
         val handle = handle(*readyPhotos(), KEY_PHOTO_INGREDIENTS to PHOTO_3)
         createViewModel(handle).onAction(MissingProductAction.OnSendClicked)
@@ -282,28 +281,10 @@ class MissingProductViewModelTest {
         createViewModel(restored(handle)).onAction(MissingProductAction.OnTryAgainClicked)
 
         assertNull(reports.submittedMissingProducts[1].ingredients)
-        assertEquals(reports.submittedMissingProducts[0].id, reports.submittedMissingProducts[1].id)
     }
 
     @Test
-    fun `when a photo is taken again or added after a failure then the report has a new id`() = runTest {
-        listOf(PhotoSlot.FRONT, PhotoSlot.INGREDIENTS).forEach { slot ->
-            reports.result = Outcome.Failure(AppError.Network)
-            val viewModel = createViewModel(handle(*readyPhotos()))
-            viewModel.onAction(MissingProductAction.OnSendClicked)
-            viewModel.onAction(MissingProductAction.OnBackToReportClicked)
-
-            takePhoto(viewModel, slot)
-            viewModel.onAction(MissingProductAction.OnSendClicked)
-
-            val (first, second) = reports.submittedMissingProducts.takeLast(2)
-            assertNotEquals(first.copy(id = second.id), second)
-            assertNotEquals(first.id, second.id)
-        }
-    }
-
-    @Test
-    fun `when the capture is cancelled after a failure then the report keeps its id`() = runTest {
+    fun `when the capture is cancelled after a failure then the same report is sent`() = runTest {
         reports.result = Outcome.Failure(AppError.Network)
         val viewModel = createViewModel(handle(*readyPhotos()))
         viewModel.onAction(MissingProductAction.OnSendClicked)
@@ -439,7 +420,6 @@ class MissingProductViewModelTest {
 
     @Test
     fun `when the view model is cleared then the slot photos and the preview are deleted`() = runTest {
-        val testScope = this
         val handle = handle(
             KEY_PHOTO_FRONT to PHOTO_1,
             KEY_PHOTO_INGREDIENTS to PHOTO_3,
@@ -447,15 +427,68 @@ class MissingProductViewModelTest {
             KEY_PREVIEW_PHOTO to PHOTO_4,
         )
         val store = ViewModelStore()
-        ViewModelProvider.create(
-            store = store,
-            factory = viewModelFactory { initializer { testScope.createViewModel(handle) } },
-        )[MissingProductViewModel::class]
+        createViewModelIn(store = store, handle = handle)
 
         store.clear()
         runCurrent()
 
         assertEquals(listOf(ReportPhoto(PHOTO_1), ReportPhoto(PHOTO_3), ReportPhoto(PHOTO_4)), photoStore.deleted)
+    }
+
+    @Test
+    fun `when the form is closed while sending then the report is submitted and the photos are deleted after that`() =
+        runTest {
+            val gate = reports.gate()
+            val store = ViewModelStore()
+            sendAndClose(store)
+
+            assertEquals(1, reports.submittedMissingProducts.size)
+            assertTrue(photoStore.deleted.isEmpty())
+
+            gate.complete(Unit)
+            runCurrent()
+
+            assertEquals(listOf(ReportPhoto(PHOTO_1), ReportPhoto(PHOTO_2)), photoStore.deleted)
+            assertTrue(errorReporter.reports.isEmpty())
+        }
+
+    @Test
+    fun `when sending fails after the form is closed then the error is reported once and no photo is deleted`() =
+        runTest {
+            reports.result = Outcome.Failure(AppError.Storage)
+            val gate = reports.gate()
+            val store = ViewModelStore()
+            sendAndClose(store)
+            assertTrue(errorReporter.reports.isEmpty())
+
+            gate.complete(Unit)
+            runCurrent()
+
+            assertEquals("Saving missing product report failed", errorReporter.reports.single().message)
+            assertTrue(photoStore.deleted.isEmpty())
+        }
+
+    @Test
+    fun `when the form is closed after sending then the photos are deleted only once`() = runTest {
+        val store = ViewModelStore()
+        sendAndClose(store)
+
+        assertEquals(listOf(ReportPhoto(PHOTO_1), ReportPhoto(PHOTO_2)), photoStore.deleted)
+    }
+
+    private fun TestScope.sendAndClose(store: ViewModelStore) {
+        createViewModelIn(store = store, handle = handle(*readyPhotos())).onAction(MissingProductAction.OnSendClicked)
+        runCurrent()
+        store.clear()
+        runCurrent()
+    }
+
+    private fun TestScope.createViewModelIn(store: ViewModelStore, handle: SavedStateHandle): MissingProductViewModel {
+        val testScope = this
+        return ViewModelProvider.create(
+            store = store,
+            factory = viewModelFactory { initializer { testScope.createViewModel(handle) } },
+        )[MissingProductViewModel::class]
     }
 
     private fun TestScope.takePhoto(viewModel: MissingProductViewModel, slot: PhotoSlot): String {
@@ -485,7 +518,7 @@ class MissingProductViewModelTest {
             ),
             captureResources = PhotoCaptureResources(),
             errorReporter = errorReporter,
-            applicationScope = this,
+            applicationScope = backgroundScope + UnconfinedTestDispatcher(testScheduler),
         )
 
     private fun TestScope.appEvents(): AppEvents =
@@ -501,7 +534,6 @@ class MissingProductViewModelTest {
         const val KEY_PHOTO_INGREDIENTS = "photo_INGREDIENTS"
         const val KEY_CAPTURE_SLOT = "captureSlot"
         const val KEY_STATUS = "status"
-        const val KEY_REPORT_ID = "reportId"
         const val KEY_CAPTURE_OPEN = "captureOpen"
         const val KEY_PREVIEW_PHOTO = "previewPhoto"
         const val PHOTO_1 = "file:///photos/1"

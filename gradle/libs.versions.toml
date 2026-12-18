@@ -20,6 +20,7 @@ androidx-core = "1.19.1"
 androidx-core-splashscreen = "1.2.0"
 androidx-activity = "1.13.0"
 androidx-lifecycle = "2.11.0"
+androidx-work = "2.12.0"
 navigation = "2.10.2"
 
 # Compose
@@ -75,6 +76,7 @@ androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "androidx-core-splashscreen" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
+androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "androidx-work" }
 
 # AndroidX Lifecycle
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle" }

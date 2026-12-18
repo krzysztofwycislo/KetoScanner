@@ -12,10 +12,11 @@ import app.carbpeek.shared.contract.ReportDietMode
 import app.carbpeek.shared.contract.ReportParts
 import app.carbpeek.shared.contract.ReportRating
 import app.carbpeek.shared.contract.ReportReason
+import kotlin.uuid.Uuid
 
 private val issuePhotoNames = listOf(ReportParts.PHOTO_1, ReportParts.PHOTO_2, ReportParts.PHOTO_3)
 
-internal fun IssueReport.toRequest(): IssueReportRequest =
+internal fun IssueReport.toRequest(id: Uuid): IssueReportRequest =
     IssueReportRequest(
         id = id,
         barcode = barcode.value,
@@ -25,7 +26,7 @@ internal fun IssueReport.toRequest(): IssueReportRequest =
         dietMode = dietMode?.toReportDietMode(),
     )
 
-internal fun MissingProductReport.toRequest(): MissingProductReportRequest =
+internal fun MissingProductReport.toRequest(id: Uuid): MissingProductReportRequest =
     MissingProductReportRequest(id = id, barcode = barcode.value)
 
 internal fun IssueReport.namedPhotos(): Map<String, ReportPhoto> = issuePhotoNames.zip(photos).toMap()

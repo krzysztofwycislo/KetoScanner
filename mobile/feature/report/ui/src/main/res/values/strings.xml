@@ -31,7 +31,7 @@
     <string name="report_home">Home</string>
     <string name="report_scan_next">Scan next</string>
     <string name="report_failed_title">Couldn\'t send it</string>
-    <string name="report_failed_body">Check your connection and try again. Your photos and notes are kept until it goes through.</string>
+    <string name="report_failed_body">Your phone may be out of storage space. Free some up and try again. Your photos and notes are still here.</string>
     <string name="report_try_again">Try again</string>
     <string name="report_back_to_report">Back to the report</string>
     <string name="report_photos">Photos</string>

@@ -11,6 +11,7 @@ import app.carbpeek.core.common.AppLogger
 import app.carbpeek.core.common.DefaultAppDispatchers
 import app.carbpeek.core.common.ErrorReporter
 import app.carbpeek.core.common.LoggingErrorReporter
+import app.carbpeek.core.common.StartupTaskRunner
 import app.carbpeek.core.designsystem.event.AppEvents
 import app.carbpeek.openfoodapi.OpenFoodFactsProductSource
 import app.carbpeek.openfoodapi.api.OpenFoodFactsApi
@@ -57,6 +58,15 @@ val appModules = module {
 
     // events
     single { AppEvents(get(named(APPLICATION_SCOPE))) }
+
+    // start-up
+    single {
+        StartupTaskRunner(
+            tasks = getAll(),
+            scope = get(named(APPLICATION_SCOPE)),
+            errorReporter = get(),
+        )
+    }
 
     // network
     single<HttpClientEngine> { OkHttp.create() }
