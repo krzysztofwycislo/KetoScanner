@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -121,10 +122,12 @@ fun Ui.AnimatedBottomBar(
     items: ImmutableList<BottomBarItem>,
     selectedIndex: Int,
     onItemClick: (Int) -> Unit,
+    onHeightChanged: (Dp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val motion = AppTheme.motion
-    val navigationBarHeight = WindowInsets.navigationBars.getBottom(LocalDensity.current)
+    val density = LocalDensity.current
+    val navigationBarHeight = WindowInsets.navigationBars.getBottom(density)
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
@@ -155,10 +158,14 @@ fun Ui.AnimatedBottomBar(
             items = items,
             selectedIndex = selectedIndex,
             onItemClick = onItemClick,
-            modifier = Modifier.graphicsLayer {
-                alpha = barAlpha
-                compositingStrategy = CompositingStrategy.ModulateAlpha
-            },
+            modifier = Modifier
+                .onSizeChanged { size ->
+                    onHeightChanged(with(density) { (size.height - navigationBarHeight).toDp() })
+                }
+                .graphicsLayer {
+                    alpha = barAlpha
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                },
         )
     }
 }
@@ -295,6 +302,7 @@ private fun AnimatedBottomBarPreviewContent(visible: Boolean) {
                 items = previewItems(),
                 selectedIndex = 1,
                 onItemClick = {},
+                onHeightChanged = {},
             )
         }
     }
