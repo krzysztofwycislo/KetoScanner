@@ -83,6 +83,9 @@ lint/tmp/
 # Kotlin compiler cache
 .kotlin/
 
+# Obsidian: the open tabs and window layout of the vault
+docs/**/.obsidian/workspace*.json
+
 # OS files
 .DS_Store
 Thumbs.db

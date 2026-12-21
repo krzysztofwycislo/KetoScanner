@@ -1,0 +1,22 @@
+{
+  "collapse-filter": false,
+  "search": "-file:canvas -file:\"Bez nazwy\"",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": true,
+  "colorGroups": [],
+  "collapse-display": true,
+  "showArrow": true,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.2,
+  "repelStrength": 20,
+  "linkStrength": 1,
+  "linkDistance": 90,
+  "scale": 0.7132754626224392,
+  "close": false
+}

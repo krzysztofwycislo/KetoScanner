@@ -1,0 +1,1664 @@
+{
+	"nodes": [
+		{
+			"id": "center",
+			"type": "text",
+			"text": "# CarbPeek\nKeto and low-carb barcode scanner for Android. Free, no ads, no account, starting in the EU.",
+			"x": -150,
+			"y": -76,
+			"width": 300,
+			"height": 152
+		},
+		{
+			"id": "product",
+			"type": "text",
+			"text": "## Product\nBuilt, not released yet.",
+			"x": 240,
+			"y": -3056,
+			"width": 260,
+			"height": 94,
+			"color": "4"
+		},
+		{
+			"id": "product.0",
+			"type": "text",
+			"text": "**Diet modes**\nStrict keto, Keto and Low carb, or no rating at all.",
+			"x": 590,
+			"y": -3884,
+			"width": 320,
+			"height": 112,
+			"color": "4"
+		},
+		{
+			"id": "product.1",
+			"type": "text",
+			"text": "**The verdict**\nHow well a product fits your diet, with the reason in words. It judges carbs per 100 g and per serving, sugars, and how much of the energy comes from carbs.",
+			"x": 590,
+			"y": -3754,
+			"width": 320,
+			"height": 190,
+			"color": "4"
+		},
+		{
+			"id": "product.2",
+			"type": "text",
+			"text": "**Ingredients**\nShown with short explanations, as information only. They never change the verdict.",
+			"x": 590,
+			"y": -3546,
+			"width": 320,
+			"height": 138,
+			"color": "4"
+		},
+		{
+			"id": "product.3",
+			"type": "text",
+			"text": "**Honest data**\nOnly what the label says. When data is missing, the app says so and never guesses.",
+			"x": 590,
+			"y": -3390,
+			"width": 320,
+			"height": 138,
+			"color": "4"
+		},
+		{
+			"id": "product.4",
+			"type": "text",
+			"text": "**For whom**\nA keto beginner, 20 to 40 years old, in the EU, shopping in a supermarket.",
+			"x": 590,
+			"y": -3234,
+			"width": 320,
+			"height": 138,
+			"color": "4"
+		},
+		{
+			"id": "product.5",
+			"type": "text",
+			"text": "**Principles**\nScanning first, typing a barcode as the fallback. Every element on a screen needs a reason. Text one moderate step larger. No account, no ads, no analytics.",
+			"x": 590,
+			"y": -3078,
+			"width": 320,
+			"height": 190,
+			"color": "4"
+		},
+		{
+			"id": "product.6",
+			"type": "text",
+			"text": "**Later**\nAlternatives to pick instead, ratings calculated on the server, and iOS.",
+			"x": 590,
+			"y": -2870,
+			"width": 320,
+			"height": 138,
+			"color": "4"
+		},
+		{
+			"id": "product.7",
+			"type": "text",
+			"text": "**Product data**\nBuilt; our copy goes live with the server.",
+			"x": 590,
+			"y": -2480,
+			"width": 320,
+			"height": 112,
+			"color": "4"
+		},
+		{
+			"id": "product.7.0",
+			"type": "text",
+			"text": "**Open Food Facts**\nThe source of all product data: a free database filled by volunteers and producers.",
+			"x": 1000,
+			"y": -2714,
+			"width": 340,
+			"height": 138,
+			"color": "4"
+		},
+		{
+			"id": "product.7.1",
+			"type": "text",
+			"text": "**Our copy**\nThe server keeps about 2.8 million EU food products. Daily files keep it current, and a monthly reload removes what Open Food Facts removed. A missing product is fetched live and saved.",
+			"x": 1000,
+			"y": -2558,
+			"width": 340,
+			"height": 216,
+			"color": "4"
+		},
+		{
+			"id": "product.7.2",
+			"type": "text",
+			"text": "**Licences**\nDatabase under ODbL, product pictures under CC BY-SA. The credit is in the app and on the website. Share-alike means we publish how our data is made.",
+			"x": 1000,
+			"y": -2324,
+			"width": 340,
+			"height": 190,
+			"color": "4"
+		},
+		{
+			"id": "mobile-app",
+			"type": "text",
+			"text": "## Mobile app\nAndroid app, built, not released yet.",
+			"x": 240,
+			"y": -424,
+			"width": 260,
+			"height": 120,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0",
+			"type": "text",
+			"text": "**Features**\nWhat a shopper can do with the app.",
+			"x": 590,
+			"y": -1330,
+			"width": 320,
+			"height": 112,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.0",
+			"type": "text",
+			"text": "**Scanner**\nThe camera reads barcodes on the phone with CameraX and ML Kit. Typing a barcode is the fallback.",
+			"x": 1000,
+			"y": -2084,
+			"width": 340,
+			"height": 138,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.1",
+			"type": "text",
+			"text": "**Product page**\nThe verdict for the chosen diet with the reason in words, the macros, and a warning when the label's numbers don't add up.",
+			"x": 1000,
+			"y": -1785,
+			"width": 340,
+			"height": 164,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.1.0",
+			"type": "text",
+			"text": "**Our server API**\n`GET /v1/products/{barcode}` on `api.carbpeek.app`: the product from our copy of Open Food Facts. The app sends its version with every request.",
+			"x": 1430,
+			"y": -1928,
+			"width": 340,
+			"height": 164,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.1.1",
+			"type": "text",
+			"text": "**Open Food Facts API**\n`GET /api/v2/product/{barcode}` on world.openfoodfacts.org, used directly when our server doesn't answer.",
+			"x": 1430,
+			"y": -1746,
+			"width": 340,
+			"height": 138,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.1.2",
+			"type": "text",
+			"text": "**Open Food Facts images**\nThe product photo, loaded from the Open Food Facts image server.",
+			"x": 1430,
+			"y": -1590,
+			"width": 340,
+			"height": 112,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.2",
+			"type": "text",
+			"text": "**Ingredients**\nEach ingredient and additive with a short explanation. The texts ship with the app; they never change the verdict.",
+			"x": 1000,
+			"y": -1460,
+			"width": 340,
+			"height": 164,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.3",
+			"type": "text",
+			"text": "**History and favourites**\nWhat you scanned and what you kept, stored only on the phone.",
+			"x": 1000,
+			"y": -1278,
+			"width": 340,
+			"height": 112,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.4",
+			"type": "text",
+			"text": "**Reports**\nTell us that a product is wrong or missing, with up to three photos. The success screen comes at once.",
+			"x": 1000,
+			"y": -1122,
+			"width": 340,
+			"height": 138,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.4.0",
+			"type": "text",
+			"text": "**Our server API**\n`POST /v1/reports` with the report and its photos. Sent in the background by WorkManager, also after a restart; dropped after about a day of failed tries.",
+			"x": 1430,
+			"y": -1148,
+			"width": 340,
+			"height": 190,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.5",
+			"type": "text",
+			"text": "**Diet modes**\nOnboarding picks Strict keto, Keto or Low carb, or switches the rating off. Settings change it later.",
+			"x": 1000,
+			"y": -940,
+			"width": 340,
+			"height": 138,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.6",
+			"type": "text",
+			"text": "**About**\nThe data credits and the app's version. Planned: the app ID, so a user can ask for their reports to be deleted.",
+			"x": 1000,
+			"y": -784,
+			"width": 340,
+			"height": 164,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.7",
+			"type": "text",
+			"text": "**Rating request**\nAfter 8 successful scans in a row, Google Play's own rating card.",
+			"x": 1000,
+			"y": -589,
+			"width": 340,
+			"height": 112,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.0.7.0",
+			"type": "text",
+			"text": "**Google Play In-App Review API**\nGoogle Play decides whether the card is shown. Debug builds never show it.",
+			"x": 1430,
+			"y": -602,
+			"width": 340,
+			"height": 138,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.1",
+			"type": "text",
+			"text": "**Release**\nGoogle Play, available in the whole EU from launch.",
+			"x": 590,
+			"y": -95,
+			"width": 320,
+			"height": 112,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.1.0",
+			"type": "text",
+			"text": "**Signing**\nA real upload key outside the repository, with Play App Signing. Debug builds use a local debug key.",
+			"x": 1000,
+			"y": -446,
+			"width": 340,
+			"height": 138,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.1.1",
+			"type": "text",
+			"text": "**Build**\nAn app bundle shrunk with R8. The version code counts the commits.",
+			"x": 1000,
+			"y": -290,
+			"width": 340,
+			"height": 112,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.1.2",
+			"type": "text",
+			"text": "**Test before launch**\nThe internal test track first: the rating card, readable crash reports in Play Console, and an update that keeps the saved data.",
+			"x": 1000,
+			"y": -160,
+			"width": 340,
+			"height": 164,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.1.3",
+			"type": "text",
+			"text": "**Store listing**\nTitle \"CarbPeek: keto & low-carb scan\", pictures of the app, and a Data safety form that matches the privacy policy.",
+			"x": 1000,
+			"y": 22,
+			"width": 340,
+			"height": 164,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.1.4",
+			"type": "text",
+			"text": "**Updates**\nReal database migrations keep history and favourites. A version that our server no longer accepts shows \"please update\" on Scan and Home.",
+			"x": 1000,
+			"y": 204,
+			"width": 340,
+			"height": 164,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.2",
+			"type": "text",
+			"text": "**General**\nWhat belongs to the whole app rather than to one feature.",
+			"x": 590,
+			"y": 815,
+			"width": 320,
+			"height": 112,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.2.0",
+			"type": "text",
+			"text": "**Technology**\nKotlin, Jetpack Compose, Koin, Room and DataStore, for Android 7 and newer. Every library must work with Kotlin Multiplatform, or sit behind an interface.",
+			"x": 1000,
+			"y": 386,
+			"width": 340,
+			"height": 190,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.2.1",
+			"type": "text",
+			"text": "**Data on the phone**\nHistory, favourites and the products looked up in a Room database; the diet, the app ID and a few hints in DataStore. Reports waiting to be sent keep their photos in a folder of their own. Updates keep all of it.",
+			"x": 1000,
+			"y": 594,
+			"width": 340,
+			"height": 216,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.2.2",
+			"type": "text",
+			"text": "**Privacy and permissions**\nOnly the camera and the internet. No account, no analytics, no advertising ID. Only barcode lookups and the reports a user sends leave the phone.",
+			"x": 1000,
+			"y": 828,
+			"width": 340,
+			"height": 190,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.2.3",
+			"type": "text",
+			"text": "**Offline**\nHistory, favourites and products looked up before still open. A new lookup needs the internet, and a report waits until there is a connection.",
+			"x": 1000,
+			"y": 1036,
+			"width": 340,
+			"height": 164,
+			"color": "5"
+		},
+		{
+			"id": "mobile-app.2.4",
+			"type": "text",
+			"text": "**Next**\nThe \"please update\" card, the app ID in About, and later Kotlin Multiplatform and iOS.",
+			"x": 1000,
+			"y": 1218,
+			"width": 340,
+			"height": 138,
+			"color": "5"
+		},
+		{
+			"id": "server",
+			"type": "text",
+			"text": "## Server\nBuilt, not live yet.",
+			"x": 240,
+			"y": 2598,
+			"width": 260,
+			"height": 94,
+			"color": "6"
+		},
+		{
+			"id": "server.0",
+			"type": "text",
+			"text": "**Features**\nWhat the server does for the app.",
+			"x": 590,
+			"y": 1887,
+			"width": 320,
+			"height": 86,
+			"color": "6"
+		},
+		{
+			"id": "server.0.0",
+			"type": "text",
+			"text": "**Product lookup**\nA product from our own copy of Open Food Facts, fetched live when it is missing. Cloudflare caches the answers.",
+			"x": 1000,
+			"y": 1458,
+			"width": 340,
+			"height": 164,
+			"color": "6"
+		},
+		{
+			"id": "server.0.0.0",
+			"type": "text",
+			"text": "**Our API**\n`GET /v1/products/{barcode}`, called by the app.",
+			"x": 1430,
+			"y": 1406,
+			"width": 340,
+			"height": 112,
+			"color": "6"
+		},
+		{
+			"id": "server.0.0.1",
+			"type": "text",
+			"text": "**Open Food Facts API**\n`GET /api/v2/product/{barcode}`, called when a product is missing in our copy; the answer is saved.",
+			"x": 1430,
+			"y": 1536,
+			"width": 340,
+			"height": 138,
+			"color": "6"
+		},
+		{
+			"id": "server.0.1",
+			"type": "text",
+			"text": "**Product imports**\nA full import of Open Food Facts, daily updates, and a monthly reload that removes what Open Food Facts removed.",
+			"x": 1000,
+			"y": 1692,
+			"width": 340,
+			"height": 164,
+			"color": "6"
+		},
+		{
+			"id": "server.0.1.0",
+			"type": "text",
+			"text": "**Open Food Facts exports**\nThe full export file and the daily update files, downloaded by the nightly job.",
+			"x": 1430,
+			"y": 1705,
+			"width": 340,
+			"height": 138,
+			"color": "6"
+		},
+		{
+			"id": "server.0.2",
+			"type": "text",
+			"text": "**Reports**\nReports from the app with up to three photos, deleted 60 days after sending.",
+			"x": 1000,
+			"y": 1952,
+			"width": 340,
+			"height": 138,
+			"color": "6"
+		},
+		{
+			"id": "server.0.2.0",
+			"type": "text",
+			"text": "**Our API**\n`POST /v1/reports`, one request with the report and its photos. The same report id is stored only once.",
+			"x": 1430,
+			"y": 1874,
+			"width": 340,
+			"height": 138,
+			"color": "6"
+		},
+		{
+			"id": "server.0.2.1",
+			"type": "text",
+			"text": "**Cloudflare R2**\nThe report photos, stored in an S3-compatible bucket that deletes them after 60 days.",
+			"x": 1430,
+			"y": 2030,
+			"width": 340,
+			"height": 138,
+			"color": "6"
+		},
+		{
+			"id": "server.0.3",
+			"type": "text",
+			"text": "**App versions**\nA too old app version gets \"upgrade required\".",
+			"x": 1000,
+			"y": 2199,
+			"width": 340,
+			"height": 112,
+			"color": "6"
+		},
+		{
+			"id": "server.0.3.0",
+			"type": "text",
+			"text": "**Our API**\n`GET /v1/meta` tells the app the oldest accepted version; every other request checks the version header.",
+			"x": 1430,
+			"y": 2186,
+			"width": 340,
+			"height": 138,
+			"color": "6"
+		},
+		{
+			"id": "server.0.4",
+			"type": "text",
+			"text": "**Health**\nWhether the server and its database are up.",
+			"x": 1000,
+			"y": 2342,
+			"width": 340,
+			"height": 112,
+			"color": "6"
+		},
+		{
+			"id": "server.0.4.0",
+			"type": "text",
+			"text": "**Our API**\n`GET /health`, used by the deploy and by the uptime alert.",
+			"x": 1430,
+			"y": 2342,
+			"width": 340,
+			"height": 112,
+			"color": "6"
+		},
+		{
+			"id": "server.1",
+			"type": "text",
+			"text": "**Release**\nHow a new version reaches production.",
+			"x": 590,
+			"y": 2758,
+			"width": 320,
+			"height": 112,
+			"color": "6"
+		},
+		{
+			"id": "server.1.0",
+			"type": "text",
+			"text": "**Deploy**\nOne command on the PC tests, builds, copies and starts the commit of `master`, and goes back to the previous version if the new one isn't healthy.",
+			"x": 1000,
+			"y": 2472,
+			"width": 340,
+			"height": 190,
+			"color": "6"
+		},
+		{
+			"id": "server.1.1",
+			"type": "text",
+			"text": "**Backups**\nAn encrypted database backup every night, before the product update.",
+			"x": 1000,
+			"y": 2680,
+			"width": 340,
+			"height": 112,
+			"color": "6"
+		},
+		{
+			"id": "server.1.2",
+			"type": "text",
+			"text": "**Monitoring**\nAlerts when the nightly job fails or doesn't run, when the photo space is 80% full, or when the server is down.",
+			"x": 1000,
+			"y": 2810,
+			"width": 340,
+			"height": 164,
+			"color": "6"
+		},
+		{
+			"id": "server.1.3",
+			"type": "text",
+			"text": "**Going live**\nThe owner sets up Cloudflare, the storage buckets and the alert accounts, then runs the first deploy and the first import.",
+			"x": 1000,
+			"y": 2992,
+			"width": 340,
+			"height": 164,
+			"color": "6"
+		},
+		{
+			"id": "server.2",
+			"type": "text",
+			"text": "**General**\nWhat belongs to the whole server.",
+			"x": 590,
+			"y": 3486,
+			"width": 320,
+			"height": 86,
+			"color": "6"
+		},
+		{
+			"id": "server.2.0",
+			"type": "text",
+			"text": "**Technology**\nKotlin with Ktor, PostgreSQL, Flyway and jOOQ, in Docker. Dev on the PC and production; no staging.",
+			"x": 1000,
+			"y": 3174,
+			"width": 340,
+			"height": 138,
+			"color": "6"
+		},
+		{
+			"id": "server.2.1",
+			"type": "text",
+			"text": "**Hosting and security**\nOne machine at netcup in the EU, reached only through a Cloudflare Tunnel, so it opens no port. Cloudflare does HTTPS, caching and rate limits.",
+			"x": 1000,
+			"y": 3330,
+			"width": 340,
+			"height": 190,
+			"color": "6"
+		},
+		{
+			"id": "server.2.2",
+			"type": "text",
+			"text": "**Privacy**\nLogs never hold report texts, photos, app IDs or full IP addresses. Personal data lives only in the reports and their photos.",
+			"x": 1000,
+			"y": 3538,
+			"width": 340,
+			"height": 164,
+			"color": "6"
+		},
+		{
+			"id": "server.2.3",
+			"type": "text",
+			"text": "**Next**\nGoing live, the admin console's sign-in, and later ratings on the server and lookup counts without any user ID.",
+			"x": 1000,
+			"y": 3720,
+			"width": 340,
+			"height": 164,
+			"color": "6"
+		},
+		{
+			"id": "shared-code",
+			"type": "text",
+			"text": "## Shared code\nBuilt, used by the app and the server.",
+			"x": -500,
+			"y": -1655,
+			"width": 260,
+			"height": 120,
+			"color": "3"
+		},
+		{
+			"id": "shared-code.0",
+			"type": "text",
+			"text": "**API contract**\nThe data the server sends and the app reads, the error answers, the headers, and how a barcode is normalised.",
+			"x": -910,
+			"y": -2002,
+			"width": 320,
+			"height": 164,
+			"color": "3"
+		},
+		{
+			"id": "shared-code.1",
+			"type": "text",
+			"text": "**The API only grows**\nWithin `/v1` fields are only added. A breaking change becomes `/v2` next to `/v1`, because old app versions stay on phones for months.",
+			"x": -910,
+			"y": -1820,
+			"width": 320,
+			"height": 164,
+			"color": "3"
+		},
+		{
+			"id": "shared-code.2",
+			"type": "text",
+			"text": "**Test data**\nReal products that both sides read, to check that app and server convert Open Food Facts the same way.",
+			"x": -910,
+			"y": -1638,
+			"width": 320,
+			"height": 164,
+			"color": "3"
+		},
+		{
+			"id": "shared-code.3",
+			"type": "text",
+			"text": "**Technology**\nPlain Kotlin in `shared/`, without Android or server libraries, ready for Kotlin Multiplatform.",
+			"x": -910,
+			"y": -1456,
+			"width": 320,
+			"height": 138,
+			"color": "3"
+		},
+		{
+			"id": "shared-code.4",
+			"type": "text",
+			"text": "**Later**\nThe rating engine moves here, so the server can rate products too.",
+			"x": -910,
+			"y": -1300,
+			"width": 320,
+			"height": 112,
+			"color": "3"
+		},
+		{
+			"id": "website",
+			"type": "text",
+			"text": "## Website\nLive at carbpeek.app.",
+			"x": -500,
+			"y": -596,
+			"width": 260,
+			"height": 94,
+			"color": "2"
+		},
+		{
+			"id": "website.0",
+			"type": "text",
+			"text": "**Features**\nThe pages of carbpeek.app. They use no network API: everything is in the page.",
+			"x": -910,
+			"y": -969,
+			"width": 320,
+			"height": 138,
+			"color": "2"
+		},
+		{
+			"id": "website.0.0",
+			"type": "text",
+			"text": "**Home**\nWhat the app does, a shelf where you pick a product and see its verdict, one yoghurt with three answers for three diets, and \"Coming soon to Android\".",
+			"x": -1340,
+			"y": -1138,
+			"width": 340,
+			"height": 190,
+			"color": "2"
+		},
+		{
+			"id": "website.0.1",
+			"type": "text",
+			"text": "**Legal pages**\nThe privacy policy and the legal notice, with the Open Food Facts credit.",
+			"x": -1340,
+			"y": -930,
+			"width": 340,
+			"height": 138,
+			"color": "2"
+		},
+		{
+			"id": "website.0.2",
+			"type": "text",
+			"text": "**Page not found**\nA friendly page for a wrong address.",
+			"x": -1340,
+			"y": -774,
+			"width": 340,
+			"height": 112,
+			"color": "2"
+		},
+		{
+			"id": "website.1",
+			"type": "text",
+			"text": "**Release**\nHow a change goes live.",
+			"x": -910,
+			"y": -527,
+			"width": 320,
+			"height": 86,
+			"color": "2"
+		},
+		{
+			"id": "website.1.0",
+			"type": "text",
+			"text": "**Cloudflare Pages**\nEvery push of `master` goes live from the folder `web/`, with no build step. Only the owner pushes.",
+			"x": -1340,
+			"y": -644,
+			"width": 340,
+			"height": 138,
+			"color": "2"
+		},
+		{
+			"id": "website.1.1",
+			"type": "text",
+			"text": "**Caching**\nBrowsers keep the stylesheet for a day and pictures for a week, so a style change gets a new version number in the stylesheet link.",
+			"x": -1340,
+			"y": -488,
+			"width": 340,
+			"height": 164,
+			"color": "2"
+		},
+		{
+			"id": "website.2",
+			"type": "text",
+			"text": "**General**\nWhat belongs to the whole site.",
+			"x": -910,
+			"y": -176,
+			"width": 320,
+			"height": 86,
+			"color": "2"
+		},
+		{
+			"id": "website.2.0",
+			"type": "text",
+			"text": "**Rules**\nNo scripts, no cookies, no analytics. Readable at 320 px and accessible. Claims use the app's own words, and legal texts are checked, never invented.",
+			"x": -1340,
+			"y": -306,
+			"width": 340,
+			"height": 190,
+			"color": "2"
+		},
+		{
+			"id": "website.2.1",
+			"type": "text",
+			"text": "**Next**\nA short app video on the first screen, the Google Play link, and the open legal points before the release.",
+			"x": -1340,
+			"y": -98,
+			"width": 340,
+			"height": 138,
+			"color": "2"
+		},
+		{
+			"id": "admin-console",
+			"type": "text",
+			"text": "## Admin console\nDesigned, not built.",
+			"x": -500,
+			"y": 515,
+			"width": 260,
+			"height": 94,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.0",
+			"type": "text",
+			"text": "**Features**\nWhat the owner will do there.",
+			"x": -910,
+			"y": 272,
+			"width": 320,
+			"height": 86,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.0.0",
+			"type": "text",
+			"text": "**Reports page**\nBoth kinds of reports in one list. One report with its photos next to our product data, a status with a note, and deleting a report or all reports of one app ID.",
+			"x": -1340,
+			"y": 90,
+			"width": 340,
+			"height": 190,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.0.0.0",
+			"type": "text",
+			"text": "**Our admin API**\nThe server's admin endpoints for the list, one report, its photos, the status and deleting. Planned.",
+			"x": -1770,
+			"y": 116,
+			"width": 340,
+			"height": 138,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.0.1",
+			"type": "text",
+			"text": "**Dashboard**\nServer health, the last import and the reports at a glance.",
+			"x": -1340,
+			"y": 298,
+			"width": 340,
+			"height": 112,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.0.2",
+			"type": "text",
+			"text": "**Products and imports**\nWhat is in the database, and how each import went.",
+			"x": -1340,
+			"y": 428,
+			"width": 340,
+			"height": 112,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.1",
+			"type": "text",
+			"text": "**Release**\nHow the console will be served.",
+			"x": -910,
+			"y": 597,
+			"width": 320,
+			"height": 86,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.1.0",
+			"type": "text",
+			"text": "**Static files**\nBuilt with Vite into static files at `admin.carbpeek.app`. Whether the server or a small file server serves them is decided with the pages.",
+			"x": -1340,
+			"y": 558,
+			"width": 340,
+			"height": 164,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.2",
+			"type": "text",
+			"text": "**General**\nWhat belongs to the whole console.",
+			"x": -910,
+			"y": 831,
+			"width": 320,
+			"height": 112,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.2.0",
+			"type": "text",
+			"text": "**Sign-in**\nCloudflare Access lets only one email address through, and the server checks Cloudflare's signed token on every request as well.",
+			"x": -1340,
+			"y": 740,
+			"width": 340,
+			"height": 164,
+			"color": "1"
+		},
+		{
+			"id": "admin-console.2.1",
+			"type": "text",
+			"text": "**Technology**\nReact with TypeScript, Vite, Mantine and TanStack Query. Desktop only.",
+			"x": -1340,
+			"y": 922,
+			"width": 340,
+			"height": 112,
+			"color": "1"
+		},
+		{
+			"id": "way-of-working",
+			"type": "text",
+			"text": "## Way of working\nIn use since December 2026.",
+			"x": -500,
+			"y": 1483,
+			"width": 260,
+			"height": 120,
+			"color": "4"
+		},
+		{
+			"id": "way-of-working.0",
+			"type": "text",
+			"text": "**Roles**\nOne owner with several Claude chats: Architect, two Developers, Designer, Salesman and User QA.",
+			"x": -910,
+			"y": 1084,
+			"width": 320,
+			"height": 138,
+			"color": "4"
+		},
+		{
+			"id": "way-of-working.1",
+			"type": "text",
+			"text": "**Helpers**\nA developer doesn't write code itself: an analyst plans, a coder per platform builds, a reviewer checks, and a tester tries it.",
+			"x": -910,
+			"y": 1240,
+			"width": 320,
+			"height": 164,
+			"color": "4"
+		},
+		{
+			"id": "way-of-working.2",
+			"type": "text",
+			"text": "**How a change flows**\nA task on the board, then plan, build, review and test. The owner approves before the commit, and decides when `develop` goes into `master`.",
+			"x": -910,
+			"y": 1422,
+			"width": 320,
+			"height": 190,
+			"color": "4"
+		},
+		{
+			"id": "way-of-working.3",
+			"type": "text",
+			"text": "**Rules**\nThe task board is the source of truth and is kept locally. Builds run on the PC; GitHub only holds the code. The repository is public, so nothing secret is committed.",
+			"x": -910,
+			"y": 1630,
+			"width": 320,
+			"height": 190,
+			"color": "4"
+		},
+		{
+			"id": "way-of-working.4",
+			"type": "text",
+			"text": "**These notes**\nA task that makes a note untrue updates it in the same commit, and `py docs/build_map.py` draws the mind map again.",
+			"x": -910,
+			"y": 1838,
+			"width": 320,
+			"height": 164,
+			"color": "4"
+		}
+	],
+	"edges": [
+		{
+			"id": "product>product.0",
+			"fromNode": "product",
+			"fromSide": "right",
+			"toNode": "product.0",
+			"toSide": "left"
+		},
+		{
+			"id": "product>product.1",
+			"fromNode": "product",
+			"fromSide": "right",
+			"toNode": "product.1",
+			"toSide": "left"
+		},
+		{
+			"id": "product>product.2",
+			"fromNode": "product",
+			"fromSide": "right",
+			"toNode": "product.2",
+			"toSide": "left"
+		},
+		{
+			"id": "product>product.3",
+			"fromNode": "product",
+			"fromSide": "right",
+			"toNode": "product.3",
+			"toSide": "left"
+		},
+		{
+			"id": "product>product.4",
+			"fromNode": "product",
+			"fromSide": "right",
+			"toNode": "product.4",
+			"toSide": "left"
+		},
+		{
+			"id": "product>product.5",
+			"fromNode": "product",
+			"fromSide": "right",
+			"toNode": "product.5",
+			"toSide": "left"
+		},
+		{
+			"id": "product>product.6",
+			"fromNode": "product",
+			"fromSide": "right",
+			"toNode": "product.6",
+			"toSide": "left"
+		},
+		{
+			"id": "product.7>product.7.0",
+			"fromNode": "product.7",
+			"fromSide": "right",
+			"toNode": "product.7.0",
+			"toSide": "left"
+		},
+		{
+			"id": "product.7>product.7.1",
+			"fromNode": "product.7",
+			"fromSide": "right",
+			"toNode": "product.7.1",
+			"toSide": "left"
+		},
+		{
+			"id": "product.7>product.7.2",
+			"fromNode": "product.7",
+			"fromSide": "right",
+			"toNode": "product.7.2",
+			"toSide": "left"
+		},
+		{
+			"id": "product>product.7",
+			"fromNode": "product",
+			"fromSide": "right",
+			"toNode": "product.7",
+			"toSide": "left"
+		},
+		{
+			"id": "center>product",
+			"fromNode": "center",
+			"fromSide": "right",
+			"toNode": "product",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0>mobile-app.0.0",
+			"fromNode": "mobile-app.0",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.0",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0.1>mobile-app.0.1.0",
+			"fromNode": "mobile-app.0.1",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.1.0",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0.1>mobile-app.0.1.1",
+			"fromNode": "mobile-app.0.1",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.1.1",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0.1>mobile-app.0.1.2",
+			"fromNode": "mobile-app.0.1",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.1.2",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0>mobile-app.0.1",
+			"fromNode": "mobile-app.0",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.1",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0>mobile-app.0.2",
+			"fromNode": "mobile-app.0",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.2",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0>mobile-app.0.3",
+			"fromNode": "mobile-app.0",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.3",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0.4>mobile-app.0.4.0",
+			"fromNode": "mobile-app.0.4",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.4.0",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0>mobile-app.0.4",
+			"fromNode": "mobile-app.0",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.4",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0>mobile-app.0.5",
+			"fromNode": "mobile-app.0",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.5",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0>mobile-app.0.6",
+			"fromNode": "mobile-app.0",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.6",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0.7>mobile-app.0.7.0",
+			"fromNode": "mobile-app.0.7",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.7.0",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.0>mobile-app.0.7",
+			"fromNode": "mobile-app.0",
+			"fromSide": "right",
+			"toNode": "mobile-app.0.7",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app>mobile-app.0",
+			"fromNode": "mobile-app",
+			"fromSide": "right",
+			"toNode": "mobile-app.0",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.1>mobile-app.1.0",
+			"fromNode": "mobile-app.1",
+			"fromSide": "right",
+			"toNode": "mobile-app.1.0",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.1>mobile-app.1.1",
+			"fromNode": "mobile-app.1",
+			"fromSide": "right",
+			"toNode": "mobile-app.1.1",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.1>mobile-app.1.2",
+			"fromNode": "mobile-app.1",
+			"fromSide": "right",
+			"toNode": "mobile-app.1.2",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.1>mobile-app.1.3",
+			"fromNode": "mobile-app.1",
+			"fromSide": "right",
+			"toNode": "mobile-app.1.3",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.1>mobile-app.1.4",
+			"fromNode": "mobile-app.1",
+			"fromSide": "right",
+			"toNode": "mobile-app.1.4",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app>mobile-app.1",
+			"fromNode": "mobile-app",
+			"fromSide": "right",
+			"toNode": "mobile-app.1",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.2>mobile-app.2.0",
+			"fromNode": "mobile-app.2",
+			"fromSide": "right",
+			"toNode": "mobile-app.2.0",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.2>mobile-app.2.1",
+			"fromNode": "mobile-app.2",
+			"fromSide": "right",
+			"toNode": "mobile-app.2.1",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.2>mobile-app.2.2",
+			"fromNode": "mobile-app.2",
+			"fromSide": "right",
+			"toNode": "mobile-app.2.2",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.2>mobile-app.2.3",
+			"fromNode": "mobile-app.2",
+			"fromSide": "right",
+			"toNode": "mobile-app.2.3",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app.2>mobile-app.2.4",
+			"fromNode": "mobile-app.2",
+			"fromSide": "right",
+			"toNode": "mobile-app.2.4",
+			"toSide": "left"
+		},
+		{
+			"id": "mobile-app>mobile-app.2",
+			"fromNode": "mobile-app",
+			"fromSide": "right",
+			"toNode": "mobile-app.2",
+			"toSide": "left"
+		},
+		{
+			"id": "center>mobile-app",
+			"fromNode": "center",
+			"fromSide": "right",
+			"toNode": "mobile-app",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0.0>server.0.0.0",
+			"fromNode": "server.0.0",
+			"fromSide": "right",
+			"toNode": "server.0.0.0",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0.0>server.0.0.1",
+			"fromNode": "server.0.0",
+			"fromSide": "right",
+			"toNode": "server.0.0.1",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0>server.0.0",
+			"fromNode": "server.0",
+			"fromSide": "right",
+			"toNode": "server.0.0",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0.1>server.0.1.0",
+			"fromNode": "server.0.1",
+			"fromSide": "right",
+			"toNode": "server.0.1.0",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0>server.0.1",
+			"fromNode": "server.0",
+			"fromSide": "right",
+			"toNode": "server.0.1",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0.2>server.0.2.0",
+			"fromNode": "server.0.2",
+			"fromSide": "right",
+			"toNode": "server.0.2.0",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0.2>server.0.2.1",
+			"fromNode": "server.0.2",
+			"fromSide": "right",
+			"toNode": "server.0.2.1",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0>server.0.2",
+			"fromNode": "server.0",
+			"fromSide": "right",
+			"toNode": "server.0.2",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0.3>server.0.3.0",
+			"fromNode": "server.0.3",
+			"fromSide": "right",
+			"toNode": "server.0.3.0",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0>server.0.3",
+			"fromNode": "server.0",
+			"fromSide": "right",
+			"toNode": "server.0.3",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0.4>server.0.4.0",
+			"fromNode": "server.0.4",
+			"fromSide": "right",
+			"toNode": "server.0.4.0",
+			"toSide": "left"
+		},
+		{
+			"id": "server.0>server.0.4",
+			"fromNode": "server.0",
+			"fromSide": "right",
+			"toNode": "server.0.4",
+			"toSide": "left"
+		},
+		{
+			"id": "server>server.0",
+			"fromNode": "server",
+			"fromSide": "right",
+			"toNode": "server.0",
+			"toSide": "left"
+		},
+		{
+			"id": "server.1>server.1.0",
+			"fromNode": "server.1",
+			"fromSide": "right",
+			"toNode": "server.1.0",
+			"toSide": "left"
+		},
+		{
+			"id": "server.1>server.1.1",
+			"fromNode": "server.1",
+			"fromSide": "right",
+			"toNode": "server.1.1",
+			"toSide": "left"
+		},
+		{
+			"id": "server.1>server.1.2",
+			"fromNode": "server.1",
+			"fromSide": "right",
+			"toNode": "server.1.2",
+			"toSide": "left"
+		},
+		{
+			"id": "server.1>server.1.3",
+			"fromNode": "server.1",
+			"fromSide": "right",
+			"toNode": "server.1.3",
+			"toSide": "left"
+		},
+		{
+			"id": "server>server.1",
+			"fromNode": "server",
+			"fromSide": "right",
+			"toNode": "server.1",
+			"toSide": "left"
+		},
+		{
+			"id": "server.2>server.2.0",
+			"fromNode": "server.2",
+			"fromSide": "right",
+			"toNode": "server.2.0",
+			"toSide": "left"
+		},
+		{
+			"id": "server.2>server.2.1",
+			"fromNode": "server.2",
+			"fromSide": "right",
+			"toNode": "server.2.1",
+			"toSide": "left"
+		},
+		{
+			"id": "server.2>server.2.2",
+			"fromNode": "server.2",
+			"fromSide": "right",
+			"toNode": "server.2.2",
+			"toSide": "left"
+		},
+		{
+			"id": "server.2>server.2.3",
+			"fromNode": "server.2",
+			"fromSide": "right",
+			"toNode": "server.2.3",
+			"toSide": "left"
+		},
+		{
+			"id": "server>server.2",
+			"fromNode": "server",
+			"fromSide": "right",
+			"toNode": "server.2",
+			"toSide": "left"
+		},
+		{
+			"id": "center>server",
+			"fromNode": "center",
+			"fromSide": "right",
+			"toNode": "server",
+			"toSide": "left"
+		},
+		{
+			"id": "shared-code>shared-code.0",
+			"fromNode": "shared-code",
+			"fromSide": "left",
+			"toNode": "shared-code.0",
+			"toSide": "right"
+		},
+		{
+			"id": "shared-code>shared-code.1",
+			"fromNode": "shared-code",
+			"fromSide": "left",
+			"toNode": "shared-code.1",
+			"toSide": "right"
+		},
+		{
+			"id": "shared-code>shared-code.2",
+			"fromNode": "shared-code",
+			"fromSide": "left",
+			"toNode": "shared-code.2",
+			"toSide": "right"
+		},
+		{
+			"id": "shared-code>shared-code.3",
+			"fromNode": "shared-code",
+			"fromSide": "left",
+			"toNode": "shared-code.3",
+			"toSide": "right"
+		},
+		{
+			"id": "shared-code>shared-code.4",
+			"fromNode": "shared-code",
+			"fromSide": "left",
+			"toNode": "shared-code.4",
+			"toSide": "right"
+		},
+		{
+			"id": "center>shared-code",
+			"fromNode": "center",
+			"fromSide": "left",
+			"toNode": "shared-code",
+			"toSide": "right"
+		},
+		{
+			"id": "website.0>website.0.0",
+			"fromNode": "website.0",
+			"fromSide": "left",
+			"toNode": "website.0.0",
+			"toSide": "right"
+		},
+		{
+			"id": "website.0>website.0.1",
+			"fromNode": "website.0",
+			"fromSide": "left",
+			"toNode": "website.0.1",
+			"toSide": "right"
+		},
+		{
+			"id": "website.0>website.0.2",
+			"fromNode": "website.0",
+			"fromSide": "left",
+			"toNode": "website.0.2",
+			"toSide": "right"
+		},
+		{
+			"id": "website>website.0",
+			"fromNode": "website",
+			"fromSide": "left",
+			"toNode": "website.0",
+			"toSide": "right"
+		},
+		{
+			"id": "website.1>website.1.0",
+			"fromNode": "website.1",
+			"fromSide": "left",
+			"toNode": "website.1.0",
+			"toSide": "right"
+		},
+		{
+			"id": "website.1>website.1.1",
+			"fromNode": "website.1",
+			"fromSide": "left",
+			"toNode": "website.1.1",
+			"toSide": "right"
+		},
+		{
+			"id": "website>website.1",
+			"fromNode": "website",
+			"fromSide": "left",
+			"toNode": "website.1",
+			"toSide": "right"
+		},
+		{
+			"id": "website.2>website.2.0",
+			"fromNode": "website.2",
+			"fromSide": "left",
+			"toNode": "website.2.0",
+			"toSide": "right"
+		},
+		{
+			"id": "website.2>website.2.1",
+			"fromNode": "website.2",
+			"fromSide": "left",
+			"toNode": "website.2.1",
+			"toSide": "right"
+		},
+		{
+			"id": "website>website.2",
+			"fromNode": "website",
+			"fromSide": "left",
+			"toNode": "website.2",
+			"toSide": "right"
+		},
+		{
+			"id": "center>website",
+			"fromNode": "center",
+			"fromSide": "left",
+			"toNode": "website",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console.0.0>admin-console.0.0.0",
+			"fromNode": "admin-console.0.0",
+			"fromSide": "left",
+			"toNode": "admin-console.0.0.0",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console.0>admin-console.0.0",
+			"fromNode": "admin-console.0",
+			"fromSide": "left",
+			"toNode": "admin-console.0.0",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console.0>admin-console.0.1",
+			"fromNode": "admin-console.0",
+			"fromSide": "left",
+			"toNode": "admin-console.0.1",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console.0>admin-console.0.2",
+			"fromNode": "admin-console.0",
+			"fromSide": "left",
+			"toNode": "admin-console.0.2",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console>admin-console.0",
+			"fromNode": "admin-console",
+			"fromSide": "left",
+			"toNode": "admin-console.0",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console.1>admin-console.1.0",
+			"fromNode": "admin-console.1",
+			"fromSide": "left",
+			"toNode": "admin-console.1.0",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console>admin-console.1",
+			"fromNode": "admin-console",
+			"fromSide": "left",
+			"toNode": "admin-console.1",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console.2>admin-console.2.0",
+			"fromNode": "admin-console.2",
+			"fromSide": "left",
+			"toNode": "admin-console.2.0",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console.2>admin-console.2.1",
+			"fromNode": "admin-console.2",
+			"fromSide": "left",
+			"toNode": "admin-console.2.1",
+			"toSide": "right"
+		},
+		{
+			"id": "admin-console>admin-console.2",
+			"fromNode": "admin-console",
+			"fromSide": "left",
+			"toNode": "admin-console.2",
+			"toSide": "right"
+		},
+		{
+			"id": "center>admin-console",
+			"fromNode": "center",
+			"fromSide": "left",
+			"toNode": "admin-console",
+			"toSide": "right"
+		},
+		{
+			"id": "way-of-working>way-of-working.0",
+			"fromNode": "way-of-working",
+			"fromSide": "left",
+			"toNode": "way-of-working.0",
+			"toSide": "right"
+		},
+		{
+			"id": "way-of-working>way-of-working.1",
+			"fromNode": "way-of-working",
+			"fromSide": "left",
+			"toNode": "way-of-working.1",
+			"toSide": "right"
+		},
+		{
+			"id": "way-of-working>way-of-working.2",
+			"fromNode": "way-of-working",
+			"fromSide": "left",
+			"toNode": "way-of-working.2",
+			"toSide": "right"
+		},
+		{
+			"id": "way-of-working>way-of-working.3",
+			"fromNode": "way-of-working",
+			"fromSide": "left",
+			"toNode": "way-of-working.3",
+			"toSide": "right"
+		},
+		{
+			"id": "way-of-working>way-of-working.4",
+			"fromNode": "way-of-working",
+			"fromSide": "left",
+			"toNode": "way-of-working.4",
+			"toSide": "right"
+		},
+		{
+			"id": "center>way-of-working",
+			"fromNode": "center",
+			"fromSide": "left",
+			"toNode": "way-of-working",
+			"toSide": "right"
+		}
+	]
+}
