@@ -39,7 +39,7 @@ internal class EnvironmentReader(
         val raw = value("ENVIRONMENT") ?: return Environment.DEV
         val environment = Environment.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
         if (environment == null) {
-            problems += "ENVIRONMENT must be one of dev, staging, prod"
+            problems += "ENVIRONMENT must be one of dev, prod"
         }
         return environment
     }

@@ -19,7 +19,6 @@ data class AppConfig(
 
 enum class Environment {
     DEV,
-    STAGING,
     PROD,
 }
 

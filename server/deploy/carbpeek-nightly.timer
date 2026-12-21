@@ -1,0 +1,9 @@
+[Unit]
+Description=Start the CarbPeek nightly job every night
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

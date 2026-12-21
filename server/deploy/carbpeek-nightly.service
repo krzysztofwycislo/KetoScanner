@@ -1,0 +1,10 @@
+[Unit]
+Description=CarbPeek nightly backup and product update
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/srv/carbpeek/current/nightly.sh
+TimeoutStartSec=3h

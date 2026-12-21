@@ -142,6 +142,15 @@ class AppConfigTest {
     }
 
     @Test
+    fun `when ENVIRONMENT is staging then configuration fails`() {
+        val error = assertFailsWith<IllegalStateException> {
+            AppConfig.fromEnvironment(mapOf("ENVIRONMENT" to "staging"))
+        }
+
+        assertTrue("ENVIRONMENT must be one of dev, prod" in error.message.orEmpty())
+    }
+
+    @Test
     fun `when the port is not a number then it fails`() {
         val error = assertFailsWith<IllegalStateException> {
             AppConfig.fromEnvironment(mapOf("PORT" to "eighty"))
