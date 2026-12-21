@@ -5,12 +5,12 @@ import re
 
 VAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "carbpeek")
 TARGET = os.path.join(VAULT, "CarbPeek mind map.canvas")
+GRAPH = os.path.join(VAULT, ".obsidian", "graph.json")
 ROOT = "CarbPeek"
 WIDTHS = [300, 260, 320, 340, 340, 320, 320]
 COLUMN_GAP = 90
 ROW_GAP = 18
 GROUP_GAP = 50
-COLORS = ["4", "5", "6", "3", "2", "1"]
 LINE_STYLES = [("# ", 40, 15.0), ("## ", 34, 12.5), ("", 26, 8.6)]
 PADDING = 34
 
@@ -38,19 +38,6 @@ def card(text, link=None):
     return {"text": text, "link": link, "children": []}
 
 
-def sections(body):
-    parts = re.split(r"^(#{2,6}) (.+)$", body, flags=re.M)
-    root = card("")
-    path = [(1, root)]
-    for hashes, title, text in zip(parts[1::3], parts[2::3], parts[3::3]):
-        entry = card(f"**{title.strip()}**\n{first_paragraph(text)}".strip())
-        while path[-1][0] >= len(hashes):
-            path.pop()
-        path[-1][1]["children"].append(entry)
-        path.append((len(hashes), entry))
-    return root["children"]
-
-
 def note(key):
     fields, text = properties(read(os.path.join(VAULT, *key.split("/")) + ".md"))
     title = re.match(r"\A\s*# (.+)\n", text)
@@ -58,10 +45,10 @@ def note(key):
     head = re.split(r"^## ", body, maxsplit=1, flags=re.M)[0]
     made = card("", key)
     made["title"] = title[1].strip() if title else os.path.basename(key)
-    made["children"] = sections(body[len(head):])
     made["order"] = float(fields.get("order", 99))
     made["parent"] = re.sub(r"[\"'\[\]]", "", fields.get("parent", "")).split("|")[0]
     made["intro"] = first_paragraph(head)
+    made["color"] = fields.get("color", "").strip("\"'")
     return made
 
 
@@ -160,13 +147,26 @@ class Canvas:
             self.connect(key, child_key, side)
             y += child["span"] + ROW_GAP
 
-    def side(self, nodes, side, first_color):
+    def side(self, nodes, side):
         y = -(sum(node["span"] for node in nodes) + GROUP_GAP * max(0, len(nodes) - 1)) / 2
-        for index, node in enumerate(nodes):
+        for node in nodes:
             key = re.sub(r"\W+", "-", node["link"].lower())
-            self.place(node, key, 1, y, side, COLORS[(first_color + index) % len(COLORS)])
+            self.place(node, key, 1, y, side, node["color"] or None)
             self.connect("center", key, side)
             y += node["span"] + GROUP_GAP
+
+
+def color_group(node):
+    query = f'path:"{node["link"]}/" OR path:"{node["link"]}.md"'
+    return {"query": query, "color": {"a": 1, "rgb": int(node["color"].lstrip("#"), 16)}}
+
+
+def write_graph_colors(top):
+    with open(GRAPH, encoding="utf-8") as source:
+        settings = json.load(source)
+    settings["colorGroups"] = [color_group(node) for node in top if node["color"]]
+    with open(GRAPH, "w", encoding="utf-8", newline="\n") as target:
+        json.dump(settings, target, ensure_ascii=False, indent=2)
 
 
 def build():
@@ -178,10 +178,11 @@ def build():
     center = card(center_text)
     center["height"] = card_height(center_text, WIDTHS[0])
     canvas.add("center", center, 0, -WIDTHS[0] // 2, -center["height"] / 2, None)
-    canvas.side(right, "right", 0)
-    canvas.side(left, "left", len(right))
+    canvas.side(right, "right")
+    canvas.side(left, "left")
     with open(TARGET, "w", encoding="utf-8", newline="\n") as target:
         json.dump({"nodes": canvas.nodes, "edges": canvas.edges}, target, ensure_ascii=False, indent="\t")
+    write_graph_colors(top)
     return canvas
 
 
