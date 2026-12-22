@@ -85,6 +85,8 @@ lint/tmp/
 
 # Obsidian: the open tabs and window layout of the vault
 docs/**/.obsidian/workspace*.json
+docs/**/.obsidian/plugins/
+docs/**/.obsidian/community-plugins.json
 
 # OS files
 .DS_Store

@@ -5,7 +5,7 @@ color: "#9e9e9e"
 ---
 # Way of working
 
-One owner with several Claude chats, in use since December 2026. A developer takes a task from plan to approval, and the task board is the source of truth.
+One owner with several Claude chats, in use since December 2026. A developer takes a task from plan to approval. This vault describes the project; the local task board holds the work.
 
 ## Roles
 
@@ -30,7 +30,7 @@ A task on the board, then plan, build, review and test. The owner approves befor
 
 ## Rules
 
-The task board is the source of truth and is kept locally. Builds run on the PC; GitHub only holds the code. The repository is public, so nothing secret is committed.
+This vault is the project's documentation and is public: what each part is, its architecture and the decisions. The task board is kept locally and holds the work: what changes, the plan, the log of each change, and private details. A task points to its note here, and a new feature gets its note, marked "Planned", before it is built. Builds run on the PC; GitHub only holds the code. The repository is public, so nothing secret is committed.
 
 ## These notes
 
@@ -42,4 +42,5 @@ A task that makes a note untrue updates it in the same commit, and `py docs/buil
 - A platform has three children: Features, Release and General. Each platform is released differently, so each has its own Release.
 - A child is a note of its own only if it is a real part of the tree: a feature, an API or data source a feature uses, or a separate part of the project. Steps and aspects (signing, backups, rules) are `##` sections in their parent's note, and only the note's first paragraph goes on the map, so it sums them up.
 - A feature that uses the network has one child per API: what it calls and where.
+- Measurements and research the project relies on are notes under `Reference`, a second tree below the main one on the map and its own cluster in the graph. Each says when it was checked.
 - A note without a parent is left off the map. Only big changes belong here, never single bugs or small screen changes.

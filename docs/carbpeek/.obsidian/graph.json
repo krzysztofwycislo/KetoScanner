@@ -1,6 +1,6 @@
 {
   "collapse-filter": false,
-  "search": "-file:canvas -file:\"Bez nazwy\"",
+  "search": "",
   "showTags": false,
   "showAttachments": false,
   "hideUnresolved": false,
@@ -69,6 +69,20 @@
         "a": 1,
         "rgb": 9268835
       }
+    },
+    {
+      "query": "path:\"Repository/\" OR path:\"Repository.md\"",
+      "color": {
+        "a": 1,
+        "rgb": 6323595
+      }
+    },
+    {
+      "query": "path:\"Reference/\" OR path:\"Reference.md\"",
+      "color": {
+        "a": 1,
+        "rgb": 7901340
+      }
     }
   ],
   "collapse-display": true,
@@ -77,10 +91,10 @@
   "nodeSizeMultiplier": 1.66513170731707,
   "lineSizeMultiplier": 2.61358048780488,
   "collapse-forces": false,
-  "centerStrength": 0.463024390243902,
-  "repelStrength": 14.3842465054586,
-  "linkStrength": 1,
-  "linkDistance": 168,
-  "scale": 0.36288736930120735,
-  "close": true
+  "centerStrength": 0.344390243902439,
+  "repelStrength": 10.8580757065606,
+  "linkStrength": 0.456780487804878,
+  "linkDistance": 209,
+  "scale": 0.3628873693012052,
+  "close": false
 }

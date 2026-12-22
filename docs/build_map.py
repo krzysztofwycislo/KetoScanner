@@ -7,6 +7,8 @@ VAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "carbpeek")
 TARGET = os.path.join(VAULT, "CarbPeek mind map.canvas")
 GRAPH = os.path.join(VAULT, ".obsidian", "graph.json")
 ROOT = "CarbPeek"
+REFERENCE = "Reference"
+TREE_GAP = 400
 WIDTHS = [300, 260, 320, 340, 340, 320, 320]
 COLUMN_GAP = 90
 ROW_GAP = 18
@@ -72,7 +74,7 @@ def attach(made, notes, depth):
             attach(child, notes, depth + 1)
 
 
-def tree():
+def notes_and_groups():
     notes = {key: note(key) for key in sorted(note_keys())}
     by_name = {os.path.basename(key): key for key in notes}
     groups = {}
@@ -80,11 +82,21 @@ def tree():
         parent = made["parent"] if made["parent"] in notes else by_name.get(made["parent"])
         if parent:
             groups.setdefault(parent + "/children", []).append(made)
-    root = notes[ROOT]
-    top = sorted(groups.pop(ROOT + "/children", []), key=lambda made: made["order"])
+    return notes, groups
+
+
+def tree(notes, groups, name):
+    root = notes[name]
+    top = sorted(groups.pop(name + "/children", []), key=lambda made: made["order"])
     for made in top:
         attach(made, groups, 1)
-    return f"# {ROOT}\n{root['intro']}".strip(), top
+        made["color"] = made["color"] or root["color"]
+    center = card(f"# {name}\n{root['intro']}".strip())
+    center["color"] = root["color"]
+    center["height"] = card_height(center["text"], WIDTHS[0])
+    for made in top:
+        measure(made, 1)
+    return center, top
 
 
 def card_height(text, width):
@@ -147,13 +159,16 @@ class Canvas:
             self.connect(key, child_key, side)
             y += child["span"] + ROW_GAP
 
-    def side(self, nodes, side):
-        y = -(sum(node["span"] for node in nodes) + GROUP_GAP * max(0, len(nodes) - 1)) / 2
+    def side(self, nodes, side, center_key, middle):
+        y = middle - (sum(node["span"] for node in nodes) + GROUP_GAP * max(0, len(nodes) - 1)) / 2
         for node in nodes:
             key = re.sub(r"\W+", "-", node["link"].lower())
             self.place(node, key, 1, y, side, node["color"] or None)
-            self.connect("center", key, side)
+            self.connect(center_key, key, side)
             y += node["span"] + GROUP_GAP
+
+    def bottom(self):
+        return max(node["y"] + node["height"] for node in self.nodes)
 
 
 def color_group(node):
@@ -161,28 +176,41 @@ def color_group(node):
     return {"query": query, "color": {"a": 1, "rgb": int(node["color"].lstrip("#"), 16)}}
 
 
-def write_graph_colors(top):
+def write_graph_colors(colored):
     with open(GRAPH, encoding="utf-8") as source:
         settings = json.load(source)
-    settings["colorGroups"] = [color_group(node) for node in top if node["color"]]
+    settings["colorGroups"] = [color_group(node) for node in colored if node["color"]]
     with open(GRAPH, "w", encoding="utf-8", newline="\n") as target:
         json.dump(settings, target, ensure_ascii=False, indent=2)
 
 
-def build():
-    center_text, top = tree()
-    for node in top:
-        measure(node, 1)
+def draw_main(canvas, notes, groups):
+    center, top = tree(notes, groups, ROOT)
     right, left = split_sides(top)
-    canvas = Canvas()
-    center = card(center_text)
-    center["height"] = card_height(center_text, WIDTHS[0])
     canvas.add("center", center, 0, -WIDTHS[0] // 2, -center["height"] / 2, None)
-    canvas.side(right, "right")
-    canvas.side(left, "left")
+    canvas.side(right, "right", "center", 0)
+    canvas.side(left, "left", "center", 0)
+    return top
+
+
+def draw_reference(canvas, notes, groups):
+    if REFERENCE not in notes:
+        return []
+    center, top = tree(notes, groups, REFERENCE)
+    span = max(center["height"], sum(node["span"] for node in top) + GROUP_GAP * max(0, len(top) - 1))
+    middle = canvas.bottom() + TREE_GAP + span / 2
+    canvas.add("reference", center, 0, -WIDTHS[0] // 2, middle - center["height"] / 2, center["color"] or None)
+    canvas.side(top, "right", "reference", middle)
+    return [notes[REFERENCE] | {"link": REFERENCE}]
+
+
+def build():
+    notes, groups = notes_and_groups()
+    canvas = Canvas()
+    colored = draw_main(canvas, notes, groups) + draw_reference(canvas, notes, groups)
     with open(TARGET, "w", encoding="utf-8", newline="\n") as target:
         json.dump({"nodes": canvas.nodes, "edges": canvas.edges}, target, ensure_ascii=False, indent="\t")
-    write_graph_colors(top)
+    write_graph_colors(colored)
     return canvas
 
 
