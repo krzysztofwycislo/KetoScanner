@@ -60,7 +60,7 @@ Do these in order. Each step says why.
 
    ```
    uname -m
-   sudo apt install age rclone curl
+   sudo apt install age curl
    sudo install -d -m 755 /srv/carbpeek
    sudo sh -c 'umask 077 && age-keygen -o /srv/carbpeek/age.key'
    sudo install -m 600 /dev/null /srv/carbpeek/.env
@@ -211,10 +211,10 @@ Edit `/srv/carbpeek/.env` with `sudoedit`, then deploy again, so that the server
 value. For `REPORT_PHOTOS_MAX_GB` this is the only way: the server refuses reports above the limit, and the nightly
 check alerts from 80% of it.
 
-## Update Postgres and cloudflared
+## Update Postgres, cloudflared and rclone
 
-Both are pinned in `compose.yml`. For a new `cloudflared`, change its version there, merge it into `master` and deploy.
-For the newest Postgres 18 image:
+All three are pinned in `compose.yml`. For a new `cloudflared` or `rclone`, change its version there, merge it into
+`master` and deploy; the deploy's backup pulls the new rclone image. For the newest Postgres 18 image:
 
 ```
 sudo /srv/carbpeek/current/compose.sh pull postgres
@@ -228,12 +228,13 @@ A new major version of Postgres needs a dump and restore and is a task of its ow
 When the database is lost or broken:
 
 1. Stop the server: `sudo /srv/carbpeek/current/compose.sh stop server`.
-2. Download and decrypt a backup. `rclone` knows the backup bucket only with the settings of `common.sh`, so list the
-   backups, pick one (`<file>`) and download it through it:
+2. Download and decrypt a backup. rclone runs in the `rclone` container of `compose.yml`, which knows the backup
+   bucket's settings, and `common.sh` gives the helper `run_rclone`. List the backups, pick one (`<file>`) and download
+   it through it:
 
    ```
-   sudo bash -c 'source /srv/carbpeek/current/common.sh && rclone lsf "backup:$BACKUP_BUCKET/daily/"'
-   sudo bash -c 'source /srv/carbpeek/current/common.sh && rclone copyto "backup:$BACKUP_BUCKET/daily/<file>" /root/restore.age'
+   sudo bash -c 'source /srv/carbpeek/current/common.sh && run_rclone lsf "backup:$BACKUP_BUCKET/daily/"'
+   sudo bash -c 'source /srv/carbpeek/current/common.sh && run_rclone cat "backup:$BACKUP_BUCKET/daily/<file>" > /root/restore.age'
    sudo age -d -i /srv/carbpeek/age.key -o /root/restore.dump /root/restore.age
    ```
 3. Make the database empty and restore:
@@ -261,7 +262,7 @@ are all that is left. Do these in order:
 
    ```
    uname -m
-   sudo apt install age rclone curl
+   sudo apt install age curl
    sudo install -d -m 755 /srv/carbpeek
    sudo install -m 600 /dev/null /srv/carbpeek/age.key
    sudoedit /srv/carbpeek/age.key

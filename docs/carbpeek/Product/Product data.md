@@ -4,7 +4,7 @@ order: 8
 ---
 # Product data
 
-All product data comes from Open Food Facts under the ODbL. The server keeps a copy of about 2.8 million EU products; it goes live with the server.
+All product data comes from Open Food Facts under the ODbL. The server keeps a copy of about 2.8 million EU products, which the app asks first.
 
 ## Open Food Facts
 

@@ -31,18 +31,6 @@ read_env() {
   done <"$ENV_FILE"
 }
 
-export_rclone_config() {
-  export RCLONE_CONFIG_BACKUP_TYPE=s3
-  export RCLONE_CONFIG_BACKUP_PROVIDER=Cloudflare
-  export RCLONE_CONFIG_BACKUP_ENDPOINT=$BACKUP_ENDPOINT
-  export RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID=$BACKUP_ACCESS_KEY
-  export RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY=$BACKUP_SECRET_KEY
-  export RCLONE_CONFIG_BACKUP_NO_CHECK_BUCKET=true
-  export RCLONE_CONTIMEOUT=20s
-  export RCLONE_LOW_LEVEL_RETRIES=3
-  export RCLONE_RETRIES=2
-}
-
 compose_for() {
   local release=$1
   shift
@@ -57,10 +45,13 @@ compose() {
   compose_for "$RELEASE_DIR" "$@"
 }
 
+run_rclone() {
+  compose run --rm --quiet-pull -T rclone "$@"
+}
+
 take_lock() {
   exec 9>"$LOCK_FILE"
   flock "$@" 9
 }
 
 read_env
-export_rclone_config

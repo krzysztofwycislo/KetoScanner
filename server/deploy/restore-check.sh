@@ -15,12 +15,12 @@ clean_up() {
 }
 
 newest_backup() {
-  rclone lsf "backup:$BACKUP_BUCKET/daily/" | sort | tail -n 1
+  run_rclone lsf "backup:$BACKUP_BUCKET/daily/" | sort | tail -n 1
 }
 
 download() {
   local name=$1
-  rclone copyto "backup:$BACKUP_BUCKET/daily/$name" "$WORK_DIR/backup.age"
+  run_rclone cat "backup:$BACKUP_BUCKET/daily/$name" >"$WORK_DIR/backup.age"
   age -d -i "$AGE_KEY" -o "$WORK_DIR/backup.dump" "$WORK_DIR/backup.age"
 }
 

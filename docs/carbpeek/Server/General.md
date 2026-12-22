@@ -25,4 +25,4 @@ Logs never hold report texts, photos, app IDs or full IP addresses. Personal dat
 
 ## Next
 
-Going live, the admin console's sign-in, and later ratings on the server and lookup counts without any user ID.
+The admin console's sign-in, and later ratings on the server and lookup counts without any user ID.

@@ -64,5 +64,20 @@ services:
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?}
 
+  rclone:
+    image: rclone/rclone:1.76.1
+    profiles: [tools]
+    user: "65534:65534"
+    environment:
+      RCLONE_CONFIG: ""
+      RCLONE_CONFIG_BACKUP_TYPE: s3
+      RCLONE_CONFIG_BACKUP_PROVIDER: Cloudflare
+      RCLONE_CONFIG_BACKUP_ENDPOINT: ${BACKUP_ENDPOINT:?}
+      RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID: ${BACKUP_ACCESS_KEY:?}
+      RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY: ${BACKUP_SECRET_KEY:?}
+      RCLONE_CONFIG_BACKUP_NO_CHECK_BUCKET: "true"
+      RCLONE_CONTIMEOUT: 20s
+      RCLONE_LOW_LEVEL_RETRIES: "3"
+
 volumes:
   postgres-data:

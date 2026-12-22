@@ -13,14 +13,15 @@ dump_database() {
 }
 
 upload() {
-  local stamp weekday name
+  local stamp weekday name size
   read -r stamp weekday < <(date -u '+%Y%m%dT%H%M%SZ %u')
   name=carbpeek-$stamp.dump.age
-  rclone copyto "$DUMP_FILE" "backup:$BACKUP_BUCKET/daily/$name"
+  size=$(stat -c %s "$DUMP_FILE")
+  run_rclone rcat --size "$size" "backup:$BACKUP_BUCKET/daily/$name" <"$DUMP_FILE"
   if [[ $weekday == 7 ]]; then
-    rclone copyto "$DUMP_FILE" "backup:$BACKUP_BUCKET/weekly/$name"
+    run_rclone rcat --size "$size" "backup:$BACKUP_BUCKET/weekly/$name" <"$DUMP_FILE"
   fi
-  echo "Backup stored as $name ($(stat -c %s "$DUMP_FILE") bytes)"
+  echo "Backup stored as $name ($size bytes)"
 }
 
 main() {

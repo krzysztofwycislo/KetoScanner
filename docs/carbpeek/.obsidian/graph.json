@@ -57,17 +57,10 @@
       }
     },
     {
-      "query": "path:\"Way of working/\" OR path:\"Way of working.md\"",
+      "query": "path:\"Flow/\" OR path:\"Flow.md\"",
       "color": {
         "a": 1,
         "rgb": 10395294
-      }
-    },
-    {
-      "query": "path:\"Repository/\" OR path:\"Repository.md\"",
-      "color": {
-        "a": 1,
-        "rgb": 6323595
       }
     },
     {
