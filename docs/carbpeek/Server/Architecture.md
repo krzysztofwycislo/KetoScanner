@@ -187,7 +187,8 @@ Described only; nothing of it is built.
   gets only its own variables) and `/srv/carbpeek/age.key`. Copies of both live only in the owner's password manager.
 - A systemd timer runs `nightly.sh` at 02:30 UTC: an age-encrypted `pg_dump` without the product rows to an R2 bucket
   in the EU jurisdiction (daily 14 days, weekly 56 days, by bucket rules), then `import-update`, then a photo space
-  check. Each pings Healthchecks.io; UptimeRobot watches `/health`. `restore-check.sh` proves a backup.
+  check. Each pings Healthchecks.io. A second timer runs `server-up.sh` every 5 minutes: it asks the public `/health`
+  through Cloudflare and pings Healthchecks.io only on 200. `restore-check.sh` proves a backup.
 - Code and scripts use no provider-specific APIs or tooling, so the host can change.
 - Clients talk only to Cloudflare: DNS, TLS, cache rules for product GETs, WAF and rate limiting.
 - A `cloudflared` container (Cloudflare Tunnel) connects the origin to Cloudflare. The host opens no inbound HTTP ports,

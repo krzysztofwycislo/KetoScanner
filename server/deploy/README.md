@@ -26,6 +26,9 @@ The newest 3 versions, the current and the previous one are kept; older folders 
 Every night at 02:30 UTC the nightly job takes an encrypted backup of the database, then runs the Open Food Facts update
 (`import-update`), then checks the space of the report photos. It reports to two Healthchecks.io checks.
 
+Every 5 minutes a second timer asks `https://api.carbpeek.app/health` through Cloudflare and pings a third check,
+"server up", only when it answers 200. A missing ping is the alert.
+
 ## Set up, once
 
 Do these in order. Each step says why.
@@ -39,8 +42,9 @@ Do these in order. Each step says why.
    then cannot reach the backups, and old data disappears by itself.
 3. **Cloudflare Tunnel.** Create a Tunnel (Zero Trust, Networks, Tunnels, type Cloudflared) and copy only its token.
    Don't add a hostname yet: the server connects, but nobody can reach it.
-4. **Monitoring.** In Healthchecks.io create two checks, "nightly job" and "photo space", each with a period of 1 day
-   and a grace time of 4 hours, and copy their ping URLs. Create an UptimeRobot account; the monitor comes last.
+4. **Monitoring.** In Healthchecks.io create three checks: "nightly job" and "photo space", each with a period of 1 day
+   and a grace time of 4 hours, and "server up", with a period of 5 minutes and a grace time of 10 minutes. Copy their
+   ping URLs.
 5. **SSH from the PC.** Add an entry to `~/.ssh/config` on the PC, with your own values:
 
    ```
@@ -65,7 +69,7 @@ Do these in order. Each step says why.
 
    `uname -m` must print `x86_64`, because the PC builds the image for that processor. Fill `.env` with every line of
    `.env.example` and the real values: a long random `DB_PASSWORD`, the Tunnel token, the photo bucket's endpoint, name
-   and keys, the backup bucket's endpoint, name and keys, and the two ping URLs. Write plain `KEY=value` lines without
+   and keys, the backup bucket's endpoint, name and keys, and the three ping URLs. Write plain `KEY=value` lines without
    quotes, spaces or `$`, because both bash and Compose read the file. Keep `REPORT_PHOTOS_MAX_GB=50` and
    `MIN_SUPPORTED_VERSION_CODE=0` unless you mean to change them.
 
@@ -107,7 +111,16 @@ Do these in order. Each step says why.
     commit, a product asked twice shows `cf-cache-status: HIT` the second time (`curl -sI`), a port scan from outside
     finds only port 22, and one real report with a photo from the phone is stored in `app.report` and in the photo
     bucket.
-13. **Uptime.** In UptimeRobot add an HTTP monitor on `https://api.carbpeek.app/health`, every 5 minutes.
+13. **Server up timer,** after the hostname, because before it every run fails:
+
+    ```
+    sudo cp /srv/carbpeek/current/carbpeek-server-up.service /srv/carbpeek/current/carbpeek-server-up.timer /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now carbpeek-server-up.timer
+    systemctl list-timers carbpeek-server-up.timer
+    ```
+
+    Within 5 minutes the "server up" check in Healthchecks.io turns up.
 
 The data processing agreements with netcup and Cloudflare must be concluded before anyone except you uses the server.
 
@@ -148,6 +161,7 @@ sudo /srv/carbpeek/current/compose.sh ps
 sudo /srv/carbpeek/current/compose.sh logs --tail 200 server
 sudo /srv/carbpeek/current/compose.sh logs --tail 200 cloudflared
 journalctl -u carbpeek-nightly.service --since yesterday
+journalctl -u carbpeek-server-up.service --since -1h
 ```
 
 The server logs a warning from 80% of the photo space and when it refuses a report whose photos don't fit:
@@ -172,7 +186,13 @@ check in Healthchecks.io gets one line with both results and fails when one of t
 The backups hold the database without the Open Food Facts products, which the import loads again. Daily copies are in
 `daily/`, Sunday copies also in `weekly/`.
 
-When the timer files change in a new version, copy them again as in "Set up", step 8.
+## Server up ping
+
+Every 5 minutes, also after the machine was off, without catching up missed runs. It takes no lock and also runs during
+a deploy, so one run may fail while the server restarts; that doesn't alert, because the check waits 15 minutes.
+
+When the timer files change in a new version, copy them again as in "Set up", step 8 for the nightly job and step 13
+for the server up ping.
 
 ## Restore check
 
@@ -257,5 +277,5 @@ are all that is left. Do these in order:
 7. "Set up", step 8: install the timer and start the nightly job by hand. It loads all products again and takes the
    first backup of the new machine.
 8. When the nightly job has finished, check the import as in "Set up", step 8, then add the hostname
-   `api.carbpeek.app` to the Tunnel again ("Set up", step 11).
+   `api.carbpeek.app` to the Tunnel again ("Set up", step 11), and install the server up timer ("Set up", step 13).
 9. Run the restore check.

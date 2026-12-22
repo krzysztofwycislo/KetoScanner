@@ -7,11 +7,6 @@ readonly BYTES_PER_GB=1000000000
 readonly BYTES_PER_MB=1000000
 readonly WARNING_PERCENT=80
 
-send_ping() {
-  local url=$1 body=${2:-}
-  curl -fsS -m 10 --retry 3 --data-raw "$body" "$url" >/dev/null || echo "A monitoring ping failed" >&2
-}
-
 run_backup() {
   if bash "$RELEASE_DIR/backup.sh" >&2; then echo ok; else echo failed; fi
 }

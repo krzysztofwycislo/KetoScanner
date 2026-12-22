@@ -1,0 +1,9 @@
+[Unit]
+Description=CarbPeek server up ping
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/srv/carbpeek/current/server-up.sh
+TimeoutStartSec=1min

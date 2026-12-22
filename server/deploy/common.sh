@@ -15,6 +15,11 @@ fail() {
   exit 1
 }
 
+send_ping() {
+  local url=$1 body=${2:-}
+  curl -fsS -m 10 --retry 3 --data-raw "$body" "$url" >/dev/null || echo "A monitoring ping failed" >&2
+}
+
 read_env() {
   [[ -f $ENV_FILE ]] || fail "$ENV_FILE is missing. Create it from .env.example first."
   local line key

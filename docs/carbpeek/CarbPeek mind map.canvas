@@ -14,7 +14,7 @@
 			"type": "text",
 			"text": "## Product\nBuilt, not released yet.",
 			"x": 240,
-			"y": -2279,
+			"y": -1990,
 			"width": 260,
 			"height": 94,
 			"color": "#4caf50"
@@ -24,7 +24,7 @@
 			"type": "text",
 			"text": "**Diet modes**\nStrict keto, Keto and Low carb, or no rating at all.",
 			"x": 590,
-			"y": -2574,
+			"y": -2285,
 			"width": 320,
 			"height": 112,
 			"color": "#4caf50"
@@ -34,7 +34,7 @@
 			"type": "text",
 			"text": "**The verdict**\nHow well a product fits your diet, with the reason in words. It judges carbs per 100 g and per serving, sugars, and how much of the energy comes from carbs.",
 			"x": 590,
-			"y": -2444,
+			"y": -2155,
 			"width": 320,
 			"height": 190,
 			"color": "#4caf50"
@@ -44,7 +44,7 @@
 			"type": "text",
 			"text": "**Ingredients**\nShown with short explanations, as information only. They never change the verdict.",
 			"x": 590,
-			"y": -2236,
+			"y": -1947,
 			"width": 320,
 			"height": 138,
 			"color": "#4caf50"
@@ -54,7 +54,7 @@
 			"type": "text",
 			"text": "**Product data**\nAll product data comes from Open Food Facts under the ODbL. The server keeps a copy of about 2.8 million EU products; it goes live with the server.",
 			"x": 590,
-			"y": -2080,
+			"y": -1791,
 			"width": 320,
 			"height": 190,
 			"color": "#4caf50"
@@ -64,7 +64,7 @@
 			"type": "text",
 			"text": "## Mobile app\nAndroid app, built, not released yet.",
 			"x": 240,
-			"y": -817,
+			"y": -528,
 			"width": 260,
 			"height": 120,
 			"color": "#42a5f5"
@@ -74,7 +74,7 @@
 			"type": "text",
 			"text": "**Features**\nWhat a shopper can do with the app.",
 			"x": 590,
-			"y": -1086,
+			"y": -797,
 			"width": 320,
 			"height": 112,
 			"color": "#42a5f5"
@@ -84,7 +84,7 @@
 			"type": "text",
 			"text": "**Scanner**\nThe camera reads barcodes on the phone with CameraX and ML Kit. Typing a barcode is the fallback.",
 			"x": 1000,
-			"y": -1840,
+			"y": -1551,
 			"width": 340,
 			"height": 138,
 			"color": "#42a5f5"
@@ -94,7 +94,7 @@
 			"type": "text",
 			"text": "**Product page**\nThe verdict for the chosen diet with the reason in words, the macros, and a warning when the label's numbers don't add up.",
 			"x": 1000,
-			"y": -1541,
+			"y": -1252,
 			"width": 340,
 			"height": 164,
 			"color": "#42a5f5"
@@ -104,7 +104,7 @@
 			"type": "text",
 			"text": "**Our server API**\n`GET /v1/products/{barcode}` on `api.carbpeek.app`: the product from our copy of Open Food Facts. The app sends its version with every request.",
 			"x": 1430,
-			"y": -1684,
+			"y": -1395,
 			"width": 340,
 			"height": 164,
 			"color": "#42a5f5"
@@ -114,7 +114,7 @@
 			"type": "text",
 			"text": "**Open Food Facts API**\n`GET /api/v2/product/{barcode}` on world.openfoodfacts.org, used directly when our server doesn't answer.",
 			"x": 1430,
-			"y": -1502,
+			"y": -1213,
 			"width": 340,
 			"height": 138,
 			"color": "#42a5f5"
@@ -124,7 +124,7 @@
 			"type": "text",
 			"text": "**Open Food Facts images**\nThe product photo, loaded from the Open Food Facts image server.",
 			"x": 1430,
-			"y": -1346,
+			"y": -1057,
 			"width": 340,
 			"height": 112,
 			"color": "#42a5f5"
@@ -134,7 +134,7 @@
 			"type": "text",
 			"text": "**Ingredients**\nEach ingredient and additive with a short explanation. The texts ship with the app; they never change the verdict.",
 			"x": 1000,
-			"y": -1216,
+			"y": -927,
 			"width": 340,
 			"height": 164,
 			"color": "#42a5f5"
@@ -144,7 +144,7 @@
 			"type": "text",
 			"text": "**History and favourites**\nWhat you scanned and what you kept, stored only on the phone.",
 			"x": 1000,
-			"y": -1034,
+			"y": -745,
 			"width": 340,
 			"height": 112,
 			"color": "#42a5f5"
@@ -154,7 +154,7 @@
 			"type": "text",
 			"text": "**Reports**\nTell us that a product is wrong or missing, with up to three photos. The success screen comes at once.",
 			"x": 1000,
-			"y": -878,
+			"y": -589,
 			"width": 340,
 			"height": 138,
 			"color": "#42a5f5"
@@ -164,7 +164,7 @@
 			"type": "text",
 			"text": "**Our server API**\n`POST /v1/reports` with the report and its photos. Sent in the background by WorkManager, also after a restart; dropped after about a day of failed tries.",
 			"x": 1430,
-			"y": -904,
+			"y": -615,
 			"width": 340,
 			"height": 190,
 			"color": "#42a5f5"
@@ -174,7 +174,7 @@
 			"type": "text",
 			"text": "**Diet modes**\nOnboarding picks Strict keto, Keto or Low carb, or switches the rating off. Settings change it later.",
 			"x": 1000,
-			"y": -696,
+			"y": -407,
 			"width": 340,
 			"height": 138,
 			"color": "#42a5f5"
@@ -184,7 +184,7 @@
 			"type": "text",
 			"text": "**About**\nThe data credits and the app's version. Planned: the app ID, so a user can ask for their reports to be deleted.",
 			"x": 1000,
-			"y": -540,
+			"y": -251,
 			"width": 340,
 			"height": 164,
 			"color": "#42a5f5"
@@ -194,7 +194,7 @@
 			"type": "text",
 			"text": "**Rating request**\nAfter 8 successful scans in a row, Google Play's own rating card.",
 			"x": 1000,
-			"y": -345,
+			"y": -56,
 			"width": 340,
 			"height": 112,
 			"color": "#42a5f5"
@@ -204,7 +204,7 @@
 			"type": "text",
 			"text": "**Google Play In-App Review API**\nGoogle Play decides whether the card is shown. Debug builds never show it.",
 			"x": 1430,
-			"y": -358,
+			"y": -69,
 			"width": 340,
 			"height": 138,
 			"color": "#42a5f5"
@@ -214,7 +214,7 @@
 			"type": "text",
 			"text": "**Release**\nGoogle Play, available in the whole EU from launch.",
 			"x": 590,
-			"y": -202,
+			"y": 87,
 			"width": 320,
 			"height": 112,
 			"color": "#42a5f5"
@@ -224,7 +224,7 @@
 			"type": "text",
 			"text": "**General**\nKotlin and Compose for Android 7 and newer. Data stays on the phone, the app asks only for the camera and the internet, and saved products open offline.",
 			"x": 590,
-			"y": -72,
+			"y": 217,
 			"width": 320,
 			"height": 190,
 			"color": "#42a5f5"
@@ -234,7 +234,7 @@
 			"type": "text",
 			"text": "**Architecture**\nFeature modules split into api, domain, data and ui, one screen pattern with a state factory, Koin, and rules that keep the app ready for Kotlin Multiplatform.",
 			"x": 590,
-			"y": 136,
+			"y": 425,
 			"width": 320,
 			"height": 190,
 			"color": "#42a5f5"
@@ -244,7 +244,7 @@
 			"type": "text",
 			"text": "## Server\nBuilt, not live yet.",
 			"x": 240,
-			"y": 1139,
+			"y": 1428,
 			"width": 260,
 			"height": 94,
 			"color": "#ab47bc"
@@ -254,7 +254,7 @@
 			"type": "text",
 			"text": "**Features**\nWhat the server does for the app.",
 			"x": 590,
-			"y": 857,
+			"y": 1146,
 			"width": 320,
 			"height": 86,
 			"color": "#ab47bc"
@@ -264,7 +264,7 @@
 			"type": "text",
 			"text": "**Product lookup**\nA product from our own copy of Open Food Facts, fetched live when it is missing. Cloudflare caches the answers.",
 			"x": 1000,
-			"y": 428,
+			"y": 717,
 			"width": 340,
 			"height": 164,
 			"color": "#ab47bc"
@@ -274,7 +274,7 @@
 			"type": "text",
 			"text": "**Our API**\n`GET /v1/products/{barcode}`, called by the app.",
 			"x": 1430,
-			"y": 376,
+			"y": 665,
 			"width": 340,
 			"height": 112,
 			"color": "#ab47bc"
@@ -284,7 +284,7 @@
 			"type": "text",
 			"text": "**Open Food Facts API**\n`GET /api/v2/product/{barcode}`, called when a product is missing in our copy; the answer is saved.",
 			"x": 1430,
-			"y": 506,
+			"y": 795,
 			"width": 340,
 			"height": 138,
 			"color": "#ab47bc"
@@ -294,7 +294,7 @@
 			"type": "text",
 			"text": "**Product imports**\nA full import of Open Food Facts, daily updates, and a monthly reload that removes what Open Food Facts removed.",
 			"x": 1000,
-			"y": 662,
+			"y": 951,
 			"width": 340,
 			"height": 164,
 			"color": "#ab47bc"
@@ -304,7 +304,7 @@
 			"type": "text",
 			"text": "**Open Food Facts exports**\nThe full export file and the daily update files, downloaded by the nightly job.",
 			"x": 1430,
-			"y": 675,
+			"y": 964,
 			"width": 340,
 			"height": 138,
 			"color": "#ab47bc"
@@ -314,7 +314,7 @@
 			"type": "text",
 			"text": "**Reports**\nReports from the app with up to three photos, deleted 60 days after sending.",
 			"x": 1000,
-			"y": 922,
+			"y": 1211,
 			"width": 340,
 			"height": 138,
 			"color": "#ab47bc"
@@ -324,7 +324,7 @@
 			"type": "text",
 			"text": "**Our API**\n`POST /v1/reports`, one request with the report and its photos. The same report id is stored only once.",
 			"x": 1430,
-			"y": 844,
+			"y": 1133,
 			"width": 340,
 			"height": 138,
 			"color": "#ab47bc"
@@ -334,7 +334,7 @@
 			"type": "text",
 			"text": "**Cloudflare R2**\nThe report photos, stored in an S3-compatible bucket that deletes them after 60 days.",
 			"x": 1430,
-			"y": 1000,
+			"y": 1289,
 			"width": 340,
 			"height": 138,
 			"color": "#ab47bc"
@@ -344,7 +344,7 @@
 			"type": "text",
 			"text": "**App versions**\nA too old app version gets \"upgrade required\".",
 			"x": 1000,
-			"y": 1169,
+			"y": 1458,
 			"width": 340,
 			"height": 112,
 			"color": "#ab47bc"
@@ -354,7 +354,7 @@
 			"type": "text",
 			"text": "**Our API**\n`GET /v1/meta` tells the app the oldest accepted version; every other request checks the version header.",
 			"x": 1430,
-			"y": 1156,
+			"y": 1445,
 			"width": 340,
 			"height": 138,
 			"color": "#ab47bc"
@@ -364,7 +364,7 @@
 			"type": "text",
 			"text": "**Health**\nWhether the server and its database are up.",
 			"x": 1000,
-			"y": 1312,
+			"y": 1601,
 			"width": 340,
 			"height": 112,
 			"color": "#ab47bc"
@@ -372,9 +372,9 @@
 		{
 			"id": "server.0.4.0",
 			"type": "text",
-			"text": "**Our API**\n`GET /health`, used by the deploy and by the uptime alert.",
+			"text": "**Our API**\n`GET /health`, used by the deploy and by the server up ping.",
 			"x": 1430,
-			"y": 1312,
+			"y": 1601,
 			"width": 340,
 			"height": 112,
 			"color": "#ab47bc"
@@ -384,7 +384,7 @@
 			"type": "text",
 			"text": "**Release**\nOne command on the PC deploys `master`, with nightly backups and alerts.",
 			"x": 590,
-			"y": 1442,
+			"y": 1731,
 			"width": 320,
 			"height": 138,
 			"color": "#ab47bc"
@@ -394,7 +394,7 @@
 			"type": "text",
 			"text": "**General**\nKotlin with Ktor and Postgres in Docker, on one machine in the EU reached only through a Cloudflare Tunnel. Logs hold no personal data.",
 			"x": 590,
-			"y": 1598,
+			"y": 1887,
 			"width": 320,
 			"height": 190,
 			"color": "#ab47bc"
@@ -404,7 +404,7 @@
 			"type": "text",
 			"text": "**Architecture**\nRoutes, services and repositories in one Ktor build; jOOQ on Postgres, versioned API paths, privacy rules and hosting behind Cloudflare.",
 			"x": 590,
-			"y": 1806,
+			"y": 2095,
 			"width": 320,
 			"height": 190,
 			"color": "#ab47bc"
@@ -413,8 +413,8 @@
 			"id": "shared-code",
 			"type": "text",
 			"text": "## Shared code\nBuilt, used by the app and the server.",
-			"x": 240,
-			"y": 2250,
+			"x": -500,
+			"y": -2113,
 			"width": 260,
 			"height": 120,
 			"color": "#ffca28"
@@ -423,8 +423,8 @@
 			"id": "shared-code.0",
 			"type": "text",
 			"text": "**API contract**\nThe data the server sends and the app reads, the error answers, the headers, and how a barcode is normalised.",
-			"x": 590,
-			"y": 2046,
+			"x": -910,
+			"y": -2317,
 			"width": 320,
 			"height": 164,
 			"color": "#ffca28"
@@ -433,8 +433,8 @@
 			"id": "shared-code.1",
 			"type": "text",
 			"text": "**Architecture**\nPlain Kotlin modules used by the app and the server: the API contract with golden JSON files, and shared test products.",
-			"x": 590,
-			"y": 2228,
+			"x": -910,
+			"y": -2135,
 			"width": 320,
 			"height": 164,
 			"color": "#ffca28"
@@ -443,8 +443,8 @@
 			"id": "shared-code.2",
 			"type": "text",
 			"text": "**Test data**\nReal products that both sides read, to check that app and server convert Open Food Facts the same way.",
-			"x": 590,
-			"y": 2410,
+			"x": -910,
+			"y": -1953,
 			"width": 320,
 			"height": 164,
 			"color": "#ffca28"
@@ -454,7 +454,7 @@
 			"type": "text",
 			"text": "## Website\nLive at carbpeek.app.",
 			"x": -500,
-			"y": -1707,
+			"y": -1392,
 			"width": 260,
 			"height": 94,
 			"color": "#ff7043"
@@ -464,7 +464,7 @@
 			"type": "text",
 			"text": "**Features**\nThe pages of carbpeek.app. They use no network API: everything is in the page.",
 			"x": -910,
-			"y": -1885,
+			"y": -1570,
 			"width": 320,
 			"height": 138,
 			"color": "#ff7043"
@@ -474,7 +474,7 @@
 			"type": "text",
 			"text": "**Home**\nWhat the app does, a shelf where you pick a product and see its verdict, one yoghurt with three answers for three diets, and \"Coming soon to Android\".",
 			"x": -1340,
-			"y": -2054,
+			"y": -1739,
 			"width": 340,
 			"height": 190,
 			"color": "#ff7043"
@@ -484,7 +484,7 @@
 			"type": "text",
 			"text": "**Legal pages**\nThe privacy policy and the legal notice, with the Open Food Facts credit.",
 			"x": -1340,
-			"y": -1846,
+			"y": -1531,
 			"width": 340,
 			"height": 138,
 			"color": "#ff7043"
@@ -494,7 +494,7 @@
 			"type": "text",
 			"text": "**Page not found**\nA friendly page for a wrong address.",
 			"x": -1340,
-			"y": -1690,
+			"y": -1375,
 			"width": 340,
 			"height": 112,
 			"color": "#ff7043"
@@ -504,7 +504,7 @@
 			"type": "text",
 			"text": "**Release**\nEvery push of `master` goes live on Cloudflare Pages, without a build step.",
 			"x": -910,
-			"y": -1560,
+			"y": -1245,
 			"width": 320,
 			"height": 138,
 			"color": "#ff7043"
@@ -514,7 +514,7 @@
 			"type": "text",
 			"text": "**General**\nNo scripts, no cookies, no analytics. Next: the app video and the Google Play link.",
 			"x": -910,
-			"y": -1404,
+			"y": -1089,
 			"width": 320,
 			"height": 138,
 			"color": "#ff7043"
@@ -524,7 +524,7 @@
 			"type": "text",
 			"text": "## Admin console\nDesigned, not built.",
 			"x": -500,
-			"y": -882,
+			"y": -567,
 			"width": 260,
 			"height": 94,
 			"color": "#ec407a"
@@ -534,7 +534,7 @@
 			"type": "text",
 			"text": "**Features**\nWhat the owner will do there.",
 			"x": -910,
-			"y": -1034,
+			"y": -719,
 			"width": 320,
 			"height": 86,
 			"color": "#ec407a"
@@ -544,7 +544,7 @@
 			"type": "text",
 			"text": "**Reports page**\nBoth kinds of reports in one list. One report with its photos next to our product data, a status with a note, and deleting a report or all reports of one app ID.",
 			"x": -1340,
-			"y": -1216,
+			"y": -901,
 			"width": 340,
 			"height": 190,
 			"color": "#ec407a"
@@ -554,7 +554,7 @@
 			"type": "text",
 			"text": "**Our admin API**\nThe server's admin endpoints for the list, one report, its photos, the status and deleting. Planned.",
 			"x": -1770,
-			"y": -1190,
+			"y": -875,
 			"width": 340,
 			"height": 138,
 			"color": "#ec407a"
@@ -564,7 +564,7 @@
 			"type": "text",
 			"text": "**Dashboard**\nServer health, the last import and the reports at a glance.",
 			"x": -1340,
-			"y": -1008,
+			"y": -693,
 			"width": 340,
 			"height": 112,
 			"color": "#ec407a"
@@ -574,7 +574,7 @@
 			"type": "text",
 			"text": "**Products and imports**\nWhat is in the database, and how each import went.",
 			"x": -1340,
-			"y": -878,
+			"y": -563,
 			"width": 340,
 			"height": 112,
 			"color": "#ec407a"
@@ -584,7 +584,7 @@
 			"type": "text",
 			"text": "**Release**\nStatic files at `admin.carbpeek.app`, served by the server or a small file server.",
 			"x": -910,
-			"y": -748,
+			"y": -433,
 			"width": 320,
 			"height": 138,
 			"color": "#ec407a"
@@ -594,7 +594,7 @@
 			"type": "text",
 			"text": "**General**\nOnly one email address signs in, through Cloudflare Access. React with TypeScript, desktop only.",
 			"x": -910,
-			"y": -592,
+			"y": -277,
 			"width": 320,
 			"height": 138,
 			"color": "#ec407a"
@@ -604,7 +604,7 @@
 			"type": "text",
 			"text": "## Infrastructure\nThe outside services CarbPeek runs on, and what each one does for us.",
 			"x": -500,
-			"y": 528,
+			"y": 817,
 			"width": 260,
 			"height": 146,
 			"color": "#26a69a"
@@ -614,7 +614,7 @@
 			"type": "text",
 			"text": "**Cloudflare**\nEverything between the internet and our machine: the domain, the website, the way in to the server, file storage and the admin sign-in.",
 			"x": -910,
-			"y": 38,
+			"y": 353,
 			"width": 320,
 			"height": 190,
 			"color": "#26a69a"
@@ -624,7 +624,7 @@
 			"type": "text",
 			"text": "**Domain and DNS**\ncarbpeek.app is registered at Cloudflare, which also answers its DNS, with DNSSEC.",
 			"x": -1340,
-			"y": -404,
+			"y": -89,
 			"width": 340,
 			"height": 138,
 			"color": "#26a69a"
@@ -634,7 +634,7 @@
 			"type": "text",
 			"text": "**Pages**\nServes the website from the folder `web/`. Every push of `master` goes live.",
 			"x": -1340,
-			"y": -248,
+			"y": 67,
 			"width": 340,
 			"height": 138,
 			"color": "#26a69a"
@@ -644,7 +644,7 @@
 			"type": "text",
 			"text": "**Tunnel**\nConnects the server to Cloudflare from the inside, so the machine opens no port. `api.carbpeek.app` and later `admin.carbpeek.app` go through it.",
 			"x": -1340,
-			"y": -92,
+			"y": 223,
 			"width": 340,
 			"height": 164,
 			"color": "#26a69a"
@@ -654,7 +654,7 @@
 			"type": "text",
 			"text": "**Cache and rate limits**\nCaches product answers close to the shopper, and slows down anyone who sends too many requests.",
 			"x": -1340,
-			"y": 90,
+			"y": 405,
 			"width": 340,
 			"height": 138,
 			"color": "#26a69a"
@@ -664,7 +664,7 @@
 			"type": "text",
 			"text": "**R2**\nFile storage: the report photos, deleted after 60 days, and the nightly database backups.",
 			"x": -1340,
-			"y": 246,
+			"y": 561,
 			"width": 340,
 			"height": 138,
 			"color": "#26a69a"
@@ -674,7 +674,7 @@
 			"type": "text",
 			"text": "**Access**\nThe sign-in in front of the admin console that lets only one email address through. Planned.",
 			"x": -1340,
-			"y": 402,
+			"y": 717,
 			"width": 340,
 			"height": 138,
 			"color": "#26a69a"
@@ -684,7 +684,7 @@
 			"type": "text",
 			"text": "**Email Routing**\nForwards mail to support@carbpeek.app.",
 			"x": -1340,
-			"y": 558,
+			"y": 873,
 			"width": 340,
 			"height": 112,
 			"color": "#26a69a"
@@ -694,7 +694,7 @@
 			"type": "text",
 			"text": "**netcup**\nOne virtual server in the EU (4 cores, 8 GB) that runs the server and its database in Docker. It has only snapshots, so the nightly database backup goes to Cloudflare R2.",
 			"x": -910,
-			"y": 688,
+			"y": 1003,
 			"width": 320,
 			"height": 216,
 			"color": "#26a69a"
@@ -704,7 +704,7 @@
 			"type": "text",
 			"text": "**Google Play Console**\nPublishes the app, signs it with Play App Signing, and shows installs and crash reports. It replaces Firebase in the first release.",
 			"x": -910,
-			"y": 922,
+			"y": 1237,
 			"width": 320,
 			"height": 164,
 			"color": "#26a69a"
@@ -714,7 +714,7 @@
 			"type": "text",
 			"text": "**GitHub**\nHolds the code, in public. No GitHub Actions: every build and check runs on the PC.",
 			"x": -910,
-			"y": 1104,
+			"y": 1419,
 			"width": 320,
 			"height": 138,
 			"color": "#26a69a"
@@ -722,21 +722,11 @@
 		{
 			"id": "infrastructure.4",
 			"type": "text",
-			"text": "**Healthchecks.io**\nAlerts when the nightly backup and product update fail or don't run, and when the photo space is 80% full. Set up when the server goes live.",
+			"text": "**Healthchecks.io**\nAlerts when the nightly backup and product update fail or don't run, and when the photo space is 80% full. It also alerts when the server stops answering: every 5 minutes the server asks its own `/health` through Cloudflare and pings it on 200. Set up when the server goes live.",
 			"x": -910,
-			"y": 1260,
+			"y": 1575,
 			"width": 320,
-			"height": 190,
-			"color": "#26a69a"
-		},
-		{
-			"id": "infrastructure.5",
-			"type": "text",
-			"text": "**UptimeRobot**\nAlerts when the server stops answering. Set up when the server goes live.",
-			"x": -910,
-			"y": 1468,
-			"width": 320,
-			"height": 138,
+			"height": 294,
 			"color": "#26a69a"
 		},
 		{
@@ -744,7 +734,7 @@
 			"type": "text",
 			"text": "## Flow\nHow the project is built and worked on: the way of working, and how the repository is laid out.",
 			"x": -500,
-			"y": 1769,
+			"y": 2032,
 			"width": 260,
 			"height": 172,
 			"color": "#9e9e9e"
@@ -754,7 +744,7 @@
 			"type": "text",
 			"text": "**Way of working**\nOne owner with several Claude chats, in use since December 2026. A developer takes a task from plan to approval. This vault describes the project; the local task board holds the work.",
 			"x": -910,
-			"y": 1656,
+			"y": 1919,
 			"width": 320,
 			"height": 216,
 			"color": "#9e9e9e"
@@ -764,7 +754,7 @@
 			"type": "text",
 			"text": "**Repository**\nOne repository with a folder per part, each its own Gradle build run with the root wrapper; every build and check runs on the PC.",
 			"x": -910,
-			"y": 1890,
+			"y": 2153,
 			"width": 320,
 			"height": 164,
 			"color": "#9e9e9e"
@@ -774,7 +764,7 @@
 			"type": "text",
 			"text": "# Decisions\nThe big choices behind the project, each with the reason in one line. The task board keeps them in full.",
 			"x": -150,
-			"y": 6253,
+			"y": 5996,
 			"width": 300,
 			"height": 178,
 			"color": "#8d6e63"
@@ -784,7 +774,7 @@
 			"type": "text",
 			"text": "## Verdict for macros only\nThe verdict judges the macros on the label. Ingredients are shown as information and never change it, so the answer stays simple and checkable.",
 			"x": 240,
-			"y": 2974,
+			"y": 2717,
 			"width": 260,
 			"height": 258,
 			"color": "#8d6e63"
@@ -794,7 +784,7 @@
 			"type": "text",
 			"text": "## Label carbs as printed\nThe rating uses the carbs on the label; polyols such as erythritol are not subtracted. Keto beginners read the package, not the ingredients.",
 			"x": 240,
-			"y": 3282,
+			"y": 3025,
 			"width": 260,
 			"height": 258,
 			"color": "#8d6e63"
@@ -804,7 +794,7 @@
 			"type": "text",
 			"text": "## Carbs, never net carbs\nThe app and the website say carbs, never net carbs: the number shown is the carbohydrate printed on the label.",
 			"x": 240,
-			"y": 3590,
+			"y": 3333,
 			"width": 260,
 			"height": 232,
 			"color": "#8d6e63"
@@ -814,7 +804,7 @@
 			"type": "text",
 			"text": "## EU first\nThe app starts in the whole EU at once, without focusing on one country. The first shopper is a keto beginner, 20 to 40.",
 			"x": 240,
-			"y": 3872,
+			"y": 3615,
 			"width": 260,
 			"height": 198,
 			"color": "#8d6e63"
@@ -824,7 +814,7 @@
 			"type": "text",
 			"text": "## Scanning first\nScanning is the main feature and has to be the best part of the app; typing a barcode is only a fallback.",
 			"x": 240,
-			"y": 4120,
+			"y": 3863,
 			"width": 260,
 			"height": 172,
 			"color": "#8d6e63"
@@ -834,7 +824,7 @@
 			"type": "text",
 			"text": "## No custom diet profile\nThe free app has Strict keto, Keto and Low carb, and the rating can be switched off instead of tuned.",
 			"x": 240,
-			"y": 4342,
+			"y": 4085,
 			"width": 260,
 			"height": 206,
 			"color": "#8d6e63"
@@ -844,7 +834,7 @@
 			"type": "text",
 			"text": "## No Firebase in the first release\nCrashes and installs come from Play Console, usage from counting lookups on our server without any user ID, so the app needs no consent step.",
 			"x": 240,
-			"y": 4598,
+			"y": 4341,
 			"width": 260,
 			"height": 258,
 			"color": "#8d6e63"
@@ -854,7 +844,7 @@
 			"type": "text",
 			"text": "## Own server in the EU\nKtor and Postgres on a netcup machine in the EU, reached only through Cloudflare. Our own copy of the data keeps lookups fast and independent of Open Food Facts' limits.",
 			"x": 240,
-			"y": 4906,
+			"y": 4649,
 			"width": 260,
 			"height": 284,
 			"color": "#8d6e63"
@@ -864,7 +854,7 @@
 			"type": "text",
 			"text": "## jOOQ for the database\nThe server writes its SQL with jOOQ, because it gives full control over the queries; the code is generated from a real Postgres.",
 			"x": 240,
-			"y": 5240,
+			"y": 4983,
 			"width": 260,
 			"height": 232,
 			"color": "#8d6e63"
@@ -874,7 +864,7 @@
 			"type": "text",
 			"text": "## Dev and production only\nNo staging: a change is tried on the PC before it is deployed.",
 			"x": 240,
-			"y": 5522,
+			"y": 5265,
 			"width": 260,
 			"height": 180,
 			"color": "#8d6e63"
@@ -884,7 +874,7 @@
 			"type": "text",
 			"text": "## Public repository\nThe code is public on GitHub, so nothing secret or personal is ever committed.",
 			"x": 240,
-			"y": 5752,
+			"y": 5495,
 			"width": 260,
 			"height": 146,
 			"color": "#8d6e63"
@@ -894,7 +884,7 @@
 			"type": "text",
 			"text": "## Builds on the PC\nGitHub only holds the code. Builds, checks and deploys run on our own computer.",
 			"x": 240,
-			"y": 5948,
+			"y": 5691,
 			"width": 260,
 			"height": 172,
 			"color": "#8d6e63"
@@ -904,7 +894,7 @@
 			"type": "text",
 			"text": "## Name and package\nThe app is called CarbPeek, the developer name is The Great Owl, and the package is app.carbpeek. The name replaced Karbo, which another carb app in the same market already uses.",
 			"x": 240,
-			"y": 6170,
+			"y": 5913,
 			"width": 260,
 			"height": 250,
 			"color": "#8d6e63"
@@ -914,7 +904,7 @@
 			"type": "text",
 			"text": "## Ingredient details\nAn ingredient opens with What it is, What it does and Good to know, each with a source. No diet advice, and only percentages that the label prints.",
 			"x": 240,
-			"y": 6470,
+			"y": 6213,
 			"width": 260,
 			"height": 224,
 			"color": "#8d6e63"
@@ -924,7 +914,7 @@
 			"type": "text",
 			"text": "## Neutral additive notes\nAdditives get Good to know notes and a neutral mark: no banner, no risk colours, no warning on the scan.",
 			"x": 240,
-			"y": 6744,
+			"y": 6487,
 			"width": 260,
 			"height": 206,
 			"color": "#8d6e63"
@@ -934,7 +924,7 @@
 			"type": "text",
 			"text": "## No allergens for now\nAllergen warnings are not shown on the product or the diet screen; the idea is parked.",
 			"x": 240,
-			"y": 7000,
+			"y": 6743,
 			"width": 260,
 			"height": 206,
 			"color": "#8d6e63"
@@ -944,7 +934,7 @@
 			"type": "text",
 			"text": "## No rating guide\nThe diet screen has no guide that explains the rating; the verdict explains itself in words.",
 			"x": 240,
-			"y": 7256,
+			"y": 6999,
 			"width": 260,
 			"height": 172,
 			"color": "#8d6e63"
@@ -954,7 +944,7 @@
 			"type": "text",
 			"text": "## Every element needs a reason\nNothing stays on a screen only because the app already has it, and only data the label declares is shown, never estimates.",
 			"x": 240,
-			"y": 7478,
+			"y": 7221,
 			"width": 260,
 			"height": 232,
 			"color": "#8d6e63"
@@ -964,7 +954,7 @@
 			"type": "text",
 			"text": "## Text one step larger\nText is one moderate step larger for readers with weaker sight, without a big-text design: columns, colours and contrast stay.",
 			"x": 240,
-			"y": 7760,
+			"y": 7503,
 			"width": 260,
 			"height": 232,
 			"color": "#8d6e63"
@@ -974,7 +964,7 @@
 			"type": "text",
 			"text": "## No analytics on the website\nThe website has no analytics and no cookies, and reports are kept at most 12 months.",
 			"x": 240,
-			"y": 8042,
+			"y": 7785,
 			"width": 260,
 			"height": 206,
 			"color": "#8d6e63"
@@ -984,7 +974,7 @@
 			"type": "text",
 			"text": "## The Designer designs all screens\nThe Designer designs the app and the website on one design canvas; a developer builds them.",
 			"x": 240,
-			"y": 8298,
+			"y": 8041,
 			"width": 260,
 			"height": 206,
 			"color": "#8d6e63"
@@ -994,7 +984,7 @@
 			"type": "text",
 			"text": "## Vault for documentation, board for work\nThis vault describes what the project is and is public; the local task board holds the work, its log and private details. A task points to its note here.",
 			"x": 240,
-			"y": 8554,
+			"y": 8297,
 			"width": 260,
 			"height": 292,
 			"color": "#8d6e63"
@@ -1004,7 +994,7 @@
 			"type": "text",
 			"text": "## A developer takes a task end to end\nTwo developers each take one task, on a branch of its own; agents plan, build, review and test, and the owner approves before the commit.",
 			"x": 240,
-			"y": 8896,
+			"y": 8639,
 			"width": 260,
 			"height": 258,
 			"color": "#8d6e63"
@@ -1014,7 +1004,7 @@
 			"type": "text",
 			"text": "## Tests cover what a task changes\nA task test covers only what the task introduces; a full regression test runs rarely, when the owner starts it. Screen reader testing is left out.",
 			"x": 240,
-			"y": 9204,
+			"y": 8947,
 			"width": 260,
 			"height": 258,
 			"color": "#8d6e63"
@@ -1024,7 +1014,7 @@
 			"type": "text",
 			"text": "## Ideas in two lists\nIdeas never become tasks by themselves: they wait in two lists, domain and technical, until the owner turns one into a task.",
 			"x": 240,
-			"y": 9512,
+			"y": 9255,
 			"width": 260,
 			"height": 198,
 			"color": "#8d6e63"
@@ -1034,7 +1024,7 @@
 			"type": "text",
 			"text": "# Reference\nMeasurements and research that the project relies on, kept outside the main tree. Each note says when it was checked.",
 			"x": -150,
-			"y": 10714,
+			"y": 10457,
 			"width": 300,
 			"height": 178,
 			"color": "#78909c"
@@ -1044,7 +1034,7 @@
 			"type": "text",
 			"text": "## Open Food Facts coverage in the EU\nHow many EU products in Open Food Facts have the carbs, fat and protein the rating needs, per country.",
 			"x": 240,
-			"y": 10110,
+			"y": 9853,
 			"width": 260,
 			"height": 206,
 			"color": "#78909c"
@@ -1054,7 +1044,7 @@
 			"type": "text",
 			"text": "## Open Food Facts exports\nWhat the Open Food Facts export files really contain: their size, format and fields, as the server's import reads them.",
 			"x": 240,
-			"y": 10366,
+			"y": 10109,
 			"width": 260,
 			"height": 232,
 			"color": "#78909c"
@@ -1064,7 +1054,7 @@
 			"type": "text",
 			"text": "## Open Food Facts daily updates\nHow the daily change files of Open Food Facts work, how the monthly reload is scheduled, and what the ODbL asks of our copy.",
 			"x": 240,
-			"y": 10648,
+			"y": 10391,
 			"width": 260,
 			"height": 232,
 			"color": "#78909c"
@@ -1074,7 +1064,7 @@
 			"type": "text",
 			"text": "## Real products in the rating tests\nThe rating tests use real EU products from Open Food Facts, not invented values. All rows pass since 2026-11-16, and an expected rating changes only with the owner's OK.",
 			"x": 240,
-			"y": 10930,
+			"y": 10673,
 			"width": 260,
 			"height": 284,
 			"color": "#78909c"
@@ -1084,7 +1074,7 @@
 			"type": "text",
 			"text": "## Ingredient text sources\nWhich sources may back the short ingredient texts in the app, and how much of the common ingredients each covers.",
 			"x": 240,
-			"y": 11264,
+			"y": 11007,
 			"width": 260,
 			"height": 232,
 			"color": "#78909c"
@@ -1374,30 +1364,30 @@
 		{
 			"id": "shared-code>shared-code.0",
 			"fromNode": "shared-code",
-			"fromSide": "right",
+			"fromSide": "left",
 			"toNode": "shared-code.0",
-			"toSide": "left"
+			"toSide": "right"
 		},
 		{
 			"id": "shared-code>shared-code.1",
 			"fromNode": "shared-code",
-			"fromSide": "right",
+			"fromSide": "left",
 			"toNode": "shared-code.1",
-			"toSide": "left"
+			"toSide": "right"
 		},
 		{
 			"id": "shared-code>shared-code.2",
 			"fromNode": "shared-code",
-			"fromSide": "right",
+			"fromSide": "left",
 			"toNode": "shared-code.2",
-			"toSide": "left"
+			"toSide": "right"
 		},
 		{
 			"id": "center>shared-code",
 			"fromNode": "center",
-			"fromSide": "right",
+			"fromSide": "left",
 			"toNode": "shared-code",
-			"toSide": "left"
+			"toSide": "right"
 		},
 		{
 			"id": "website.0>website.0.0",
@@ -1586,13 +1576,6 @@
 			"fromNode": "infrastructure",
 			"fromSide": "left",
 			"toNode": "infrastructure.4",
-			"toSide": "right"
-		},
-		{
-			"id": "infrastructure>infrastructure.5",
-			"fromNode": "infrastructure",
-			"fromSide": "left",
-			"toNode": "infrastructure.5",
 			"toSide": "right"
 		},
 		{

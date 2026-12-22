@@ -4,4 +4,4 @@ order: 1
 ---
 # Our API
 
-`GET /health`, used by the deploy and by the uptime alert.
+`GET /health`, used by the deploy and by the server up ping.
