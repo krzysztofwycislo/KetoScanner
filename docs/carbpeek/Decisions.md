@@ -1,6 +1,4 @@
 ---
-parent: "[[CarbPeek]]"
-order: 9
 color: "#8d6e63"
 ---
 # Decisions

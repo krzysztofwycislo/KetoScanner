@@ -1,7 +1,6 @@
 ---
-parent: "[[CarbPeek]]"
-order: 10
-color: "#607d8b"
+parent: "[[Flow]]"
+order: 2
 ---
 # Repository
 

@@ -1,7 +1,6 @@
 ---
-parent: "[[CarbPeek]]"
-order: 8
-color: "#9e9e9e"
+parent: "[[Flow]]"
+order: 1
 ---
 # Way of working
 
@@ -42,5 +41,5 @@ A task that makes a note untrue updates it in the same commit, and `py docs/buil
 - A platform has three children: Features, Release and General. Each platform is released differently, so each has its own Release.
 - A child is a note of its own only if it is a real part of the tree: a feature, an API or data source a feature uses, or a separate part of the project. Steps and aspects (signing, backups, rules) are `##` sections in their parent's note, and only the note's first paragraph goes on the map, so it sums them up.
 - A feature that uses the network has one child per API: what it calls and where.
-- Measurements and research the project relies on are notes under `Reference`, a second tree below the main one on the map and its own cluster in the graph. Each says when it was checked.
+- `Flow` is the part about how the project is worked on and laid out. Two trees stand apart from the main one, below it on the map and as their own clusters in the graph: `Decisions`, one note per decision with its reason, and `Reference`, measurements and research the project relies on, each saying when it was checked. `DETACHED` in `build_map.py` lists them.
 - A note without a parent is left off the map. Only big changes belong here, never single bugs or small screen changes.

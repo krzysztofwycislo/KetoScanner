@@ -64,17 +64,17 @@
       }
     },
     {
-      "query": "path:\"Decisions/\" OR path:\"Decisions.md\"",
-      "color": {
-        "a": 1,
-        "rgb": 9268835
-      }
-    },
-    {
       "query": "path:\"Repository/\" OR path:\"Repository.md\"",
       "color": {
         "a": 1,
         "rgb": 6323595
+      }
+    },
+    {
+      "query": "path:\"Decisions/\" OR path:\"Decisions.md\"",
+      "color": {
+        "a": 1,
+        "rgb": 9268835
       }
     },
     {
@@ -91,10 +91,10 @@
   "nodeSizeMultiplier": 1.66513170731707,
   "lineSizeMultiplier": 2.61358048780488,
   "collapse-forces": false,
-  "centerStrength": 0.344390243902439,
-  "repelStrength": 10.8580757065606,
+  "centerStrength": 0,
+  "repelStrength": 3.51609756097561,
   "linkStrength": 0.456780487804878,
   "linkDistance": 209,
-  "scale": 0.3628873693012052,
+  "scale": 0.5087618855792472,
   "close": false
 }

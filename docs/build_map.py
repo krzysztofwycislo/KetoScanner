@@ -7,7 +7,7 @@ VAULT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "carbpeek")
 TARGET = os.path.join(VAULT, "CarbPeek mind map.canvas")
 GRAPH = os.path.join(VAULT, ".obsidian", "graph.json")
 ROOT = "CarbPeek"
-REFERENCE = "Reference"
+DETACHED = ["Decisions", "Reference"]
 TREE_GAP = 400
 WIDTHS = [300, 260, 320, 340, 340, 320, 320]
 COLUMN_GAP = 90
@@ -193,21 +193,24 @@ def draw_main(canvas, notes, groups):
     return top
 
 
-def draw_reference(canvas, notes, groups):
-    if REFERENCE not in notes:
+def draw_detached(canvas, notes, groups, name):
+    if name not in notes:
         return []
-    center, top = tree(notes, groups, REFERENCE)
+    center, top = tree(notes, groups, name)
     span = max(center["height"], sum(node["span"] for node in top) + GROUP_GAP * max(0, len(top) - 1))
     middle = canvas.bottom() + TREE_GAP + span / 2
-    canvas.add("reference", center, 0, -WIDTHS[0] // 2, middle - center["height"] / 2, center["color"] or None)
-    canvas.side(top, "right", "reference", middle)
-    return [notes[REFERENCE] | {"link": REFERENCE}]
+    key = re.sub(r"\W+", "-", name.lower())
+    canvas.add(key, center, 0, -WIDTHS[0] // 2, middle - center["height"] / 2, center["color"] or None)
+    canvas.side(top, "right", key, middle)
+    return [notes[name] | {"link": name}]
 
 
 def build():
     notes, groups = notes_and_groups()
     canvas = Canvas()
-    colored = draw_main(canvas, notes, groups) + draw_reference(canvas, notes, groups)
+    colored = draw_main(canvas, notes, groups)
+    for name in DETACHED:
+        colored += draw_detached(canvas, notes, groups, name)
     with open(TARGET, "w", encoding="utf-8", newline="\n") as target:
         json.dump({"nodes": canvas.nodes, "edges": canvas.edges}, target, ensure_ascii=False, indent="\t")
     write_graph_colors(colored)
